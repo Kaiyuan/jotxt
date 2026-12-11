@@ -12,6 +12,7 @@ html {
   height: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -27,6 +28,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "cv05" 1, "cv11" 1, "ss01" 1;
   overflow: hidden;
+  touch-action: pan-x pan-y;
 }
 
 button,

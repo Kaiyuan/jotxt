@@ -1,14 +1,22 @@
 {
+  "id": "/",
   "name": "JOTXT — Quick Notes",
   "short_name": "JOTXT",
   "description": "A quiet, lightweight, self-hosted space for the thoughts you want to keep.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#F5F3EF",
+  "background_color": "#ffffff",
   "theme_color": "#171717",
   "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "icons": [
     {
       "src": "/assets/icons/jotxt-icon-charcoal-192.png",

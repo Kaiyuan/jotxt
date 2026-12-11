@@ -307,6 +307,10 @@ Set `JOTXT_ADDR=127.0.0.1:58680` so the app is not directly exposed, and
 `JOTXT_TRUST_PROXY=true` so forwarded client IPs/protocol are honoured. Only enable
 proxy trust when every request really passes through the proxy.
 
+HTTPS is also required for PWA installation and service-worker updates outside
+`localhost`. Serve `/sw.js` and `/manifest.webmanifest` from the same origin, and do
+not cache `/sw.js` at the proxy.
+
 For Docker, keep JOTXT listening on `:58680` inside the container and bind the host
 port to loopback instead, for example
 `ports: ["127.0.0.1:58680:58680"]` in a local Compose override.

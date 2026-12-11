@@ -263,6 +263,13 @@ The content surface is pure white in the light theme so charts and tables sit on
 - **Account / AI / API settings:** the settings modal extends its existing tab rail with Account, AI, and API. Forms use the same field rhythm as appearance settings; generated API keys are shown once in a beige warning panel.
 - **AI assist:** the editor toolbar opens a focused modal with page context, quick prompts, a result card, and an explicit insert action. AI output is never inserted without confirmation.
 
+### 4.13 PWA and mobile
+
+- `web/manifest.webmanifest` defines a standalone, installable app with 192/512 icons, a maskable icon, shortcuts, and the JOTXT theme.
+- `web/sw.js` precaches the app shell assets and serves an offline page for failed navigations. API and authenticated HTML are never cached.
+- App, auth, public-note, and offline pages lock page scaling with `user-scalable=no`, `maximum-scale=1`, `touch-action: pan-x pan-y`, and an iOS Safari gesture guard. The in-app text-size preference remains available.
+- Service worker registration happens after the app or auth page loads; HTTPS (or localhost) is required by browsers for installation.
+
 ---
 
 ## 5. States

@@ -312,7 +312,7 @@ func isPublicPath(p string) bool {
 		}
 	}
 	switch p {
-	case "/favicon.ico", "/manifest.webmanifest", "/robots.txt":
+	case "/favicon.ico", "/manifest.webmanifest", "/robots.txt", "/sw.js", "/offline.html":
 		return true
 	}
 	return false
@@ -510,7 +510,11 @@ func (a *API) static() http.Handler {
 		}
 		name := strings.TrimPrefix(clean, "/")
 		if info, err := fs.Stat(a.Web, name); err == nil && !info.IsDir() {
-			if strings.HasPrefix(clean, "/assets/") || strings.HasPrefix(clean, "/vendor/") {
+			if clean == "/sw.js" {
+				w.Header().Set("Cache-Control", "no-cache")
+			} else if clean == "/manifest.webmanifest" || clean == "/offline.html" {
+				w.Header().Set("Cache-Control", "no-cache")
+			} else if strings.HasPrefix(clean, "/assets/") || strings.HasPrefix(clean, "/vendor/") {
 				w.Header().Set("Cache-Control", "public, max-age=604800")
 			}
 			fileServer.ServeHTTP(w, r)
