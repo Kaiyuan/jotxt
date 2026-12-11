@@ -159,8 +159,9 @@ Test restores on a second port or host before relying on them.
 
 ## Multi-arch image builds
 
-The Dockerfile builds on the native builder platform and cross-compiles using
-BuildKit's `TARGETOS`/`TARGETARCH` arguments:
+The Dockerfile is intentionally portable and does not require BuildKit-only
+syntax. The builder stage runs on the target platform, so buildx multi-arch builds
+use QEMU/binfmt emulation for foreign architectures:
 
 ```bash
 # Local image for the current platform
@@ -173,13 +174,44 @@ docker buildx build \
   --push .
 ```
 
-`make docker-build` builds `jotxt:local` for the current platform. To produce a
-multi-arch tag, use the `docker buildx build` command above. BuildKit may need
-QEMU/binfmt support for the Alpine runtime stage on foreign architectures.
+`make docker-build` builds `jotxt:local` for the current platform. For a fast
+native cross-build without emulation, use the `make cross` targets and copy the
+matching binary to the NAS.
 
-The Go application is pure Go (modernc SQLite, `CGO_ENABLED=0`), so the builder
-stage cross-compiles cleanly. Native binaries for Linux/macOS and amd64/arm64 can be
-produced with `make cross` (output in `dist/`).
+The builder defaults to `GOPROXY=https://goproxy.cn,direct` so module downloads work
+behind mainland China networks. Override it when needed:
+
+```bash
+docker compose build --build-arg GOPROXY=https://proxy.golang.org,direct
+# or
+GOPROXY=https://proxy.golang.org,direct docker compose up -d --build
+```
+
+### Synology Container Manager
+
+The Dockerfile no longer uses the `docker/dockerfile` frontend image or
+`$BUILDPLATFORM`/`TARGETARCH`, which older Synology Docker engines reject. Build the
+project from **Container Manager → Project → Create** using this `jotxt/` folder and
+its `docker-compose.yml`, or over SSH:
+
+```bash
+cd /volume1/docker/jotxt
+sudo docker compose up -d --build
+```
+
+If the build fails while pulling `golang:1.24-alpine` or `alpine:3.20`, configure a
+Docker registry mirror in Container Manager or pull the images through a mirror
+first. Check the NAS CPU architecture with `uname -m`:
+
+- `x86_64` → `linux/amd64`
+- `aarch64` → `linux/arm64`
+- `armv7l` → older ARMv7 models are not covered by the official Go image; build the
+  binary on another machine with `GOOS=linux GOARCH=arm GOARM=7` and use an ARMv7
+  Alpine base image, or run JOTXT natively instead of Docker.
+
+The Go application is pure Go (modernc SQLite, `CGO_ENABLED=0`), so native binaries
+for Linux/macOS and amd64/arm64 can be produced with `make cross` (output in
+`dist/`).
 
 ## Native and scripted installs
 

@@ -52,6 +52,8 @@ JOTXT_UID="$(id -u)" JOTXT_GID="$(id -g)" docker compose up -d --build
 
 Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the database, generated `secret.key`, and uploaded files stay there.
 
+The Dockerfile is compatible with Synology Container Manager and older Docker engines. Go modules default to `GOPROXY=https://goproxy.cn,direct`; override with `GOPROXY=https://proxy.golang.org,direct docker compose up -d --build` if preferred.
+
 ### One-key installer
 
 ```bash

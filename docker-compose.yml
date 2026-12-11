@@ -2,6 +2,8 @@ services:
   jotxt:
     build:
       context: .
+      args:
+        GOPROXY: "${GOPROXY:-https://goproxy.cn,direct}"
     image: jotxt:local
     # Defaults are 58680:58680 and ./data:/data; the installer can override them.
     ports:

@@ -1,13 +1,14 @@
-# syntax=docker/dockerfile:1
+# Portable multi-stage build for Synology Container Manager and standard Docker.
+# No BuildKit-only frontend or cross-platform syntax is required.
 
-# Build on the native builder platform and cross-compile to the target platform.
-# BuildKit supplies TARGETOS/TARGETARCH for `docker buildx build --platform ...`.
-FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS build
+FROM golang:1.24-alpine AS build
 
-ARG TARGETOS=linux
-ARG TARGETARCH
-
-ENV GOTOOLCHAIN=local
+# Use a China-accessible proxy by default; override with:
+#   docker compose build --build-arg GOPROXY=https://proxy.golang.org,direct
+ARG GOPROXY=https://goproxy.cn,direct
+ENV GOTOOLCHAIN=local \
+    CGO_ENABLED=0 \
+    GOPROXY=${GOPROXY}
 
 WORKDIR /src
 
@@ -16,8 +17,7 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOTOOLCHAIN=local GOOS=${TARGETOS} GOARCH=${TARGETARCH:-$(go env GOARCH)} \
-    go build -trimpath -ldflags="-s -w" -o /out/jotxt .
+RUN go build -trimpath -ldflags="-s -w" -o /out/jotxt .
 
 FROM alpine:3.20
 
