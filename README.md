@@ -14,7 +14,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Private by default, public by choice.** Each note can be published under its owner's URL, e.g. `/u/alice/reading-notes`. The site root always shows the sign-in page to visitors, never a public feed.
 - **Folders and live sync.** Organize pages into folders in the sidebar or from the page menu; the browser clipper can save directly into a folder. Open tabs refresh as soon as another device saves, using Server-Sent Events.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
-- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key.
+- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips keep the source page's typography, colors, lists, tables, code, and images in a sanitized HTML snapshot.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings.
@@ -156,7 +156,7 @@ Administrators can set a default provider, model, system key, monthly quota, and
 1. Open **Settings → API** and generate a key. It is shown once.
 2. Install `../jotxt-extension/` in Chrome/Edge via **Load unpacked**.
 3. In extension options, set the service URL (for example `https://notes.example.com`) and paste the API key.
-4. Use the toolbar popup or the right-click menu to clip the current page or selection.
+4. Use the toolbar popup or the right-click menu to clip the current page or selection. **Keep page styling** is on by default; editing the text in the popup turns it off so the saved text and snapshot stay consistent.
 
 API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the account API. Keys are stored hashed and can be revoked at any time.
 
@@ -207,6 +207,7 @@ Go binary
 main.go                     server entry point and embedded assets
 internal/store/             schema, users, pages, settings, public data, AI usage
 internal/httpapi/           auth, admin, pages, public HTML, AI, uploads, extension
+internal/htmlsanitize/      safe inline-styled web-clip fragments
 internal/secure/            password hashing, token hashing, AES-GCM, validation
 internal/ai/                provider presets and chat adapters
 internal/mail/              SMTP delivery
@@ -301,6 +302,8 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 - Session tokens are random, stored hashed, sent in HttpOnly/SameSite=Lax cookies, and rotated on login and password change.
 - State-changing browser requests require a double-submit CSRF token and same-origin `Origin`.
 - API keys are random, stored hashed, shown once, revocable, and limited to the extension API.
+- Web-clip HTML is sanitized on storage and again when a public page is rendered. Scripts, event handlers, forms, iframes, SVG, unsafe URLs, fixed positioning, and URL-loading CSS are removed. Styles are kept inline, so clips do not inject global CSS into JOTXT.
+- Clipped pages may reference remote images. The image host can see requests when the note is viewed; `img-src` allows those images and adds `referrerpolicy="no-referrer"` to image tags.
 - Login attempts are rate-limited per IP and locked with exponential backoff per account; general APIs and extension capture have separate limits.
 - SMTP passwords and AI API keys are encrypted with AES-256-GCM using `data/secret.key` or `JOTXT_SECRET`.
 - Public pages escape all note content; public HTML is server-rendered with `html/template`.

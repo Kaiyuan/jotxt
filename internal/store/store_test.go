@@ -244,3 +244,53 @@ func TestFoldersAndPageMove(t *testing.T) {
 }
 
 func ptrString(v string) *string { return &v }
+
+func TestSaveBlocksSanitizesWebClip(t *testing.T) {
+	s := testStore(t)
+	user, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := s.CreatePage(user.ID, "Clip", "◻", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocks := []Block{{
+		Type: "webclip",
+		Text: "visible text",
+		Props: map[string]any{
+			"html": `<div onclick="alert(1)" style="color:#111;position:fixed">
+				<script>alert(2)</script><p>Styled</p><a href="javascript:alert(3)">bad</a>
+			</div>`,
+			"sourceUrl":   "https://example.com/post",
+			"sourceTitle": "Example",
+			"background":  "red; background-image:url(https://evil.test/x.png)",
+			"capturedAt":  "2026-01-01T00:00:00Z",
+		},
+	}}
+	if err := s.SaveBlocks(user.ID, page.ID, blocks); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := s.Blocks(page.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(saved) != 1 || saved[0].Type != "webclip" {
+		t.Fatalf("unexpected blocks: %#v", saved)
+	}
+	html, _ := saved[0].Props["html"].(string)
+	for _, bad := range []string{"script", "onclick", "javascript:", "position", "background-image"} {
+		if strings.Contains(strings.ToLower(html), bad) {
+			t.Fatalf("stored clip leaked %q: %s", bad, html)
+		}
+	}
+	if !strings.Contains(html, "color: #111") || !strings.Contains(html, "Styled") {
+		t.Fatalf("stored clip lost safe styling: %s", html)
+	}
+	if saved[0].Props["background"] != nil {
+		t.Fatalf("unsafe background color was kept: %#v", saved[0].Props["background"])
+	}
+	if saved[0].Props["sourceUrl"] != "https://example.com/post" {
+		t.Fatalf("source URL was lost: %#v", saved[0].Props)
+	}
+}

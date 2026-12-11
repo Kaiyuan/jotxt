@@ -30,6 +30,39 @@ func TestRenderPublicBlocksEscapesHTML(t *testing.T) {
 	}
 }
 
+func TestRenderPublicBlocksSanitizesWebClip(t *testing.T) {
+	blocks := []store.Block{{
+		Type: "webclip",
+		Text: "safe text fallback",
+		Props: map[string]any{
+			"sourceUrl":   "https://example.com/post",
+			"sourceTitle": `<b>Title</b>`,
+			"background":  "#fff",
+			"html": `<div onclick="alert(1)" style="color:#222;position:fixed">
+				<script>alert(2)</script>
+				<h2>Styled heading</h2>
+				<a href="javascript:alert(3)">bad link</a>
+				<img src="x.png" onerror="alert(4)">
+			</div>`,
+		},
+	}}
+	out := string(renderPublicBlocks(blocks))
+	for _, bad := range []string{"script", "onclick", "onerror", "javascript:", "position", `<b>Title</b>`} {
+		if strings.Contains(strings.ToLower(out), bad) {
+			t.Fatalf("public web clip leaked %q: %s", bad, out)
+		}
+	}
+	for _, want := range []string{
+		`class="pub-webclip"`, "background: #fff", "Styled heading",
+		`href="https://example.com/post"`, `src="https://example.com/x.png"`,
+		"&lt;b&gt;Title&lt;/b&gt;",
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected %q in %s", want, out)
+		}
+	}
+}
+
 func TestPublicTemplateEscapesTitle(t *testing.T) {
 	tpl, err := template.ParseFS(os.DirFS("../../web"), "public.html")
 	if err != nil {

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"jotxt/internal/store"
 )
@@ -31,12 +32,16 @@ func (a *API) extensionFolders(w http.ResponseWriter, r *http.Request) {
 }
 
 type captureRequest struct {
-	URL       string   `json:"url"`
-	Title     string   `json:"title"`
-	Selection string   `json:"selection"`
-	Text      string   `json:"text"`
-	Tags      []string `json:"tags"`
-	FolderID  string   `json:"folderId"`
+	URL        string   `json:"url"`
+	Title      string   `json:"title"`
+	Selection  string   `json:"selection"`
+	Text       string   `json:"text"`
+	HTML       string   `json:"html"`
+	Mode       string   `json:"mode"`
+	Background string   `json:"background"`
+	Color      string   `json:"color"`
+	Tags       []string `json:"tags"`
+	FolderID   string   `json:"folderId"`
 }
 
 func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
@@ -61,15 +66,16 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 			title = "Web clip"
 		}
 	}
-	if len(title) > 200 {
-		title = title[:200]
-	}
+	title = truncateText(title, 200)
 	body := strings.TrimSpace(req.Selection)
 	if body == "" {
 		body = strings.TrimSpace(req.Text)
 	}
-	if len(body) > 50000 {
-		body = body[:50000]
+	body = truncateText(body, 50000)
+	html := strings.TrimSpace(req.HTML)
+	mode := req.Mode
+	if mode != "selection" {
+		mode = "page"
 	}
 	tags := []string{"web-clip"}
 	for _, tag := range req.Tags {
@@ -91,17 +97,34 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	blocks := []store.Block{}
-	if req.URL != "" {
-		blocks = append(blocks, store.Block{Type: "text", Text: "Source: " + req.URL})
-	}
-	if req.Selection != "" {
-		blocks = append(blocks, store.Block{Type: "quote", Text: body})
-	} else if body != "" {
-		paragraphs := splitClip(body)
-		for _, p := range paragraphs {
-			blocks = append(blocks, store.Block{Type: "text", Text: p})
-			if len(blocks) >= 80 {
-				break
+	if html != "" {
+		props := map[string]any{
+			"html":        html,
+			"sourceUrl":   req.URL,
+			"sourceTitle": title,
+			"mode":        mode,
+			"capturedAt":  time.Now().UTC().Format(time.RFC3339),
+		}
+		if background := strings.TrimSpace(req.Background); background != "" {
+			props["background"] = background
+		}
+		if color := strings.TrimSpace(req.Color); color != "" {
+			props["color"] = color
+		}
+		blocks = append(blocks, store.Block{Type: "webclip", Text: body, Props: props})
+	} else {
+		if req.URL != "" {
+			blocks = append(blocks, store.Block{Type: "text", Text: "Source: " + req.URL})
+		}
+		if req.Selection != "" {
+			blocks = append(blocks, store.Block{Type: "quote", Text: body})
+		} else if body != "" {
+			paragraphs := splitClip(body)
+			for _, p := range paragraphs {
+				blocks = append(blocks, store.Block{Type: "text", Text: p})
+				if len(blocks) >= 80 {
+					break
+				}
 			}
 		}
 	}
@@ -121,6 +144,17 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 		"page": map[string]any{"id": page.ID, "title": page.Title, "publicSlug": page.PublicSlug},
 		"url":  base + "/p/" + url.PathEscape(page.ID),
 	})
+}
+
+func truncateText(value string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	runes := []rune(value)
+	if len(runes) <= max {
+		return value
+	}
+	return string(runes[:max])
 }
 
 func splitClip(text string) []string {

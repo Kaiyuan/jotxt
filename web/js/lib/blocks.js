@@ -142,6 +142,7 @@ export const BLOCK_LABEL_KEYS = {
   callout: "blocks.callout",
   code: "blocks.code",
   divider: "blocks.divider",
+  webclip: "clip.badge",
 };
 
 export const BLOCK_ICONS = {
@@ -156,6 +157,7 @@ export const BLOCK_ICONS = {
   callout: "message-square",
   code: "code",
   divider: "minus",
+  webclip: "link",
 };
 
 export function placeholderFor(type, index) {

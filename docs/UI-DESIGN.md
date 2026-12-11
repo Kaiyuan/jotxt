@@ -270,6 +270,13 @@ The content surface is pure white in the light theme so charts and tables sit on
 - App, auth, public-note, and offline pages lock page scaling with `user-scalable=no`, `maximum-scale=1`, `touch-action: pan-x pan-y`, and an iOS Safari gesture guard. The in-app text-size preference remains available.
 - Service worker registration happens after the app or auth page loads; HTTPS (or localhost) is required by browsers for installation.
 
+### 4.14 Web clips
+
+- The extension captures a sanitized HTML snapshot with inline typography, colors, spacing, lists, tables, code, and images. The same snapshot is shown in the editor and on public notes.
+- A web-clip block is read-only in the editor: a source bar identifies the origin, **Show full clip** expands the snapshot, and block actions (duplicate, copy text, move, delete) still work.
+- Server-side sanitization runs before storage and again before public rendering. Scripts, event handlers, forms, iframes, SVG, unsafe URLs, `position`, and URL-loading CSS are removed; only a conservative inline-style allowlist survives.
+- Public clips render inside a contained `.pub-webclip` figure with a source footer. Remote images are allowed by CSP and use `referrerpolicy="no-referrer"`.
+
 ---
 
 ## 5. States

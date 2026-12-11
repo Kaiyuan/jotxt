@@ -193,7 +193,7 @@ func (a *API) middleware(next http.Handler) http.Handler {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
 		w.Header().Set("Content-Security-Policy",
-			"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "+
+			"default-src 'self'; img-src 'self' data: blob: https: http:; style-src 'self' 'unsafe-inline'; "+
 				"script-src 'self' 'sha256-OY4O1DpNeSBwlgOlRqqZqEmZVXdEUI18zd/VBoP+lPY=' 'unsafe-eval'; font-src 'self'; connect-src 'self'; "+
 				"media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
 

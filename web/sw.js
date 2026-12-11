@@ -1,7 +1,7 @@
 /* JOTXT service worker: installable PWA plus an offline shell. */
 "use strict";
 
-const CACHE_NAME = "jotxt-static-v1";
+const CACHE_NAME = "jotxt-static-v2";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
@@ -48,6 +48,7 @@ const PRECACHE = [
   "/js/components/ConfirmModal.js",
   "/js/components/SlashMenu.js",
   "/js/components/BlockRow.js",
+  "/js/components/WebClip.js",
   "/vendor/vue.esm-browser.prod.js",
   "/assets/fonts/InterVariable.woff2",
   "/assets/brand/jotxt-symbol.svg",

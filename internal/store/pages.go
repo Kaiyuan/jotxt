@@ -306,6 +306,7 @@ func (s *Store) SaveBlocks(ownerID, pageID string, blocks []Block) error {
 	if _, err := s.GetPage(ownerID, pageID); err != nil {
 		return err
 	}
+	sanitizeWebClips(blocks)
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -343,6 +344,9 @@ func (s *Store) AppendBlock(ownerID, pageID string, b Block) (*Block, error) {
 	if _, err := s.GetPage(ownerID, pageID); err != nil {
 		return nil, err
 	}
+	sanitized := []Block{b}
+	sanitizeWebClips(sanitized)
+	b = sanitized[0]
 	if b.ID == "" {
 		b.ID = newID("blk")
 	}
@@ -581,6 +585,18 @@ func RenderMarkdown(p *PageDetail) string {
 			sb.WriteString("```" + lang + "\n" + b.Text + "\n```\n\n")
 		case "divider":
 			sb.WriteString("---\n\n")
+		case "webclip":
+			source, _ := b.Props["sourceUrl"].(string)
+			title, _ := b.Props["sourceTitle"].(string)
+			if source != "" {
+				if strings.TrimSpace(title) == "" {
+					title = source
+				}
+				sb.WriteString("[" + title + "](" + source + ")\n\n")
+			}
+			if strings.TrimSpace(b.Text) != "" {
+				sb.WriteString(b.Text + "\n\n")
+			}
 		default:
 			if strings.TrimSpace(b.Text) != "" {
 				sb.WriteString(b.Text + "\n\n")

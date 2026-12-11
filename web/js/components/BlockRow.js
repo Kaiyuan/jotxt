@@ -1,5 +1,6 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import AppIcon from "./Icon.js";
+import WebClip from "./WebClip.js";
 import { placeholderFor } from "../lib/blocks.js";
 import { insertTextAtCaret } from "../lib/caret.js";
 import { copyText } from "../lib/clipboard.js";
@@ -8,7 +9,7 @@ import { toast } from "../store.js";
 
 export default {
   name: "BlockRow",
-  components: { AppIcon },
+  components: { AppIcon, WebClip },
   props: {
     block: { type: Object, required: true },
     index: { type: Number, required: true },
@@ -283,6 +284,10 @@ export default {
       <div class="block-content" style="flex:1">
         <div class="divider-line" aria-hidden="true"></div>
       </div>
+    </template>
+
+    <template v-else-if="block.type === 'webclip'">
+      <WebClip :block="block" />
     </template>
 
     <template v-else>

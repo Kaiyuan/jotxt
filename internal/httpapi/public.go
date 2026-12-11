@@ -6,9 +6,11 @@ import (
 	"html"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
+	"jotxt/internal/htmlsanitize"
 	"jotxt/internal/store"
 )
 
@@ -229,6 +231,11 @@ func (a *API) renderPublic(w http.ResponseWriter, view publicView) {
 	}
 }
 
+func propString(props map[string]any, key string) string {
+	value, _ := props[key].(string)
+	return value
+}
+
 func renderPublicBlocks(blocks []store.Block) template.HTML {
 	var b strings.Builder
 	number := 0
@@ -269,6 +276,47 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 			number = 0
 			lang, _ := block.Props["language"].(string)
 			b.WriteString(`<pre class="pub-code"><code data-lang="` + html.EscapeString(lang) + `">` + html.EscapeString(block.Text) + `</code></pre>`)
+		case "webclip":
+			number = 0
+			raw, _ := block.Props["html"].(string)
+			source, _ := block.Props["sourceUrl"].(string)
+			safe := htmlsanitize.Fragment(raw, htmlsanitize.Options{BaseURL: source})
+			if strings.TrimSpace(safe) == "" {
+				if strings.TrimSpace(block.Text) != "" {
+					b.WriteString(`<p class="pub-text">` + text + `</p>`)
+				}
+				break
+			}
+			b.WriteString(`<figure class="pub-webclip"`)
+			styles := make([]string, 0, 2)
+			if background, _ := block.Props["background"].(string); background != "" {
+				if color := htmlsanitize.SafeColor(background); color != "" {
+					styles = append(styles, "background: "+color)
+				}
+			}
+			if foreground, _ := block.Props["color"].(string); foreground != "" {
+				if color := htmlsanitize.SafeColor(foreground); color != "" {
+					styles = append(styles, "color: "+color)
+				}
+			}
+			if len(styles) > 0 {
+				b.WriteString(` style="` + html.EscapeString(strings.Join(styles, "; ")) + `"`)
+			}
+			b.WriteString(`>`)
+			b.WriteString(`<div class="pub-webclip__body">` + safe + `</div>`)
+			if source != "" {
+				if parsed, err := url.Parse(source); err == nil &&
+					(parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" {
+					label := strings.TrimSpace(propString(block.Props, "sourceTitle"))
+					if label == "" {
+						label = parsed.Host
+					}
+					b.WriteString(`<figcaption class="pub-webclip__source"><a href="` +
+						html.EscapeString(source) + `" target="_blank" rel="noopener noreferrer nofollow">` +
+						html.EscapeString(label) + `</a></figcaption>`)
+				}
+			}
+			b.WriteString(`</figure>`)
 		case "divider":
 			number = 0
 			b.WriteString(`<hr class="pub-divider">`)
