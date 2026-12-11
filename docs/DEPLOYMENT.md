@@ -335,6 +335,18 @@ server {
 
     client_max_body_size 32m;
 
+    location = /api/events {
+        proxy_pass         http://127.0.0.1:58680;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_buffering    off;
+        proxy_cache        off;
+        proxy_read_timeout 3600s;
+    }
+
     location / {
         proxy_pass         http://127.0.0.1:58680;
         proxy_http_version 1.1;
@@ -349,9 +361,11 @@ server {
 
 Obtain certificates with your usual ACME client (for example Certbot). The web
 clipper uses `fetch` to the JSON API, not WebSockets, so no upgrade headers are
-required. If you add extra proxy rules, preserve the `Authorization` request header
-and the CORS response headers used by `/api/extension/v1/*`; the extension calls the
-server cross-origin from a `chrome-extension://` page.
+required. The app uses Server-Sent Events at `/api/events` for live cross-device
+refresh; disable proxy buffering and allow a long read timeout for that path. If you
+add extra proxy rules, preserve the `Authorization` request header and the CORS
+response headers used by `/api/extension/v1/*`; the extension calls the server
+cross-origin from a `chrome-extension://` page.
 
 ## First-run admin setup
 

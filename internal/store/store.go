@@ -16,11 +16,12 @@ import (
 )
 
 var (
-	ErrNotFound  = errors.New("not found")
-	ErrConflict  = errors.New("conflict")
-	ErrForbidden = errors.New("forbidden")
-	ErrQuota     = errors.New("quota exceeded")
-	ErrDisabled  = errors.New("account disabled")
+	ErrNotFound       = errors.New("not found")
+	ErrFolderNotFound = errors.New("folder not found")
+	ErrConflict       = errors.New("conflict")
+	ErrForbidden      = errors.New("forbidden")
+	ErrQuota          = errors.New("quota exceeded")
+	ErrDisabled       = errors.New("account disabled")
 )
 
 type Page struct {
@@ -31,6 +32,7 @@ type Page struct {
 	Cover      string     `json:"cover"`
 	Tags       []string   `json:"tags"`
 	ParentID   string     `json:"parentId,omitempty"`
+	FolderID   string     `json:"folderId,omitempty"`
 	Position   float64    `json:"position"`
 	Pinned     bool       `json:"pinned"`
 	IsTemplate bool       `json:"isTemplate"`
@@ -64,6 +66,7 @@ type PagePatch struct {
 	Icon       *string   `json:"icon"`
 	Cover      *string   `json:"cover"`
 	Tags       *[]string `json:"tags"`
+	FolderID   *string   `json:"folderId"`
 	Pinned     *bool     `json:"pinned"`
 	Trashed    *bool     `json:"trashed"`
 	IsTemplate *bool     `json:"isTemplate"`
@@ -321,6 +324,7 @@ CREATE TABLE IF NOT EXISTS pages (
 	cover       TEXT NOT NULL DEFAULT '',
 	tags        TEXT NOT NULL DEFAULT '[]',
 	parent_id   TEXT,
+	folder_id   TEXT,
 	position    REAL NOT NULL DEFAULT 0,
 	pinned      INTEGER NOT NULL DEFAULT 0,
 	is_template INTEGER NOT NULL DEFAULT 0,
@@ -328,6 +332,15 @@ CREATE TABLE IF NOT EXISTS pages (
 	updated_at  TEXT NOT NULL,
 	trashed_at  TEXT
 );
+CREATE TABLE IF NOT EXISTS folders (
+	id         TEXT PRIMARY KEY,
+	owner_id   TEXT NOT NULL,
+	name       TEXT NOT NULL,
+	position   REAL NOT NULL DEFAULT 0,
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_folders_owner ON folders(owner_id, position);
 CREATE TABLE IF NOT EXISTS blocks (
 	id         TEXT PRIMARY KEY,
 	page_id    TEXT NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
@@ -352,6 +365,7 @@ CREATE INDEX IF NOT EXISTS idx_pages_template ON pages(is_template);
 		def  string
 	}{
 		{"owner_id", "TEXT"},
+		{"folder_id", "TEXT"},
 		{"is_public", "INTEGER NOT NULL DEFAULT 0"},
 		{"public_slug", "TEXT"},
 	} {
@@ -361,6 +375,7 @@ CREATE INDEX IF NOT EXISTS idx_pages_template ON pages(is_template);
 	}
 	_, err = s.db.Exec(`
 CREATE INDEX IF NOT EXISTS idx_pages_owner ON pages(owner_id, trashed_at, is_template);
+CREATE INDEX IF NOT EXISTS idx_pages_folder ON pages(owner_id, folder_id);
 CREATE INDEX IF NOT EXISTS idx_pages_public ON pages(is_public, public_slug);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_pages_owner_slug ON pages(owner_id, public_slug) WHERE public_slug IS NOT NULL AND public_slug != '';
 `)

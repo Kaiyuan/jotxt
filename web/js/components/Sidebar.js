@@ -1,4 +1,4 @@
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 import AppIcon from "./Icon.js";
 import { router, navigate, pagePath } from "../lib/router.js";
 import { t } from "../lib/i18n.js";
@@ -8,10 +8,16 @@ import {
   ui,
   computedState,
   createPage,
+  createFolder,
+  renameFolder,
+  deleteFolder,
+  movePageToFolder,
   openSettings,
   openQuickJot,
   togglePin,
   logout,
+  askConfirm,
+  toast,
 } from "../store.js";
 
 export default {
@@ -28,6 +34,25 @@ export default {
     const dailyId = computed(() => state.dailyId);
     const collapsed = computed(() => state.preferences.sidebarCollapsed);
     const isAdmin = computed(() => state.user?.role === "admin");
+    const folders = computed(() => state.folders);
+    const collapsedFolders = ref({});
+    const addingFolder = ref(false);
+    const folderDraft = ref("");
+    const folderInput = ref(null);
+    const dragPageId = ref("");
+    const dragOverFolder = ref(null);
+
+    const unfiledPages = computed(() => sortedPages.value.filter((p) => !p.folderId));
+    const groups = computed(() => {
+      const out = folders.value.map((folder) => ({
+        type: "folder",
+        id: folder.id,
+        name: folder.name,
+        pages: sortedPages.value.filter((p) => p.folderId === folder.id),
+      }));
+      out.push({ type: "unfiled", id: "", name: t("folder.unfiled"), pages: unfiledPages.value });
+      return out;
+    });
 
     function go(path) {
       navigate(path);
@@ -65,6 +90,91 @@ export default {
       return router.state.name === "page" && router.state.id === id;
     }
 
+    function isCollapsed(id) {
+      return Boolean(collapsedFolders.value[id]);
+    }
+
+    function toggleFolder(id) {
+      const key = id || "__unfiled";
+      collapsedFolders.value = { ...collapsedFolders.value, [key]: !collapsedFolders.value[key] };
+    }
+
+    async function startFolder() {
+      addingFolder.value = true;
+      await nextTick();
+      folderInput.value?.focus();
+    }
+
+    function cancelFolder() {
+      addingFolder.value = false;
+      folderDraft.value = "";
+    }
+
+    async function commitFolder() {
+      const name = folderDraft.value.trim();
+      if (!name) {
+        cancelFolder();
+        return;
+      }
+      try {
+        await createFolder(name);
+        cancelFolder();
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      }
+    }
+
+    async function rename(folder) {
+      const name = window.prompt(t("folder.renamePrompt"), folder.name);
+      if (!name || name.trim() === folder.name) return;
+      try {
+        await renameFolder(folder.id, name.trim());
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      }
+    }
+
+    function remove(folder) {
+      askConfirm({
+        title: t("folder.deleteTitle"),
+        message: t("folder.deleteMessage", { name: folder.name }),
+        confirmLabel: t("folder.delete"),
+        onConfirm: async () => {
+          try {
+            await deleteFolder(folder.id);
+          } catch (err) {
+            toast(err.message, { type: "error" });
+          }
+        },
+      });
+    }
+
+    function startDrag(pageId, event) {
+      dragPageId.value = pageId;
+      if (event?.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", pageId);
+      }
+    }
+
+    function endDrag() {
+      dragPageId.value = "";
+      dragOverFolder.value = null;
+    }
+
+    async function dropOnFolder(folderId) {
+      const pageId = dragPageId.value;
+      dragOverFolder.value = null;
+      if (!pageId) return;
+      try {
+        await movePageToFolder(pageId, folderId);
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      } finally {
+        dragPageId.value = "";
+      }
+    }
+
     return {
       state,
       ui,
@@ -75,16 +185,34 @@ export default {
       collapsed,
       isAdmin,
       initials,
-      logout,
+      folders,
+      groups,
+      collapsedFolders,
+      addingFolder,
+      folderDraft,
+      folderInput,
+      dragPageId,
+      dragOverFolder,
       go,
       openDoc,
       openDaily,
       newPage,
       settings,
       isActivePage,
+      isCollapsed,
+      toggleFolder,
+      startFolder,
+      cancelFolder,
+      commitFolder,
+      rename,
+      remove,
+      startDrag,
+      endDrag,
+      dropOnFolder,
       openSettings,
       openQuickJot,
       togglePin,
+      logout,
       t,
       plural,
     };
@@ -144,22 +272,78 @@ export default {
     <nav class="nav-group" :aria-label="t('sidebar.pagesAria')">
       <div class="section-label">
         <span>{{ t('sidebar.pages') }}</span>
-        <button type="button" :title="t('sidebar.newPage')" @click="newPage"><AppIcon name="plus" :size="13" /></button>
+        <span class="section-label__actions">
+          <button type="button" :title="t('folder.new')" @click="startFolder"><AppIcon name="folder" :size="13" /></button>
+          <button type="button" :title="t('sidebar.newPage')" @click="newPage"><AppIcon name="plus" :size="13" /></button>
+        </span>
       </div>
-      <div class="nav-list">
-        <div v-for="page in sortedPages" :key="page.id" class="nav-item-wrap">
-          <button class="nav-item" :class="{ 'is-active': isActivePage(page.id) }" type="button" @click="openDoc(page.id)">
-            <span class="nav-item__emoji">{{ page.icon || '◻' }}</span>
-            <span class="nav-item__label">{{ page.title || t('common.untitled') }}</span>
-            <AppIcon v-if="page.pinned" name="pin" :size="12" class="nav-item__pin" />
-          </button>
-          <button class="nav-item__action" type="button" :title="page.pinned ? t('sidebar.unpin') : t('sidebar.pin')" @click.stop="togglePin(page.id)">
-            <AppIcon name="pin" :size="12" />
-          </button>
+
+      <div v-if="addingFolder" class="folder-create">
+        <AppIcon name="folder" :size="13" />
+        <input
+          ref="folderInput"
+          v-model="folderDraft"
+          maxlength="80"
+          :placeholder="t('folder.newPlaceholder')"
+          :aria-label="t('folder.new')"
+          @keydown.enter.prevent="commitFolder"
+          @keydown.esc.prevent="cancelFolder"
+          @blur="commitFolder"
+        >
+      </div>
+
+      <div
+        v-for="group in groups"
+        :key="group.type + ':' + group.id"
+        class="folder-group"
+        :class="{ 'is-drop-target': dragOverFolder === group.id }"
+        @dragover.prevent="dragOverFolder = group.id"
+        @dragleave.self="dragOverFolder = null"
+        @drop.prevent="dropOnFolder(group.id)"
+      >
+        <div v-if="group.type === 'folder' || folders.length" class="folder-row" @click="toggleFolder(group.id)">
+          <span class="folder-row__chevron">
+            <AppIcon :name="isCollapsed(group.id) ? 'chevron-right' : 'chevron-down'" :size="11" />
+          </span>
+          <AppIcon :name="group.type === 'folder' ? 'folder' : 'files'" :size="13" class="folder-row__icon" />
+          <span class="folder-row__name">{{ group.name }}</span>
+          <span class="folder-row__count">{{ group.pages.length }}</span>
+          <template v-if="group.type === 'folder'">
+            <button class="folder-row__action" type="button" :title="t('folder.rename')" @click.stop="rename(group)">
+              <AppIcon name="edit-3" :size="11" />
+            </button>
+            <button class="folder-row__action" type="button" :title="t('folder.delete')" @click.stop="remove(group)">
+              <AppIcon name="trash" :size="11" />
+            </button>
+          </template>
         </div>
-        <div v-if="!sortedPages.length" class="sidebar__empty">
-          {{ t('sidebar.empty') }}
+
+        <div v-if="group.type === 'unfiled' || !isCollapsed(group.id)" class="nav-list folder-pages">
+          <div
+            v-for="page in group.pages"
+            :key="page.id"
+            class="nav-item-wrap"
+            draggable="true"
+            @dragstart="startDrag(page.id, $event)"
+            @dragend="endDrag"
+          >
+            <button class="nav-item" :class="{ 'is-active': isActivePage(page.id) }" type="button" @click="openDoc(page.id)">
+              <span class="nav-item__emoji">{{ page.icon || '◻' }}</span>
+              <span class="nav-item__label">{{ page.title || t('common.untitled') }}</span>
+              <AppIcon v-if="page.pinned" name="pin" :size="12" class="nav-item__pin" />
+            </button>
+            <button class="nav-item__action" type="button" :title="page.pinned ? t('sidebar.unpin') : t('sidebar.pin')" @click.stop="togglePin(page.id)">
+              <AppIcon name="pin" :size="12" />
+            </button>
+          </div>
+          <div v-if="group.type === 'unfiled' && !group.pages.length && folders.length" class="sidebar__empty sidebar__empty--small">
+            {{ t('folder.emptyUnfiled') }}
+          </div>
         </div>
+      </div>
+
+      <div v-if="!sortedPages.length && !folders.length" class="sidebar__empty">
+        {{ t('sidebar.empty') }}
       </div>
     </nav>
   </div>
@@ -187,7 +371,7 @@ export default {
       </div>
     </div>
     <div class="sidebar__footer-actions">
-      <span class="version">{{ t('common.selfHostedVersion', { version: state.meta.version || '1.2.0' }) }}</span>
+      <span class="version">{{ t('common.selfHostedVersion', { version: state.meta.version }) }}</span>
       <button class="icon-btn" type="button" :title="t('sidebar.settings')" @click="settings">
         <AppIcon name="settings" :size="15" />
       </button>

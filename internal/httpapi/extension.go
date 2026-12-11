@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"strings"
@@ -20,12 +21,22 @@ func (a *API) extensionMe(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (a *API) extensionFolders(w http.ResponseWriter, r *http.Request) {
+	folders, err := a.Store.ListFolders(userFrom(r).ID)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
+	a.json(w, http.StatusOK, map[string]any{"folders": folders})
+}
+
 type captureRequest struct {
 	URL       string   `json:"url"`
 	Title     string   `json:"title"`
 	Selection string   `json:"selection"`
 	Text      string   `json:"text"`
 	Tags      []string `json:"tags"`
+	FolderID  string   `json:"folderId"`
 }
 
 func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +82,10 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 	}
-	page, err := a.Store.CreatePage(u.ID, title, "🔖", "", tags)
+	page, err := a.Store.CreatePageInFolder(u.ID, title, "🔖", "", tags, strings.TrimSpace(req.FolderID))
+	if errors.Is(err, store.ErrFolderNotFound) {
+		page, err = a.Store.CreatePageInFolder(u.ID, title, "🔖", "", tags, "")
+	}
 	if err != nil {
 		a.internal(w, err)
 		return
@@ -100,6 +114,8 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.audit(r, u, "extension.capture", page.ID, title)
+	a.notify(r, u.ID, map[string]any{"type": "lists"})
+	a.notify(r, u.ID, map[string]any{"type": "page.updated", "pageId": page.ID})
 	base := requestBaseURL(r)
 	a.json(w, http.StatusCreated, map[string]any{
 		"page": map[string]any{"id": page.ID, "title": page.Title, "publicSlug": page.PublicSlug},

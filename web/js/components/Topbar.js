@@ -23,6 +23,7 @@ import {
   createPage,
   setPagePublic,
   publicPageURL,
+  movePageToFolder,
   toast,
 } from "../store.js";
 
@@ -55,6 +56,7 @@ export default {
     const pinned = computed(() => Boolean(state.page?.pinned));
     const isPublic = computed(() => Boolean(state.page?.isPublic));
     const publicLink = computed(() => publicPageURL(state.page));
+    const currentFolder = computed(() => state.page?.folderId || "");
     const collapsed = computed(() => state.preferences.sidebarCollapsed);
     const saveLabel = computed(() => {
       if (state.saveState === "saving") return t("topbar.saving");
@@ -138,6 +140,16 @@ export default {
       toast(ok ? t("toast.linkCopied") : t("toast.linkCopyFailed"), { type: ok ? "success" : "error" });
     }
 
+    async function changeFolder(folderId) {
+      closeMenu();
+      if (!state.page) return;
+      try {
+        await movePageToFolder(state.page.id, folderId);
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      }
+    }
+
     return {
       state,
       ui,
@@ -150,6 +162,7 @@ export default {
       pinned,
       isPublic,
       publicLink,
+      currentFolder,
       collapsed,
       saveLabel,
       saveIcon,
@@ -166,6 +179,7 @@ export default {
       trashCurrent,
       togglePublicCurrent,
       copyPublicLink,
+      changeFolder,
       openSettings,
       navigate,
       newPage,
@@ -215,6 +229,13 @@ export default {
         </button>
         <div v-if="menuOpen" class="menu-pop">
           <div class="menu-pop__label">{{ t('topbar.pageMenu') }}</div>
+          <label class="menu-folder">
+            <span>{{ t('folder.moveTo') }}</span>
+            <select :value="currentFolder" @change="changeFolder($event.target.value)">
+              <option value="">{{ t('folder.unfiled') }}</option>
+              <option v-for="folder in state.folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+            </select>
+          </label>
           <button class="menu-item" type="button" @click="togglePinCurrent">
             <AppIcon name="pin" :size="14" /> {{ pinned ? t('topbar.unpin') : t('topbar.pin') }}
           </button>

@@ -26,6 +26,8 @@ import {
   openQuickJot,
   createPage,
   saveNow,
+  installRealtime,
+  stopRealtime,
 } from "./store.js";
 
 export default {
@@ -152,6 +154,7 @@ export default {
       await loadBootstrap();
       lastKey = `${router.state.name}:${router.state.id}`;
       applyTitle();
+      installRealtime();
       const params = new URLSearchParams(location.search);
       if (params.get("jot") === "1") {
         openQuickJot();
@@ -163,6 +166,7 @@ export default {
     });
 
     onBeforeUnmount(() => {
+      stopRealtime();
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onGlobalKey);

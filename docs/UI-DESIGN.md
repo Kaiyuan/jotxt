@@ -148,9 +148,10 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Brand lockup: symbol tile + `JOTXT` wordmark + “QUICK NOTES · SELF-HOSTED”.
 - Search field doubles as the command palette trigger (`⌘K`).
 - Primary **New page** button in charcoal, full width.
-- Navigation: Home, Daily Jots, Templates, Trash.
-- **Pages** list with ordered recency, pin marker, page icon, and ellipsis actions on hover.
-- Footer: sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
+- Navigation: Home, Daily Jots, Templates, Trash, and Admin for administrators.
+- **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled.
+- **Pages** rows keep ordered recency, pin marker, page icon, and pin action on hover.
+- Footer: signed-in user, sign-out, sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
 - Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
 
 ### 4.2 Topbar
@@ -158,6 +159,7 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Breadcrumb: `Workspace / Page` with the current page title truncated gracefully.
 - Save state is a pill: “Saved to local”, “Saving…”, or an error state. On mobile it collapses to an icon.
 - Utility actions: undo, redo, share/copy link, more menu.
+- The page menu includes **Move to folder**, public/private visibility, public link, duplicate, export, and Trash.
 - In templates/trash the primary action becomes **New page** or **Blank page**.
 
 ### 4.3 Home
@@ -248,7 +250,13 @@ The content surface is pure white in the light theme so charts and tables sit on
 - **Public note:** `/u/{username}/{slug}` renders the note server-side with the same warm type scale, callouts, quotes, to-dos, and code cards as the editor. All note content is escaped; the page is read-only and has no editor chrome.
 - **Private by default:** the site root never exposes a public feed. Unauthenticated visitors see the sign-in page; public notes are reached only through their user URL.
 
-### 4.11 Admin and account surfaces
+### 4.11 Live sync
+
+- Open tabs subscribe to `/api/events` with Server-Sent Events. Another device's save refreshes the current page, lists, folders, and Trash without a manual reload.
+- The originating tab ignores its own events via a per-tab client ID. Editing tabs show a quiet conflict toast instead of replacing unsaved text.
+- Reverse proxies must disable buffering for `/api/events` and allow a long read timeout.
+
+### 4.12 Admin and account surfaces
 
 - **Admin:** `/admin` uses a page header, a horizontal tab rail, compact metric cards, and quiet bordered panels for users, invitations, email, AI defaults, and data.
 - **Users:** each row keeps identity, role, status, AI quota, and actions in one stable grid; destructive actions use the standard confirm dialog.

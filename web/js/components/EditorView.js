@@ -733,7 +733,7 @@ export default {
         <div class="foot-right">
           <span>{{ page.tags?.length ? '#' + page.tags.join(' #') : t('common.noTags') }}</span>
           <span class="dot"></span>
-          <span>JOTXT v{{ state.meta.version || '1.2.0' }}</span>
+          <span>JOTXT v{{ state.meta.version }}</span>
         </div>
       </div>
     </div>

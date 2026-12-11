@@ -41,15 +41,16 @@ func (s *Store) ListPublicPages(username string) ([]Page, error) {
 		var p Page
 		var owner sql.NullString
 		var tags, preview string
-		var parent, trashed, publicSlug sql.NullString
+		var parent, folder, trashed, publicSlug sql.NullString
 		var createdAt, updatedAt string
 		var pinned, isTemplate, isPublic int
-		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed, &preview); err != nil {
+		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &folder, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed, &preview); err != nil {
 			return nil, err
 		}
 		p.OwnerID = nullString(owner)
 		p.Tags = []string{}
 		_ = json.Unmarshal([]byte(tags), &p.Tags)
+		p.FolderID = nullString(folder)
 		p.Pinned = pinned == 1
 		p.IsPublic = isPublic == 1
 		p.PublicSlug = nullString(publicSlug)

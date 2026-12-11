@@ -7,6 +7,7 @@ import (
 
 	"jotxt/internal/secure"
 	"jotxt/internal/store"
+	"jotxt/internal/version"
 )
 
 func (a *API) audit(r *http.Request, actor *store.User, action, target, detail string) {
@@ -248,7 +249,7 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 		"user":    u,
 		"aiUsage": usage,
 		"isAdmin": u.IsAdmin(),
-		"version": "2.0.0",
+		"version": version.Version,
 	})
 }
 

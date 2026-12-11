@@ -41,16 +41,17 @@ func (s *Store) AdminListPages(q string, publicOnly bool, limit int) ([]AdminPag
 		var row AdminPageRow
 		var owner sql.NullString
 		var tags string
-		var parent, trashed, publicSlug sql.NullString
+		var parent, folder, trashed, publicSlug sql.NullString
 		var createdAt, updatedAt string
 		var pinned, isTemplate, isPublic int
-		if err := rows.Scan(&row.ID, &owner, &row.Title, &row.Icon, &row.Cover, &tags, &parent, &row.Position,
+		if err := rows.Scan(&row.ID, &owner, &row.Title, &row.Icon, &row.Cover, &tags, &parent, &folder, &row.Position,
 			&pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed, &row.OwnerUsername); err != nil {
 			return nil, err
 		}
 		row.OwnerID = nullString(owner)
 		row.Tags = []string{}
 		_ = json.Unmarshal([]byte(tags), &row.Tags)
+		row.FolderID = nullString(folder)
 		row.Pinned = pinned == 1
 		row.IsTemplate = isTemplate == 1
 		row.IsPublic = isPublic == 1

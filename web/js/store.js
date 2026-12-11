@@ -1,5 +1,5 @@
 import { reactive, computed } from "vue";
-import { api } from "./lib/api.js";
+import { api, clientId } from "./lib/api.js";
 import { navigate, pagePath, router } from "./lib/router.js";
 import { countWords, debounce } from "./lib/format.js";
 import { copyText, downloadText } from "./lib/clipboard.js";
@@ -48,6 +48,7 @@ export const state = reactive({
   pages: [],
   templates: [],
   trash: [],
+  folders: [],
   meta: {},
   aiUsage: { requests: 0, promptChars: 0, replyChars: 0 },
   dailyId: "",
@@ -183,6 +184,7 @@ export async function loadBootstrap() {
     state.pages = data.pages || [];
     state.templates = data.templates || [];
     state.trash = data.trash || [];
+    state.folders = data.folders || [];
     state.meta = data.meta || {};
     state.user = data.user || null;
     state.site = data.site || state.site;
@@ -206,6 +208,7 @@ export async function refreshLists() {
     state.pages = data.pages || [];
     state.templates = data.templates || [];
     state.trash = data.trash || [];
+    state.folders = data.folders || [];
     state.meta = data.meta || {};
     state.user = data.user || state.user;
     state.site = data.site || state.site;
@@ -246,8 +249,8 @@ export async function openPage(id, { force = false } = {}) {
   }
 }
 
-export async function createPage({ title = "", icon = "◻", cover = "", templateId = "", note = "" } = {}) {
-  const detail = await api.createPage({ title, icon, cover, templateId });
+export async function createPage({ title = "", icon = "◻", cover = "", templateId = "", note = "", folderId = "" } = {}) {
+  const detail = await api.createPage({ title, icon, cover, templateId, folderId });
   state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
   state.dailyId = state.dailyId || detail.id;
   navigate(pagePath(detail.id));
@@ -684,6 +687,105 @@ export function openQuickJot(seed = "") {
   else if (!ui.quickJotDest) ui.quickJotDest = state.dailyId;
   ui.quickJotSeed = seed;
   ui.quickJotOpen = true;
+}
+
+/* ---------------------------------------------------------------- folders */
+export async function createFolder(name) {
+  const res = await api.createFolder(name);
+  state.folders = [...state.folders, res.folder].sort((a, b) => a.position - b.position);
+  toast(t("toast.folderCreated"));
+  return res.folder;
+}
+
+export async function renameFolder(id, name) {
+  const res = await api.renameFolder(id, name);
+  state.folders = state.folders.map((f) => (f.id === id ? res.folder : f));
+  toast(t("toast.folderRenamed"));
+  return res.folder;
+}
+
+export async function deleteFolder(id) {
+  await api.deleteFolder(id);
+  state.folders = state.folders.filter((f) => f.id !== id);
+  state.pages = state.pages.map((p) => (p.folderId === id ? { ...p, folderId: "" } : p));
+  if (state.page?.folderId === id) state.page.folderId = "";
+  toast(t("toast.folderDeleted"));
+}
+
+export async function movePageToFolder(pageId, folderId) {
+  const updated = await api.patchPage(pageId, { folderId: folderId || "" });
+  if (state.page?.id === pageId) Object.assign(state.page, updated);
+  const listItem = state.pages.find((p) => p.id === pageId);
+  if (listItem) Object.assign(listItem, updated);
+  toast(t("toast.pageMoved"));
+  return updated;
+}
+
+/* ---------------------------------------------------------------- realtime */
+let eventSource = null;
+
+async function refreshPageFromRemote(pageId) {
+  if (!state.page || state.page.id !== pageId) return;
+  if (state.saveState !== "saved") {
+    toast(t("realtime.conflict"));
+    return;
+  }
+  try {
+    const detail = await api.page(pageId);
+    state.page = detail;
+    state.blocks = (detail.blocks || []).map(normalizeBlock);
+    state.saveState = "saved";
+    state.saveError = "";
+    state.lastSavedAt = detail.updatedAt || new Date().toISOString();
+    const listItem = state.pages.find((p) => p.id === pageId);
+    if (listItem) {
+      listItem.title = detail.title;
+      listItem.preview = previewFromBlocks(state.blocks);
+      listItem.updatedAt = detail.updatedAt;
+    }
+    document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+  } catch (err) {
+    if (err.status === 404) {
+      state.page = null;
+      state.blocks = [];
+      navigate("/");
+      toast(t("realtime.pageRemoved"), { type: "error" });
+    }
+  }
+}
+
+export function installRealtime() {
+  if (eventSource || typeof EventSource === "undefined") return;
+  eventSource = new EventSource(`/api/events?clientId=${encodeURIComponent(clientId)}`);
+  eventSource.addEventListener("update", async (event) => {
+    let message;
+    try {
+      message = JSON.parse(event.data || "{}");
+    } catch (err) {
+      return;
+    }
+    if (message.clientId && message.clientId === clientId) return;
+    if (message.type === "page.updated") {
+      await refreshPageFromRemote(message.pageId);
+    } else if (message.type === "page.removed") {
+      if (state.page?.id === message.pageId) {
+        state.page = null;
+        state.blocks = [];
+        navigate("/");
+        toast(t("realtime.pageRemoved"), { type: "error" });
+      }
+      await refreshLists();
+    } else if (message.type === "lists") {
+      await refreshLists();
+    }
+  });
+}
+
+export function stopRealtime() {
+  if (eventSource) {
+    eventSource.close();
+    eventSource = null;
+  }
 }
 
 /* ---------------------------------------------------------------- account */

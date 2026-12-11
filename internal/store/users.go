@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"jotxt/internal/secure"
+	"jotxt/internal/version"
 )
 
 const userCols = `id,username,email,password_hash,role,status,ai_provider,ai_base_url,ai_model,ai_key_enc,ai_enabled,ai_quota,created_at,updated_at,last_login_at`
@@ -300,6 +301,7 @@ func (s *Store) DeleteUser(id string) error {
 		return err
 	}
 	for _, q := range []string{
+		`DELETE FROM folders WHERE owner_id=?`,
 		`DELETE FROM pages WHERE owner_id=?`,
 		`DELETE FROM sessions WHERE user_id=?`,
 		`DELETE FROM api_keys WHERE user_id=?`,
@@ -725,7 +727,7 @@ func (s *Store) RecordAIUsage(userID, provider, model string, promptChars, compl
 /* ---------------------------------------------------------------- admin stats */
 
 func (s *Store) AdminStats(filesSize int64) (AdminStats, error) {
-	st := AdminStats{Version: "2.0.0", FilesSize: filesSize}
+	st := AdminStats{Version: version.Version, FilesSize: filesSize}
 	queries := []struct {
 		q   string
 		dst *int

@@ -1,5 +1,19 @@
 const BASE = "/api";
 
+function makeClientId() {
+  try {
+    const existing = sessionStorage.getItem("jotxt.clientId");
+    if (existing) return existing;
+    const id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    sessionStorage.setItem("jotxt.clientId", id);
+    return id;
+  } catch (err) {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+export const clientId = makeClientId();
+
 function cookie(name) {
   const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
   return match ? decodeURIComponent(match[1]) : "";
@@ -9,7 +23,7 @@ async function request(path, options = {}) {
   const method = options.method || "GET";
   const opts = {
     credentials: "same-origin",
-    headers: { Accept: "application/json", ...(options.headers || {}) },
+    headers: { Accept: "application/json", "X-Client-ID": clientId, ...(options.headers || {}) },
     ...options,
     method,
   };
@@ -59,6 +73,10 @@ export const api = {
 
   bootstrap: () => request("/bootstrap"),
   pages: (params = "") => request("/pages" + params),
+  folders: () => request("/folders"),
+  createFolder: (name) => request("/folders", { method: "POST", body: { name } }),
+  renameFolder: (id, name) => request(`/folders/${encodeURIComponent(id)}`, { method: "PATCH", body: { name } }),
+  deleteFolder: (id) => request(`/folders/${encodeURIComponent(id)}`, { method: "DELETE" }),
   page: (id) => request(`/pages/${encodeURIComponent(id)}`),
   createPage: (payload) => request("/pages", { method: "POST", body: payload }),
   patchPage: (id, payload) => request(`/pages/${encodeURIComponent(id)}`, { method: "PATCH", body: payload }),
@@ -84,7 +102,9 @@ export const api = {
       method: "POST",
       body: data,
       credentials: "same-origin",
-      headers: token ? { "X-CSRF-Token": token, Accept: "application/json" } : { Accept: "application/json" },
+      headers: token
+        ? { "X-CSRF-Token": token, "X-Client-ID": clientId, Accept: "application/json" }
+        : { "X-Client-ID": clientId, Accept: "application/json" },
     });
     const payload = await res.json().catch(() => null);
     if (!res.ok) {

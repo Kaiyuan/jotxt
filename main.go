@@ -16,6 +16,7 @@ import (
 	"jotxt/internal/httpapi"
 	"jotxt/internal/secure"
 	"jotxt/internal/store"
+	"jotxt/internal/version"
 )
 
 //go:embed all:web
@@ -84,7 +85,7 @@ func main() {
 	}
 
 	go func() {
-		logger.Printf("JOTXT %s listening on %s (data: %s, db: %s)", "2.0.0", *addr, dataDir, *dbPath)
+		logger.Printf("JOTXT %s listening on %s (data: %s, db: %s)", version.Version, *addr, dataDir, *dbPath)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			logger.Fatalf("serve: %v", err)
 		}

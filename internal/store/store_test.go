@@ -199,3 +199,48 @@ func TestSiteSecretsEncrypted(t *testing.T) {
 }
 
 func ptrBool(v bool) *bool { return &v }
+
+func TestFoldersAndPageMove(t *testing.T) {
+	s := testStore(t)
+	admin, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder, err := s.CreateFolder(admin.ID, "Projects")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := s.CreatePageInFolder(admin.ID, "Folder page", "◻", "", nil, folder.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.FolderID != folder.ID {
+		t.Fatalf("page folder = %q", page.FolderID)
+	}
+	folders, err := s.ListFolders(admin.ID)
+	if err != nil || len(folders) != 1 || folders[0].PageCount != 1 {
+		t.Fatalf("folders = %+v err=%v", folders, err)
+	}
+	moved, err := s.PatchPage(admin.ID, page.ID, PagePatch{FolderID: ptrString("")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if moved.FolderID != "" {
+		t.Fatalf("expected unfiled, got %q", moved.FolderID)
+	}
+	if _, err := s.PatchPage(admin.ID, page.ID, PagePatch{FolderID: ptrString(folder.ID)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteFolder(admin.ID, folder.ID); err != nil {
+		t.Fatal(err)
+	}
+	after, err := s.GetPage(admin.ID, page.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.FolderID != "" {
+		t.Fatalf("expected folder deletion to unfile pages, got %q", after.FolderID)
+	}
+}
+
+func ptrString(v string) *string { return &v }

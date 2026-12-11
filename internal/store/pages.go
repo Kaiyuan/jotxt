@@ -9,20 +9,21 @@ import (
 	"time"
 
 	"jotxt/internal/secure"
+	"jotxt/internal/version"
 )
 
-const pageCols = `id,owner_id,title,icon,cover,tags,parent_id,position,pinned,is_template,is_public,public_slug,created_at,updated_at,trashed_at`
+const pageCols = `id,owner_id,title,icon,cover,tags,parent_id,folder_id,position,pinned,is_template,is_public,public_slug,created_at,updated_at,trashed_at`
 
-const pageColsP = `pages.id,pages.owner_id,pages.title,pages.icon,pages.cover,pages.tags,pages.parent_id,pages.position,pages.pinned,pages.is_template,pages.is_public,pages.public_slug,pages.created_at,pages.updated_at,pages.trashed_at`
+const pageColsP = `pages.id,pages.owner_id,pages.title,pages.icon,pages.cover,pages.tags,pages.parent_id,pages.folder_id,pages.position,pages.pinned,pages.is_template,pages.is_public,pages.public_slug,pages.created_at,pages.updated_at,pages.trashed_at`
 
 func scanPage(sc interface{ Scan(...any) error }) (Page, error) {
 	var p Page
 	var owner sql.NullString
 	var tags string
-	var parent, trashed, publicSlug sql.NullString
+	var parent, folder, trashed, publicSlug sql.NullString
 	var createdAt, updatedAt string
 	var pinned, isTemplate, isPublic int
-	err := sc.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed)
+	err := sc.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &folder, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed)
 	if err != nil {
 		return p, err
 	}
@@ -30,6 +31,7 @@ func scanPage(sc interface{ Scan(...any) error }) (Page, error) {
 	p.Tags = []string{}
 	_ = json.Unmarshal([]byte(tags), &p.Tags)
 	p.ParentID = nullString(parent)
+	p.FolderID = nullString(folder)
 	p.Pinned = pinned == 1
 	p.IsTemplate = isTemplate == 1
 	p.IsPublic = isPublic == 1
@@ -71,16 +73,17 @@ func (s *Store) ListPages(ownerID string, trashed bool, templates bool) ([]Page,
 		var p Page
 		var owner sql.NullString
 		var tags, preview string
-		var parent, trashedAt, publicSlug sql.NullString
+		var parent, folder, trashedAt, publicSlug sql.NullString
 		var createdAt, updatedAt string
 		var pinned, isTemplate, isPublic int
-		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashedAt, &preview); err != nil {
+		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &folder, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashedAt, &preview); err != nil {
 			return nil, err
 		}
 		p.OwnerID = nullString(owner)
 		p.Tags = []string{}
 		_ = json.Unmarshal([]byte(tags), &p.Tags)
 		p.ParentID = nullString(parent)
+		p.FolderID = nullString(folder)
 		p.Pinned = pinned == 1
 		p.IsTemplate = isTemplate == 1
 		p.IsPublic = isPublic == 1
@@ -148,6 +151,10 @@ func (s *Store) Blocks(pageID string) ([]Block, error) {
 }
 
 func (s *Store) CreatePage(ownerID, title, icon, cover string, tags []string) (*PageDetail, error) {
+	return s.CreatePageInFolder(ownerID, title, icon, cover, tags, "")
+}
+
+func (s *Store) CreatePageInFolder(ownerID, title, icon, cover string, tags []string, folderID string) (*PageDetail, error) {
 	if ownerID == "" {
 		return nil, ErrForbidden
 	}
@@ -157,6 +164,15 @@ func (s *Store) CreatePage(ownerID, title, icon, cover string, tags []string) (*
 	if icon == "" {
 		icon = "◻"
 	}
+	if folderID != "" {
+		ok, err := s.folderOwned(ownerID, folderID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, ErrFolderNotFound
+		}
+	}
 	tags = normTags(tags)
 	tagsJSON, _ := json.Marshal(tags)
 	id := newID("pg")
@@ -164,8 +180,8 @@ func (s *Store) CreatePage(ownerID, title, icon, cover string, tags []string) (*
 	var maxPos sql.NullFloat64
 	_ = s.db.QueryRow(`SELECT MAX(position) FROM pages WHERE owner_id = ? AND is_template = 0`, ownerID).Scan(&maxPos)
 	pos := maxPos.Float64 + 1
-	_, err := s.db.Exec(`INSERT INTO pages (id,owner_id,title,icon,cover,tags,parent_id,position,pinned,is_template,is_public,public_slug,created_at,updated_at,trashed_at)
-		VALUES (?,?,?,?,?,?,NULL,?,0,0,0,NULL,?,?,NULL)`, id, ownerID, title, icon, cover, string(tagsJSON), pos, ts, ts)
+	_, err := s.db.Exec(`INSERT INTO pages (id,owner_id,title,icon,cover,tags,parent_id,folder_id,position,pinned,is_template,is_public,public_slug,created_at,updated_at,trashed_at)
+		VALUES (?,?,?,?,?,?,NULL,?,?,0,0,0,NULL,?,?,NULL)`, id, ownerID, title, icon, cover, string(tagsJSON), nullIfEmpty(folderID), pos, ts, ts)
 	if err != nil {
 		return nil, err
 	}
@@ -194,6 +210,19 @@ func (s *Store) PatchPage(ownerID, id string, p PagePatch) (*PageDetail, error) 
 	}
 	if p.Tags != nil {
 		cur.Tags = normTags(*p.Tags)
+	}
+	if p.FolderID != nil {
+		folderID := strings.TrimSpace(*p.FolderID)
+		if folderID != "" {
+			ok, err := s.folderOwned(ownerID, folderID)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				return nil, ErrFolderNotFound
+			}
+		}
+		cur.FolderID = folderID
 	}
 	if p.Pinned != nil {
 		cur.Pinned = *p.Pinned
@@ -236,8 +265,8 @@ func (s *Store) PatchPage(ownerID, id string, p PagePatch) (*PageDetail, error) 
 	if trashedAt != nil {
 		trashed = trashedAt.UTC().Format(time.RFC3339Nano)
 	}
-	_, err = s.db.Exec(`UPDATE pages SET title=?,icon=?,cover=?,tags=?,pinned=?,is_template=?,is_public=?,public_slug=?,updated_at=?,trashed_at=? WHERE id=? AND owner_id=?`,
-		cur.Title, cur.Icon, cur.Cover, string(tagsJSON), boolInt(cur.Pinned), boolInt(cur.IsTemplate),
+	_, err = s.db.Exec(`UPDATE pages SET title=?,icon=?,cover=?,tags=?,folder_id=?,pinned=?,is_template=?,is_public=?,public_slug=?,updated_at=?,trashed_at=? WHERE id=? AND owner_id=?`,
+		cur.Title, cur.Icon, cur.Cover, string(tagsJSON), nullIfEmpty(cur.FolderID), boolInt(cur.Pinned), boolInt(cur.IsTemplate),
 		boolInt(cur.IsPublic), nullIfEmpty(cur.PublicSlug), cur.UpdatedAt.UTC().Format(time.RFC3339Nano), trashed, id, ownerID)
 	if err != nil {
 		return nil, err
@@ -388,7 +417,7 @@ func (s *Store) DuplicatePage(ownerID, id string) (*PageDetail, error) {
 	if icon == "" {
 		icon = "◻"
 	}
-	detail, err := s.CreatePage(ownerID, title, icon, src.Cover, src.Tags)
+	detail, err := s.CreatePageInFolder(ownerID, title, icon, src.Cover, src.Tags, src.FolderID)
 	if err != nil {
 		return nil, err
 	}
@@ -404,7 +433,7 @@ func (s *Store) DuplicatePage(ownerID, id string) (*PageDetail, error) {
 	return s.GetPage(ownerID, detail.ID)
 }
 
-func (s *Store) CreateFromTemplate(ownerID, templateID string) (*PageDetail, error) {
+func (s *Store) CreateFromTemplate(ownerID, templateID, folderID string) (*PageDetail, error) {
 	tpl, err := s.GetPageAny(templateID)
 	if err != nil {
 		return nil, err
@@ -412,7 +441,7 @@ func (s *Store) CreateFromTemplate(ownerID, templateID string) (*PageDetail, err
 	if !tpl.IsTemplate {
 		return nil, ErrNotFound
 	}
-	detail, err := s.CreatePage(ownerID, tpl.Title, tpl.Icon, tpl.Cover, tpl.Tags)
+	detail, err := s.CreatePageInFolder(ownerID, tpl.Title, tpl.Icon, tpl.Cover, tpl.Tags, folderID)
 	if err != nil {
 		return nil, err
 	}
@@ -448,16 +477,17 @@ func (s *Store) Search(ownerID, q string, limit int) ([]SearchResult, error) {
 		var p Page
 		var owner sql.NullString
 		var tags string
-		var parent, trashed, publicSlug sql.NullString
+		var parent, folder, trashed, publicSlug sql.NullString
 		var createdAt, updatedAt string
 		var pinned, isTemplate, isPublic int
-		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed); err != nil {
+		if err := rows.Scan(&p.ID, &owner, &p.Title, &p.Icon, &p.Cover, &tags, &parent, &folder, &p.Position, &pinned, &isTemplate, &isPublic, &publicSlug, &createdAt, &updatedAt, &trashed); err != nil {
 			rows.Close()
 			return nil, err
 		}
 		p.OwnerID = nullString(owner)
 		p.Tags = []string{}
 		_ = json.Unmarshal([]byte(tags), &p.Tags)
+		p.FolderID = nullString(folder)
 		p.Pinned = pinned == 1
 		p.IsTemplate = isTemplate == 1
 		p.IsPublic = isPublic == 1
@@ -566,7 +596,7 @@ func (s *Store) MetaFor(ownerID string) Meta {
 	_ = s.db.QueryRow(`SELECT COALESCE(SUM(length(trim(text)) - length(replace(trim(text), ' ', '')) + 1), 0)
 		FROM blocks b JOIN pages p ON p.id=b.page_id WHERE p.owner_id=? AND trim(text) != ''`, ownerID).Scan(&wordCount)
 	return Meta{
-		Version:   "2.0.0",
+		Version:   version.Version,
 		Node:      "jotxt",
 		Engine:    "Go · SQLite WAL",
 		Database:  filepathBase(s.path),

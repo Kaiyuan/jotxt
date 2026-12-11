@@ -19,6 +19,7 @@ import (
 	"jotxt/internal/ratelimit"
 	"jotxt/internal/secure"
 	"jotxt/internal/store"
+	"jotxt/internal/version"
 )
 
 const (
@@ -44,6 +45,7 @@ type API struct {
 	extLimiter   *ratelimit.Limiter
 	loginGuard   *ratelimit.LoginGuard
 	setupMu      sync.Mutex
+	hub          *eventHub
 }
 
 type authIdentity struct {
@@ -92,6 +94,7 @@ func New(st *store.Store, web fs.FS, logger *log.Logger, dataDir, filesDir strin
 		apiLimiter:     ratelimit.New(600, 120),
 		extLimiter:     ratelimit.New(120, 40),
 		loginGuard:     ratelimit.NewLoginGuard(),
+		hub:            newEventHub(),
 	}, nil
 }
 
@@ -116,8 +119,13 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("POST /api/uploads", a.upload)
 
 	mux.HandleFunc("GET /api/bootstrap", a.bootstrap)
+	mux.HandleFunc("GET /api/events", a.events)
 	mux.HandleFunc("GET /api/pages", a.listPages)
 	mux.HandleFunc("POST /api/pages", a.createPage)
+	mux.HandleFunc("GET /api/folders", a.listFolders)
+	mux.HandleFunc("POST /api/folders", a.createFolder)
+	mux.HandleFunc("PATCH /api/folders/{id}", a.renameFolder)
+	mux.HandleFunc("DELETE /api/folders/{id}", a.deleteFolder)
 	mux.HandleFunc("GET /api/pages/{id}", a.getPage)
 	mux.HandleFunc("PATCH /api/pages/{id}", a.patchPage)
 	mux.HandleFunc("DELETE /api/pages/{id}", a.trashPage)
@@ -155,6 +163,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/public/{username}/{slug}", a.publicNoteAPI)
 
 	mux.HandleFunc("GET /api/extension/v1/me", a.extensionMe)
+	mux.HandleFunc("GET /api/extension/v1/folders", a.extensionFolders)
 	mux.HandleFunc("POST /api/extension/v1/capture", a.extensionCapture)
 	mux.HandleFunc("OPTIONS /api/extension/{rest...}", a.extensionPreflight)
 
@@ -479,7 +488,7 @@ func (a *API) decode(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 
 func (a *API) health(w http.ResponseWriter, r *http.Request) {
-	a.json(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now().UTC(), "version": "2.0.0"})
+	a.json(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now().UTC(), "version": version.Version})
 }
 
 func (a *API) requireAdmin(w http.ResponseWriter, r *http.Request) *store.User {

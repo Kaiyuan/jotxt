@@ -26,6 +26,11 @@ func (a *API) bootstrap(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	folders, err := a.Store.ListFolders(u.ID)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
 	site, err := a.Store.GetSiteSettings()
 	if err != nil {
 		a.internal(w, err)
@@ -36,6 +41,7 @@ func (a *API) bootstrap(w http.ResponseWriter, r *http.Request) {
 		"pages":     pages,
 		"templates": templates,
 		"trash":     trash,
+		"folders":   folders,
 		"meta":      a.Store.MetaFor(u.ID),
 		"user":      u,
 		"site": map[string]any{
@@ -82,6 +88,7 @@ type createPageRequest struct {
 	Cover      string   `json:"cover"`
 	Tags       []string `json:"tags"`
 	TemplateID string   `json:"templateId"`
+	FolderID   string   `json:"folderId"`
 }
 
 func (a *API) createPage(w http.ResponseWriter, r *http.Request) {
@@ -95,9 +102,13 @@ func (a *API) createPage(w http.ResponseWriter, r *http.Request) {
 		err  error
 	)
 	if req.TemplateID != "" {
-		page, err = a.Store.CreateFromTemplate(u.ID, req.TemplateID)
+		page, err = a.Store.CreateFromTemplate(u.ID, req.TemplateID, req.FolderID)
 	} else {
-		page, err = a.Store.CreatePage(u.ID, req.Title, req.Icon, req.Cover, req.Tags)
+		page, err = a.Store.CreatePageInFolder(u.ID, req.Title, req.Icon, req.Cover, req.Tags, req.FolderID)
+	}
+	if errors.Is(err, store.ErrFolderNotFound) {
+		a.fail(w, http.StatusNotFound, "folder not found")
+		return
 	}
 	if errors.Is(err, store.ErrNotFound) {
 		a.fail(w, http.StatusNotFound, "template not found")
@@ -107,6 +118,7 @@ func (a *API) createPage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, u.ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusCreated, page)
 }
 
@@ -127,6 +139,10 @@ func (a *API) patchPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	page, err := a.Store.PatchPage(userFrom(r).ID, r.PathValue("id"), patch)
+	if errors.Is(err, store.ErrFolderNotFound) {
+		a.fail(w, http.StatusNotFound, "folder not found")
+		return
+	}
 	if errors.Is(err, store.ErrNotFound) {
 		a.fail(w, http.StatusNotFound, "page not found")
 		return
@@ -135,6 +151,8 @@ func (a *API) patchPage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.updated", "pageId": page.ID})
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusOK, page)
 }
 
@@ -148,6 +166,8 @@ func (a *API) trashPage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.removed", "pageId": r.PathValue("id")})
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -161,6 +181,8 @@ func (a *API) restorePage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.updated", "pageId": page.ID})
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusOK, page)
 }
 
@@ -174,6 +196,8 @@ func (a *API) deletePage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.removed", "pageId": r.PathValue("id")})
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -187,6 +211,7 @@ func (a *API) duplicatePage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
 	a.json(w, http.StatusCreated, page)
 }
 
@@ -212,6 +237,7 @@ func (a *API) saveBlocks(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.updated", "pageId": r.PathValue("id")})
 	a.json(w, http.StatusOK, map[string]any{"ok": true, "savedAt": time.Now().UTC()})
 }
 
@@ -247,6 +273,7 @@ func (a *API) appendBlock(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.updated", "pageId": r.PathValue("id")})
 	a.json(w, http.StatusCreated, block)
 }
 

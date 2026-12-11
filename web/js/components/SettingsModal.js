@@ -229,7 +229,7 @@ export default {
               </div>
               <div class="server-item">
                 <div class="server-item__label">{{ t('settings.version') }}</div>
-                <div class="server-item__value">v{{ meta.version || '1.2.0' }}</div>
+                <div class="server-item__value">v{{ meta.version }}</div>
               </div>
               <div class="server-item">
                 <div class="server-item__label">{{ t('settings.engine') }}</div>
@@ -291,7 +291,7 @@ export default {
                 <div class="about-brand__name">JOTXT</div>
                 <div class="about-brand__tag">{{ t('brand.taglinePeriod') }}</div>
               </div>
-              <span class="about-brand__ver">v{{ meta.version || '1.2.0' }}</span>
+              <span class="about-brand__ver">v{{ meta.version }}</span>
             </div>
             <p style="margin-top:.8rem;font-size:.74rem;line-height:1.65;color:var(--muted)">
               {{ t('settings.aboutBody') }}

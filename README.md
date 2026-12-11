@@ -12,6 +12,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Real accounts and roles.** First-run setup creates the administrator. Sessions use HttpOnly cookies and CSRF protection; passwords use Argon2id; login and API traffic are rate-limited.
 - **Administration.** Manage users, roles, status, AI quotas, invitations, SMTP settings, AI defaults, public access, backups, Trash purging, and all pages from `/admin`.
 - **Private by default, public by choice.** Each note can be published under its owner's URL, e.g. `/u/alice/reading-notes`. The site root always shows the sign-in page to visitors, never a public feed.
+- **Folders and live sync.** Organize pages into folders in the sidebar or from the page menu; the browser clipper can save directly into a folder. Open tabs refresh as soon as another device saves, using Server-Sent Events.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
 - **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
@@ -218,6 +219,8 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | --- | --- | --- |
 | `GET` | `/api/bootstrap` | User, site flags, pages, templates, trash, metadata |
 | `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages or global templates |
+| `GET/POST` | `/api/folders` | List or create folders |
+| `PATCH/DELETE` | `/api/folders/{id}` | Rename or delete a folder (pages move to Unfiled) |
 | `POST` | `/api/pages` | Create a page or copy a template |
 | `GET` | `/api/pages/{id}` | Page with ordered blocks |
 | `PATCH` | `/api/pages/{id}` | Update title, icon, cover, tags, pin, trash, public state |
@@ -234,6 +237,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/api/events` | Server-Sent Events stream for live cross-device refresh |
 | `GET` | `/api/public/{username}` | Public profile data |
 | `GET` | `/api/public/{username}/{slug}` | Public page data |
 | `GET` | `/u/{username}` | Public profile HTML |
@@ -253,6 +257,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `DELETE` | `/api/admin/pages/{id}` | Delete any page |
 | `GET` | `/api/admin/audit` | Audit log |
 | `GET` | `/api/extension/v1/me` | Validate an API key |
+| `GET` | `/api/extension/v1/folders` | List folders for the clipper |
 | `POST` | `/api/extension/v1/capture` | Save a page or selection from the extension |
 | `GET` | `/api/health` | Liveness check |
 
@@ -269,6 +274,14 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 - Security headers include CSP, `X-Content-Type-Options`, `Referrer-Policy`, frame protection, and HSTS when served over TLS.
 - Serve over HTTPS for any non-local deployment. Run behind a reverse proxy and set `JOTXT_TRUST_PROXY=true` only when the proxy is the sole entry point.
 - Back up `data/` regularly and keep `secret.key` private.
+
+## Versioning
+
+- **Application version:** `internal/version/version.go` — the single source of truth. The API returns it in `/api/health`, `/api/me`, and bootstrap metadata; the UI displays `meta.version` and has no hard-coded fallback.
+- **Extension version:** `../jotxt-extension/manifest.json`. The popup and options pages read `chrome.runtime.getManifest().version` at runtime.
+- **Documentation preview:** `docs/ui-preview.html` carries its own display version text and is documentation only.
+
+For future releases, change only the application version file and, when releasing the extension, its manifest version. No repository-wide search is needed.
 
 ## Development
 
