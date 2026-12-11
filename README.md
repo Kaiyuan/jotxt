@@ -18,7 +18,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips keep the source page's typography, colors, lists, tables, code, and images in a sanitized HTML snapshot.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
-- **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings.
+- **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
 - **Block editor.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, Markdown shortcuts, slash commands, drag-and-drop, and undo/redo.
 
 ## Screenshots

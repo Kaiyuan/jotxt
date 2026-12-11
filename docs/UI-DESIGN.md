@@ -78,7 +78,9 @@ Semantic dark theme:
 | `--chart-3` | `#8BACBF` |
 | `--chart-4` | `#3D372F` |
 
-Dark mode is warm charcoal, never blue-black. Accent colours are lightened just enough to keep text contrast on dark surfaces.
+Desktop dark mode is warm charcoal, never blue-black. Accent colours are lightened just enough to keep text contrast on dark surfaces.
+
+On phones and tablets (`max-width: 960px` or a coarse pointer), dark mode switches to an OLED-first palette: `--bg` and `--sidebar` are true black (`#000000`), surfaces sit at `#0B0B0B`–`#222222`, and text uses soft greys (`#E6E6E6`, `#C9C9C9`, `#9A9A9A`, `#7A7A7A`) instead of pure white. Primary buttons, the boot screen, and the mobile auth brand panel avoid large bright areas so unlit OLED pixels stay off and low-light use stays comfortable.
 
 ### 2.2 Typography
 

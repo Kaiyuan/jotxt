@@ -422,3 +422,11 @@ html[data-theme="dark"] .auth-notice {
 @media (prefers-reduced-motion: reduce) {
   .auth-spinner { animation: none; }
 }
+
+/* OLED-first mobile dark theme: keep the decorative brand panel on true black. */
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"] .auth-brand {
+    background: #000000;
+    color: #e6e6e6;
+  }
+}

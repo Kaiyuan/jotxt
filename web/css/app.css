@@ -2344,3 +2344,24 @@ html[data-theme="dark"] .composer .btn--primary:disabled:hover {
     display: none;
   }
 }
+
+/* OLED-first mobile dark theme: true-black boot screen and quiet primary actions. */
+html[data-theme="dark"] .boot {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"] .new-page {
+    color: var(--ink);
+    background: #181818;
+  }
+
+  html[data-theme="dark"] .new-page:hover {
+    background: #222222;
+  }
+
+  html[data-theme="dark"] .composer .btn--primary:disabled:hover {
+    background: #181818;
+  }
+}

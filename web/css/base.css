@@ -417,3 +417,18 @@ html[data-theme="dark"] .btn--primary:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* OLED-first mobile dark theme: avoid large bright buttons on phones/tablets. */
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"] .btn--primary {
+    color: var(--ink);
+    background: #181818;
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+
+  html[data-theme="dark"] .btn--primary:hover {
+    color: var(--ink);
+    background: #222222;
+  }
+}
