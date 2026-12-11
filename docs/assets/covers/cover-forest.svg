@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Forest cover">
+  <rect width="800" height="240" fill="#EDF1E8"/>
+  <path d="M470 240c0-70 48-126 112-126s112 56 112 126" fill="#CFDCC5"/>
+  <path d="M540 240c0-46 30-84 70-84s70 38 70 84" fill="#9FB394"/>
+  <circle cx="642" cy="72" r="26" fill="#D9B994"/>
+  <path d="M0 202h800" stroke="#171717" stroke-opacity=".16" stroke-width="2"/>
+  <path d="M0 214h800" stroke="#171717" stroke-opacity=".08" stroke-width="2"/>
+  <text x="56" y="92" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="7" fill="#171717" fill-opacity=".45">A QUIET PLACE TO THINK</text>
+</svg>

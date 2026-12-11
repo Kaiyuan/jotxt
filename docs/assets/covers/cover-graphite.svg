@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Graphite cover">
+  <rect width="800" height="240" fill="#171717"/>
+  <g fill="#F5F3EF" fill-opacity=".16">
+    <circle cx="600" cy="64" r="3"/><circle cx="648" cy="64" r="3"/><circle cx="696" cy="64" r="3"/>
+    <circle cx="600" cy="112" r="3"/><circle cx="648" cy="112" r="3"/><circle cx="696" cy="112" r="3"/>
+    <circle cx="600" cy="160" r="3"/><circle cx="648" cy="160" r="3"/><circle cx="696" cy="160" r="3"/>
+  </g>
+  <rect x="616" y="108" width="112" height="40" rx="20" transform="rotate(-48 672 128)" fill="#F5F3EF"/>
+  <circle cx="664" cy="190" r="18" fill="#D9B994"/>
+  <text x="56" y="92" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="7" fill="#F5F3EF" fill-opacity=".5">CAPTURE THE THOUGHT</text>
+</svg>

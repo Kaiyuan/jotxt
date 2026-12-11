@@ -4,6 +4,8 @@
 
 JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, private workspaces, public notes, AI assistance, and a browser clipper. The server is a single Go binary; the authenticated interface is Vue 3 running directly in the browser. Public note pages are rendered by Go for instant, crawlable reading. There is no Node.js runtime, no bundler, and no frontend build step.
 
+**Project site:** <https://kaiyuan.github.io/jotxt/>
+
 ![JOTXT home](docs/screenshots/home-light.png)
 
 ## Highlights
@@ -334,7 +336,13 @@ For future releases, update the default application version file and the extensi
 
 ## Design
 
-The visual language, tokens, component rules, responsive behaviour, and asset inventory are documented in [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md). Open [`docs/ui-preview.html`](docs/ui-preview.html) directly in a browser for a hands-on inventory, including the multilingual showcase. The preview is a design reference and is not embedded in the binary.
+The visual language, tokens, component rules, responsive behaviour, and asset inventory are documented in [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md). Open [`docs/ui-preview.html`](docs/ui-preview.html) for a hands-on inventory, including the multilingual showcase. The preview is a design reference and is not embedded in the binary.
+
+## Project site
+
+The GitHub Pages landing page lives in [`docs/index.html`](docs/index.html). It uses a self-contained copy of the design tokens, fonts, brand assets, and screenshots so it works under `https://kaiyuan.github.io/jotxt/`. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the `docs/` folder. When the design tokens or preview assets change, refresh `docs/assets/` from `web/` so the site and interface preview stay in sync.
+
+To enable it, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then push to `main` or run the workflow manually.
 
 ## Browser support
 

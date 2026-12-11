@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Sand cover">
+  <rect width="800" height="240" fill="#D9B994"/>
+  <g fill="none" stroke="#171717" stroke-opacity=".35" stroke-width="2">
+    <path d="M520 0v240"/><path d="M584 0v240"/><path d="M648 0v240"/><path d="M712 0v240"/>
+    <path d="M520 72h280"/><path d="M520 168h280"/>
+  </g>
+  <circle cx="648" cy="120" r="26" fill="#171717"/>
+  <text x="56" y="92" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="7" fill="#171717" fill-opacity=".55">JUST JOT IT DOWN</text>
+</svg>
