@@ -6,6 +6,7 @@ FROM golang:1.24-alpine AS build
 # Use a China-accessible proxy by default; override with:
 #   docker compose build --build-arg GOPROXY=https://proxy.golang.org,direct
 ARG GOPROXY=https://goproxy.cn,direct
+ARG VERSION=0.0.1
 ENV GOTOOLCHAIN=local \
     CGO_ENABLED=0 \
     GOPROXY=${GOPROXY}
@@ -17,9 +18,17 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -trimpath -ldflags="-s -w" -o /out/jotxt .
+RUN go build -trimpath \
+    -ldflags="-s -w -X jotxt/internal/version.Version=${VERSION}" \
+    -o /out/jotxt .
 
 FROM alpine:3.20
+
+ARG VERSION=0.0.1
+LABEL org.opencontainers.image.title="JOTXT" \
+    org.opencontainers.image.description="Self-hosted multi-user notes workspace" \
+    org.opencontainers.image.version="${VERSION}" \
+    org.opencontainers.image.source="https://github.com/Kaiyuan/jotxt"
 
 RUN apk add --no-cache ca-certificates tzdata \
     && addgroup -S -g 10001 jotxt \

@@ -1,5 +1,5 @@
 package version
 
-// Version is the single source of truth for the JOTXT application version.
-// The browser UI reads it from the bootstrap/meta payload.
-const Version = "0.0.1"
+// Version is the default local application version. Release builds override it
+// with -ldflags "-X jotxt/internal/version.Version=<tag>".
+var Version = "0.0.1"

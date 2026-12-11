@@ -56,6 +56,35 @@ Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the da
 
 The Dockerfile is compatible with Synology Container Manager and older Docker engines. Go modules default to `GOPROXY=https://goproxy.cn,direct`; override with `GOPROXY=https://proxy.golang.org,direct docker compose up -d --build` if preferred.
 
+Prebuilt images are published on Docker Hub:
+
+```bash
+docker pull kaiyuan/jotxt:latest
+```
+
+### Releases and automatic publishing
+
+Push a tag such as `v0.0.1` and GitHub Actions will:
+
+1. Build and push a multi-arch Docker image (`linux/amd64`, `linux/arm64`) to `kaiyuan/jotxt` with tags `0.0.1`, `v0.0.1`, and `latest`.
+2. Build `jotxt-linux-amd64`, `jotxt-linux-arm64`, `jotxt-darwin-amd64`, and `jotxt-darwin-arm64`.
+3. Attach the binaries, `install.sh`, and `SHA256SUMS` to the GitHub Release for that tag.
+
+The workflow is `.github/workflows/release.yml`. It needs two repository secrets:
+
+- `DOCKERHUB_USERNAME` — Docker Hub account name (`kaiyuan`)
+- `DOCKERHUB_TOKEN` — Docker Hub access token with Read/Write permission
+
+The binary version is injected from the tag (`v0.0.1` → `0.0.1`). The installer can download a specific release:
+
+```bash
+JOTXT_VERSION=v0.0.1 ./scripts/install.sh --native
+# or automatically use the latest release when Go is not installed
+./scripts/install.sh --native
+```
+
+`JOTXT_REPO` defaults to `Kaiyuan/jotxt`; override it for forks.
+
 ### One-key installer
 
 ```bash
@@ -282,11 +311,12 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 
 ## Versioning
 
-- **Application version:** `internal/version/version.go` — the single source of truth. The API returns it in `/api/health`, `/api/me`, and bootstrap metadata; the UI displays `meta.version` and has no hard-coded fallback.
+- **Application default:** `internal/version/version.go` (`0.0.1`). The API returns it in `/api/health`, `/api/me`, and bootstrap metadata; the UI displays `meta.version`.
+- **Release override:** the GitHub Actions release workflow builds with `-ldflags "-X jotxt/internal/version.Version=<tag without v>"`, and the Docker build receives the same value through `--build-arg VERSION=...`.
 - **Extension version:** `../jotxt-extension/manifest.json`. The popup and options pages read `chrome.runtime.getManifest().version` at runtime.
 - **Documentation preview:** `docs/ui-preview.html` carries its own display version text and is documentation only.
 
-For future releases, change only the application version file and, when releasing the extension, its manifest version. No repository-wide search is needed.
+For future releases, update the default application version file and the extension manifest when needed, then push a `vX.Y.Z` tag. Release artifacts and Docker images take their version from the tag without editing more files.
 
 ## Development
 

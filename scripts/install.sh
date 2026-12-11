@@ -34,9 +34,11 @@ Options:
   -h, --help            Show this help.
 
 Environment:
-  JOTXT_RELEASE_BASE_URL  Base URL for prebuilt binaries. The installer requests
-                          ${JOTXT_RELEASE_BASE_URL}/jotxt-<os>-<arch>, where
-                          <os> is linux or darwin and <arch> is amd64 or arm64.
+  JOTXT_REPO              GitHub repository for release downloads.
+                          Default: Kaiyuan/jotxt.
+  JOTXT_VERSION           Release tag to download, e.g. v0.0.1. Default: latest.
+  JOTXT_RELEASE_BASE_URL  Optional base URL for prebuilt binaries. The installer
+                          requests ${JOTXT_RELEASE_BASE_URL}/jotxt-<os>-<arch>.
   JOTXT_BIN_DIR           Native install directory. Default: ~/.local/bin.
                           Use ./dist to keep the binary in the checkout.
 
@@ -277,7 +279,20 @@ elif [ -n "${JOTXT_RELEASE_BASE_URL:-}" ]; then
   download "$RELEASE_URL" "$TMP_BIN" || die "could not download $RELEASE_URL"
   chmod 0755 "$TMP_BIN"
 else
-  die "Go is not installed and JOTXT_RELEASE_BASE_URL is not set. Install Go 1.24+, or point JOTXT_RELEASE_BASE_URL at a release containing $ARTIFACT."
+  RELEASE_REPO="${JOTXT_REPO:-Kaiyuan/jotxt}"
+  RELEASE_VERSION="${JOTXT_VERSION:-latest}"
+  if [ "$RELEASE_VERSION" = latest ]; then
+    RELEASE_URL="https://github.com/${RELEASE_REPO}/releases/latest/download/$ARTIFACT"
+  else
+    case "$RELEASE_VERSION" in
+      v*) RELEASE_TAG="$RELEASE_VERSION" ;;
+      *) RELEASE_TAG="v$RELEASE_VERSION" ;;
+    esac
+    RELEASE_URL="https://github.com/${RELEASE_REPO}/releases/download/${RELEASE_TAG}/$ARTIFACT"
+  fi
+  log "Downloading $RELEASE_URL..."
+  download "$RELEASE_URL" "$TMP_BIN" || die "could not download $RELEASE_URL"
+  chmod 0755 "$TMP_BIN"
 fi
 
 if command -v install >/dev/null 2>&1; then

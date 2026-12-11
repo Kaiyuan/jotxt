@@ -70,6 +70,21 @@ container uses UID/GID `10001` and the host directory must be writable by that u
 `HEALTHCHECK` calls `GET /api/health` every 30 seconds after a 10-second start
 period. Inspect it with `docker inspect --format '{{.State.Health.Status}}' jotxt`.
 
+### Docker Hub releases
+
+Tagged releases publish a multi-arch image to Docker Hub:
+
+```bash
+docker pull kaiyuan/jotxt:latest
+docker pull kaiyuan/jotxt:0.0.1
+```
+
+The GitHub Actions workflow `.github/workflows/release.yml` runs on `v*` tags and
+pushes `linux/amd64` and `linux/arm64`. Configure `DOCKERHUB_USERNAME` and
+`DOCKERHUB_TOKEN` (Read/Write access token) as repository secrets. The same run
+builds the four release binaries and attaches them, `install.sh`, and
+`SHA256SUMS` to the GitHub Release.
+
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -236,8 +251,16 @@ release binary. It never uses `sudo`.
 | `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the start command. |
 
 Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.24+ is
-present in the checkout, it builds with the same flags as the Dockerfile. Otherwise
-set `JOTXT_RELEASE_BASE_URL` and the installer downloads:
+present in the checkout, it builds from source. Otherwise it downloads a release
+binary from GitHub (default repository `Kaiyuan/jotxt`):
+
+```bash
+./scripts/install.sh --native                      # latest release
+JOTXT_VERSION=v0.0.1 ./scripts/install.sh --native # specific tag
+JOTXT_REPO=owner/jotxt ./scripts/install.sh --native
+```
+
+For a custom mirror, set `JOTXT_RELEASE_BASE_URL`; the installer requests:
 
 ```
 ${JOTXT_RELEASE_BASE_URL}/jotxt-linux-amd64
@@ -247,7 +270,7 @@ ${JOTXT_RELEASE_BASE_URL}/jotxt-darwin-arm64
 ```
 
 The downloaded file must be an executable JOTXT binary for that OS/architecture.
-`make cross` produces files with exactly these names.
+GitHub releases and `make cross` use exactly these names.
 
 To build manually instead:
 
