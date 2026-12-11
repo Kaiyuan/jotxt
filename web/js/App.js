@@ -13,6 +13,7 @@ import AIModal from "./components/AIModal.js";
 import SettingsModal from "./components/SettingsModal.js";
 import ToastStack from "./components/ToastStack.js";
 import ConfirmModal from "./components/ConfirmModal.js";
+import NewPageModal from "./components/NewPageModal.js";
 import { router, syncRoute, navigate } from "./lib/router.js";
 import { t, locale } from "./lib/i18n.js";
 import {
@@ -20,11 +21,11 @@ import {
   ui,
   loadBootstrap,
   openPage,
+  openNewPage,
   flushSave,
   initPreferences,
   installShortcuts,
   openQuickJot,
-  createPage,
   saveNow,
   installRealtime,
   stopRealtime,
@@ -47,6 +48,7 @@ export default {
     SettingsModal,
     ToastStack,
     ConfirmModal,
+    NewPageModal,
   },
   setup() {
     const shellClass = computed(() => ({
@@ -161,7 +163,7 @@ export default {
         history.replaceState({}, "", location.pathname);
       } else if (params.get("new") === "1") {
         history.replaceState({}, "", location.pathname);
-        createPage({}).catch(() => {});
+        openNewPage();
       }
     });
 
@@ -228,6 +230,7 @@ export default {
   <QuickJot v-if="ui.quickJotOpen" />
   <AIModal v-if="ui.aiOpen" />
   <SettingsModal v-if="ui.settingsOpen" />
+  <NewPageModal v-if="ui.newPageOpen" />
   <ConfirmModal />
   <ToastStack />
 </div>

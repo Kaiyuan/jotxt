@@ -3,11 +3,12 @@ import AppIcon from "./Icon.js";
 import { navigate, pagePath, router } from "../lib/router.js";
 import { formatRelative, highlight, truncate, escapeHTML, plural } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
+import { templateMeta } from "../lib/templates.js";
 import {
   state,
   ui,
   runSearch,
-  createPage,
+  openNewPage,
   createFromTemplate,
   openQuickJot,
   openSettings,
@@ -25,7 +26,7 @@ export default {
 
     const actions = computed(() => {
       const list = [
-        { id: "new", label: t("actions.new"), desc: t("actions.newDesc"), icon: "file-plus", run: () => createPage({}) },
+        { id: "new", label: t("actions.new"), desc: t("actions.newDesc"), icon: "file-plus", run: () => openNewPage() },
         { id: "jot", label: t("actions.jot"), desc: t("actions.jotDesc"), icon: "zap", keys: ["⌘", "J"], run: () => openQuickJot() },
         { id: "templates", label: t("actions.templates"), desc: t("actions.templatesDesc"), icon: "layout-template", run: () => navigate("/templates") },
         { id: "theme", label: t("actions.theme"), desc: t("actions.themeDesc"), icon: "sun", run: () => cycleTheme() },
@@ -74,15 +75,18 @@ export default {
     );
 
     const templateItems = computed(() =>
-      state.templates.slice(0, 4).map((tpl) => ({
-        id: tpl.id,
-        type: "template",
-        template: tpl,
-        title: tpl.title,
-        desc: t("palette.useTemplate"),
-        icon: tpl.icon || "◻",
-        run: () => createFromTemplate(tpl),
-      }))
+      state.templates.slice(0, 6).map((tpl) => {
+        const meta = templateMeta(tpl);
+        return {
+          id: tpl.id,
+          type: "template",
+          template: tpl,
+          title: meta.title,
+          desc: meta.description,
+          icon: tpl.icon || "◻",
+          run: () => createFromTemplate(tpl),
+        };
+      })
     );
 
     const actionItems = computed(() => {

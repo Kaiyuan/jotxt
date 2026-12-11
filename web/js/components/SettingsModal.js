@@ -9,6 +9,7 @@ import SettingsAPI from "./SettingsAPI.js";
 
 const SHORTCUTS = [
   { key: "settings.shortcut.search", keys: ["⌘", "K"] },
+  { key: "settings.shortcut.new", keys: ["⌘", "N"] },
   { key: "settings.shortcut.jot", keys: ["⌘", "J"] },
   { key: "settings.shortcut.save", keys: ["⌘", "S"] },
   { key: "settings.shortcut.insert", keys: ["/"] },

@@ -102,7 +102,7 @@ func (a *API) createPage(w http.ResponseWriter, r *http.Request) {
 		err  error
 	)
 	if req.TemplateID != "" {
-		page, err = a.Store.CreateFromTemplate(u.ID, req.TemplateID, req.FolderID)
+		page, err = a.Store.CreateFromTemplate(u.ID, req.TemplateID, req.FolderID, req.Title)
 	} else {
 		page, err = a.Store.CreatePageInFolder(u.ID, req.Title, req.Icon, req.Cover, req.Tags, req.FolderID)
 	}

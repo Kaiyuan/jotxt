@@ -437,7 +437,7 @@ func (s *Store) DuplicatePage(ownerID, id string) (*PageDetail, error) {
 	return s.GetPage(ownerID, detail.ID)
 }
 
-func (s *Store) CreateFromTemplate(ownerID, templateID, folderID string) (*PageDetail, error) {
+func (s *Store) CreateFromTemplate(ownerID, templateID, folderID, title string) (*PageDetail, error) {
 	tpl, err := s.GetPageAny(templateID)
 	if err != nil {
 		return nil, err
@@ -445,7 +445,10 @@ func (s *Store) CreateFromTemplate(ownerID, templateID, folderID string) (*PageD
 	if !tpl.IsTemplate {
 		return nil, ErrNotFound
 	}
-	detail, err := s.CreatePageInFolder(ownerID, tpl.Title, tpl.Icon, tpl.Cover, tpl.Tags, folderID)
+	if strings.TrimSpace(title) == "" {
+		title = tpl.Title
+	}
+	detail, err := s.CreatePageInFolder(ownerID, title, tpl.Icon, tpl.Cover, tpl.Tags, folderID)
 	if err != nil {
 		return nil, err
 	}

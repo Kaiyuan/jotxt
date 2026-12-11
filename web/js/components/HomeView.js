@@ -3,20 +3,15 @@ import AppIcon from "./Icon.js";
 import { navigate, pagePath } from "../lib/router.js";
 import { greeting, formatLongDate, formatRelative, todayEyebrow, plural } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
+import { templateTitle } from "../lib/templates.js";
 import {
   state,
   createPage,
   createFromTemplate,
+  openNewPage,
   quickJot,
   openQuickJot,
 } from "../store.js";
-
-const TEMPLATE_DESCRIPTIONS = {
-  "meeting notes": "templates.desc.meeting",
-  "reading log": "templates.desc.reading",
-  "weekly review": "templates.desc.weekly",
-  "project brief": "templates.desc.project",
-};
 
 export default {
   name: "HomeView",
@@ -78,17 +73,8 @@ export default {
       if (state.dailyId) openPage(state.dailyId);
     }
 
-    async function newPage() {
-      try {
-        await createPage({});
-      } catch (err) {
-        /* store toasts */
-      }
-    }
-
-    function templateDescription(tpl) {
-      const key = TEMPLATE_DESCRIPTIONS[(tpl.title || "").toLowerCase()];
-      return key ? t(key) : tpl.preview || t("templates.fallback");
+    function newPage() {
+      openNewPage();
     }
 
     return {
@@ -113,7 +99,7 @@ export default {
       openDaily,
       newPage,
       createFromTemplate,
-      templateDescription,
+      templateTitle,
       openQuickJot,
       t,
     };
@@ -223,7 +209,7 @@ export default {
           </span>
           <span class="template-mini__body">
             <span class="template-mini__icon">{{ tpl.icon || '◻' }}</span>
-            <span class="template-mini__name">{{ tpl.title }}</span>
+            <span class="template-mini__name">{{ templateTitle(tpl) }}</span>
             <AppIcon name="plus" :size="13" style="margin-left:auto;color:var(--faint)" />
           </span>
         </button>

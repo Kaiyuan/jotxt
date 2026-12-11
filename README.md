@@ -13,6 +13,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Administration.** Manage users, roles, status, AI quotas, invitations, SMTP settings, AI defaults, public access, backups, Trash purging, and all pages from `/admin`.
 - **Private by default, public by choice.** Each note can be published under its owner's URL, e.g. `/u/alice/reading-notes`. The site root always shows the sign-in page to visitors, never a public feed.
 - **Folders and live sync.** Organize pages into folders in the sidebar or from the page menu; the browser clipper can save directly into a folder. Open tabs refresh as soon as another device saves, using Server-Sent Events.
+- **Templates and a picker for every new note.** Sixteen start points cover meetings, journals, weekly and monthly reviews, article and lecture notes, 1:1s, decisions, brainstorms, trips, habits, research, and incident postmortems. Every “new note” action opens a searchable picker with a folder choice; existing databases receive newly added templates once without overwriting edited ones.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
 - **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips keep the source page's typography, colors, lists, tables, code, and images in a sanitized HTML snapshot.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
@@ -165,6 +166,7 @@ API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the a
 | Shortcut | Action |
 | --- | --- |
 | `⌘K` / `Ctrl+K` | Command palette and search |
+| `⌘N` / `Ctrl+N` | New note from a template |
 | `⌘J` / `Ctrl+J` | Quick jot overlay |
 | `⌘S` / `Ctrl+S` | Save now |
 | `⌘Z` / `Ctrl+Z` | Undo |
@@ -256,7 +258,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages or global templates |
 | `GET/POST` | `/api/folders` | List or create folders |
 | `PATCH/DELETE` | `/api/folders/{id}` | Rename or delete a folder (pages move to Unfiled) |
-| `POST` | `/api/pages` | Create a page or copy a template |
+| `POST` | `/api/pages` | Create a page or copy a template; `title` overrides the template title |
 | `GET` | `/api/pages/{id}` | Page with ordered blocks |
 | `PATCH` | `/api/pages/{id}` | Update title, icon, cover, tags, pin, trash, public state |
 | `DELETE` | `/api/pages/{id}` | Move to Trash |

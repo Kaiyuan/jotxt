@@ -20,7 +20,7 @@ import {
   askConfirm,
   setPreference,
   openSettings,
-  createPage,
+  openNewPage,
   setPagePublic,
   publicPageURL,
   movePageToFolder,
@@ -118,13 +118,9 @@ export default {
       });
     }
 
-    async function newPage() {
+    function newPage() {
       closeMenu();
-      try {
-        await createPage({});
-      } catch (err) {
-        /* toast handled in store */
-      }
+      openNewPage(state.page?.folderId || "");
     }
 
     async function togglePublicCurrent() {

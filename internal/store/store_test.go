@@ -294,3 +294,74 @@ func TestSaveBlocksSanitizesWebClip(t *testing.T) {
 		t.Fatalf("source URL was lost: %#v", saved[0].Props)
 	}
 }
+
+func TestTemplateCatalogAndTitleOverride(t *testing.T) {
+	s := testStore(t)
+	templates, err := s.ListPages("", false, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(templates) < 16 {
+		t.Fatalf("expected at least 16 templates, got %d", len(templates))
+	}
+	found := false
+	for _, template := range templates {
+		if template.ID == "pg_tpl_daily" {
+			found = true
+			blocks, err := s.Blocks(template.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(blocks) < 8 {
+				t.Fatalf("daily journal template has only %d blocks", len(blocks))
+			}
+		}
+	}
+	if !found {
+		t.Fatal("daily journal template was not seeded")
+	}
+	user, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	detail, err := s.CreateFromTemplate(user.ID, "pg_tpl_daily", "", "今日日志")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if detail.Title != "今日日志" {
+		t.Fatalf("title override ignored: %q", detail.Title)
+	}
+	if len(detail.Blocks) < 8 {
+		t.Fatalf("created page copied only %d blocks", len(detail.Blocks))
+	}
+}
+
+func TestTemplateCatalogBackfillsWithoutOverwriting(t *testing.T) {
+	s := testStore(t)
+	if _, err := s.db.Exec(`DELETE FROM settings WHERE key='template_catalog_version'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`DELETE FROM pages WHERE id='pg_tpl_incident'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`UPDATE pages SET title='My meeting' WHERE id='pg_tpl_meeting'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.seedTemplateCatalog(); err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM pages WHERE id='pg_tpl_incident'`).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 {
+		t.Fatal("missing template was not backfilled")
+	}
+	var title string
+	if err := s.db.QueryRow(`SELECT title FROM pages WHERE id='pg_tpl_meeting'`).Scan(&title); err != nil {
+		t.Fatal(err)
+	}
+	if title != "My meeting" {
+		t.Fatalf("catalog overwrote an edited template: %q", title)
+	}
+}

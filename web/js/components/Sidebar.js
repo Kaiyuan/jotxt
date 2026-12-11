@@ -7,7 +7,7 @@ import {
   state,
   ui,
   computedState,
-  createPage,
+  openNewPage,
   createFolder,
   renameFolder,
   deleteFolder,
@@ -72,13 +72,9 @@ export default {
       else go("/");
     }
 
-    async function newPage() {
+    function newPage() {
       ui.mobileNavOpen = false;
-      try {
-        await createPage({});
-      } catch (err) {
-        /* store reports through toast */
-      }
+      openNewPage(state.page?.folderId || "");
     }
 
     function settings() {

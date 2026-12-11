@@ -3,13 +3,7 @@ import AppIcon from "./Icon.js";
 import { state, createFromTemplate, createPage } from "../store.js";
 import { plural } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
-
-const DESCRIPTIONS = {
-  "meeting notes": "templates.desc.meeting",
-  "reading log": "templates.desc.reading",
-  "weekly review": "templates.desc.weekly",
-  "project brief": "templates.desc.project",
-};
+import { templateDescription, templateTitle } from "../lib/templates.js";
 
 export default {
   name: "TemplatesView",
@@ -29,8 +23,7 @@ export default {
     );
 
     function description(tpl) {
-      const key = DESCRIPTIONS[(tpl.title || "").toLowerCase()];
-      return key ? t(key) : tpl.preview || t("templates.fallback");
+      return templateDescription(tpl);
     }
 
     async function use(tpl) {
@@ -45,7 +38,7 @@ export default {
       }
     }
 
-    return { state, filter, tags, visible, description, use, blank, plural, t };
+    return { state, filter, tags, visible, description, templateTitle, use, blank, plural, t };
   },
   template: `
 <div class="view gallery-page">
@@ -76,7 +69,7 @@ export default {
           <span class="template-card__icon">{{ tpl.icon || '◻' }}</span>
         </span>
         <span class="template-card__body">
-          <span class="template-card__title">{{ tpl.title }}</span>
+          <span class="template-card__title">{{ templateTitle(tpl) }}</span>
           <span class="template-card__desc">{{ description(tpl) }}</span>
           <span class="template-card__meta">
             <span>{{ (tpl.tags || []).join(' · ') || t('common.template') }}</span>

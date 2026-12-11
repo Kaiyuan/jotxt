@@ -336,6 +336,7 @@ const en = {
     keyboard: "Keyboard",
     shortcut: {
       search: "Search pages and commands",
+      new: "New note from a template",
       jot: "Quick jot from anywhere",
       save: "Save now",
       insert: "Insert a block",
@@ -757,6 +758,7 @@ const zhCN = {
     keyboard: "键盘",
     shortcut: {
       search: "搜索页面和命令",
+      new: "从模板新建笔记",
       jot: "随处快速记录",
       save: "立即保存",
       insert: "插入块",
@@ -1168,6 +1170,7 @@ const zhTW = {
     keyboard: "鍵盤",
     shortcut: {
       search: "搜尋頁面和指令",
+      new: "從範本新增筆記",
       jot: "隨處快速記錄",
       save: "立即儲存",
       insert: "插入區塊",
@@ -1579,6 +1582,7 @@ const ja = {
     keyboard: "キーボード",
     shortcut: {
       search: "ページとコマンドを検索",
+      new: "テンプレートから新しいノート",
       jot: "どこからでもクイックメモ",
       save: "今すぐ保存",
       insert: "ブロックを挿入",
@@ -1990,6 +1994,7 @@ const ko = {
     keyboard: "키보드",
     shortcut: {
       search: "페이지와 명령 검색",
+      new: "템플릿에서 새 노트",
       jot: "어디서나 빠른 메모",
       save: "지금 저장",
       insert: "블록 삽입",

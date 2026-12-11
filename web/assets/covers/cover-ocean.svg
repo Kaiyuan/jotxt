@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Ocean cover">
+  <rect width="800" height="240" fill="#E9F0F3"/>
+  <circle cx="648" cy="88" r="44" fill="#C9DCE3"/>
+  <path d="M420 240c60-38 120-38 180 0s120 38 180 0" fill="none" stroke="#8FB3C0" stroke-width="3"/>
+  <path d="M420 210c60-38 120-38 180 0s120 38 180 0" fill="none" stroke="#A9C4CE" stroke-width="3"/>
+  <path d="M420 180c60-38 120-38 180 0s120 38 180 0" fill="none" stroke="#C9DCE3" stroke-width="3"/>
+  <path d="M0 204h800" stroke="#171717" stroke-opacity=".12" stroke-width="2"/>
+  <text x="56" y="92" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="7" fill="#171717" fill-opacity=".45">A QUIET PLACE TO THINK</text>
+</svg>

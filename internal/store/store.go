@@ -2,7 +2,6 @@ package store
 
 import (
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -230,6 +229,10 @@ func Open(path string, key []byte) (*Store, error) {
 		return nil, err
 	}
 	if err := s.seed(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := s.seedTemplateCatalog(); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -494,20 +497,6 @@ func (s *Store) seed() error {
 	t := time.Now().UTC()
 	day := func(n int) time.Time { return t.AddDate(0, 0, -n) }
 
-	type seedBlock struct {
-		typ     string
-		text    string
-		checked bool
-		props   map[string]any
-	}
-	type seedPage struct {
-		id, title, icon, cover string
-		tags                   []string
-		pinned                 bool
-		template               bool
-		updated                time.Time
-		blocks                 []seedBlock
-	}
 	seeds := []seedPage{
 		{
 			id: "pg_daily_jots", title: "Daily Jots", icon: "📅", cover: "",
@@ -560,61 +549,8 @@ func (s *Store) seed() error {
 				{typ: "todo", text: "Autosave coalesces edits every 600 ms"},
 			},
 		},
-		{
-			id: "pg_tpl_meeting", title: "Meeting notes", icon: "🗒", cover: "/assets/covers/cover-dawn.svg",
-			tags: []string{"work"}, template: true, updated: day(6),
-			blocks: []seedBlock{
-				{typ: "text", text: "Date · Attendees · Context"},
-				{typ: "heading2", text: "Agenda"},
-				{typ: "bullet", text: "What needs a decision?"},
-				{typ: "bullet", text: "What can wait?"},
-				{typ: "heading2", text: "Notes"},
-				{typ: "text", text: "Capture the useful bits, not the transcript."},
-				{typ: "heading2", text: "Actions"},
-				{typ: "todo", text: "Owner · task · due date"},
-			},
-		},
-		{
-			id: "pg_tpl_reading", title: "Reading log", icon: "📚", cover: "/assets/covers/cover-sand.svg",
-			tags: []string{"personal"}, template: true, updated: day(6),
-			blocks: []seedBlock{
-				{typ: "heading2", text: "Book"},
-				{typ: "text", text: "Author · finished on · rating"},
-				{typ: "heading3", text: "One idea worth keeping"},
-				{typ: "quote", text: "A sentence that changed how you think."},
-				{typ: "heading3", text: "Notes in my own words"},
-				{typ: "bullet", text: "What surprised me?"},
-				{typ: "bullet", text: "What will I try?"},
-			},
-		},
-		{
-			id: "pg_tpl_review", title: "Weekly review", icon: "◇", cover: "/assets/covers/cover-graphite.svg",
-			tags: []string{"ritual"}, template: true, updated: day(6),
-			blocks: []seedBlock{
-				{typ: "heading2", text: "This week"},
-				{typ: "todo", text: "What moved forward?"},
-				{typ: "todo", text: "What got stuck?"},
-				{typ: "heading2", text: "Next week"},
-				{typ: "todo", text: "Three things that matter"},
-				{typ: "callout", text: "Protect the mornings. Batch the shallow work.", props: map[string]any{"icon": "✳", "title": "One rule"}},
-			},
-		},
-		{
-			id: "pg_tpl_project", title: "Project brief", icon: "◻", cover: "/assets/covers/cover-sand.svg",
-			tags: []string{"work"}, template: true, updated: day(6),
-			blocks: []seedBlock{
-				{typ: "heading2", text: "Problem"},
-				{typ: "text", text: "One paragraph. Who is hurting, and why now?"},
-				{typ: "heading2", text: "Outcome"},
-				{typ: "text", text: "What becomes true when this ships?"},
-				{typ: "heading2", text: "Scope"},
-				{typ: "todo", text: "In scope"},
-				{typ: "todo", text: "Out of scope"},
-				{typ: "heading2", text: "First move"},
-				{typ: "text", text: "The smallest useful step."},
-			},
-		},
 	}
+	seeds = append(seeds, defaultTemplates(t)...)
 
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -622,26 +558,8 @@ func (s *Store) seed() error {
 	}
 	defer tx.Rollback()
 	for i, p := range seeds {
-		tags, _ := json.Marshal(p.tags)
-		created := p.updated.Add(-72 * time.Hour)
-		if _, err := tx.Exec(`INSERT INTO pages (id,owner_id,title,icon,cover,tags,parent_id,position,pinned,is_template,is_public,public_slug,created_at,updated_at,trashed_at)
-			VALUES (?,NULL,?,?,?,?,NULL,?,?,?,0,NULL,?,?,NULL)`,
-			p.id, p.title, p.icon, p.cover, string(tags), float64(i), boolInt(p.pinned), boolInt(p.template),
-			created.Format(time.RFC3339Nano), p.updated.Format(time.RFC3339Nano)); err != nil {
+		if err := insertSeedPage(tx, p, i); err != nil {
 			return err
-		}
-		for j, b := range p.blocks {
-			props := b.props
-			if props == nil {
-				props = map[string]any{}
-			}
-			propsJSON, _ := json.Marshal(props)
-			if _, err := tx.Exec(`INSERT INTO blocks (id,page_id,type,text,checked,props,position,created_at,updated_at)
-				VALUES (?,?,?,?,?,?,?,?,?)`,
-				fmt.Sprintf("blk_seed_%s_%02d", p.id, j), p.id, b.typ, b.text, boolInt(b.checked), string(propsJSON),
-				float64(j), created.Format(time.RFC3339Nano), p.updated.Format(time.RFC3339Nano)); err != nil {
-				return err
-			}
 		}
 	}
 	return tx.Commit()

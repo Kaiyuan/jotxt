@@ -4,6 +4,7 @@ import { navigate, pagePath, router } from "./lib/router.js";
 import { countWords, debounce } from "./lib/format.js";
 import { copyText, downloadText } from "./lib/clipboard.js";
 import { t, detectLocale, setLocale } from "./lib/i18n.js";
+import { templateMeta } from "./lib/templates.js";
 
 function uid(prefix = "blk") {
   if (window.crypto?.randomUUID) return `${prefix}_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`;
@@ -87,6 +88,8 @@ export const ui = reactive({
   mobileNavOpen: false,
   iconPickerOpen: false,
   aiOpen: false,
+  newPageOpen: false,
+  newPageFolder: "",
   focusTitle: false,
 });
 
@@ -267,19 +270,37 @@ export async function createPage({ title = "", icon = "◻", cover = "", templat
   return detail;
 }
 
-export async function createFromTemplate(template) {
+export async function createFromTemplate(template, { folderId = "", title = "" } = {}) {
   try {
-    const detail = await api.createPage({ templateId: template.id });
+    const meta = templateMeta(template);
+    const detail = await api.createPage({
+      templateId: template.id,
+      folderId,
+      title: title || meta.title,
+    });
     state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
     navigate(pagePath(detail.id));
     state.page = detail;
     state.blocks = (detail.blocks || []).map(normalizeBlock);
-    toast(t("toast.templateAdded", { title: template.title }));
+    toast(t("toast.templateAdded", { title: meta.title }));
     return detail;
   } catch (err) {
     toast(err.message, { type: "error" });
     return null;
   }
+}
+
+export function openNewPage(folderId = "") {
+  ui.paletteOpen = false;
+  ui.quickJotOpen = false;
+  ui.settingsOpen = false;
+  ui.aiOpen = false;
+  ui.newPageFolder = folderId || state.page?.folderId || "";
+  ui.newPageOpen = true;
+}
+
+export function closeNewPage() {
+  ui.newPageOpen = false;
 }
 
 /* ---------------------------------------------------------------- dirty versioning */
@@ -858,6 +879,7 @@ export function closeOverlays() {
   ui.quickJotOpen = false;
   ui.settingsOpen = false;
   ui.aiOpen = false;
+  ui.newPageOpen = false;
   state.confirm = null;
   ui.mobileNavOpen = false;
   ui.iconPickerOpen = false;
@@ -878,6 +900,11 @@ export function installShortcuts() {
       openQuickJot();
       return;
     }
+    if (mod && event.key.toLowerCase() === "n") {
+      event.preventDefault();
+      openNewPage();
+      return;
+    }
     if (mod && event.key.toLowerCase() === "s") {
       event.preventDefault();
       saveNow();
@@ -896,7 +923,7 @@ export function installShortcuts() {
       return;
     }
     if (event.key === "Escape") {
-      if (ui.paletteOpen || ui.quickJotOpen || ui.settingsOpen || ui.aiOpen || state.confirm) {
+      if (ui.paletteOpen || ui.quickJotOpen || ui.settingsOpen || ui.aiOpen || ui.newPageOpen || state.confirm) {
         closeOverlays();
       }
     }

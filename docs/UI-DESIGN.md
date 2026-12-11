@@ -161,6 +161,7 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Utility actions: undo, redo, share/copy link, more menu.
 - The page menu includes **Move to folder**, public/private visibility, public link, duplicate, export, and Trash.
 - In templates/trash the primary action becomes **New page** or **Blank page**.
+- New-note actions open the template picker; the gallery keeps a direct blank-page action.
 
 ### 4.3 Home
 
@@ -170,7 +171,7 @@ The home screen is a capture surface first:
 2. **Greeting:** time-aware (“Good morning / afternoon / evening”) and a one-line promise.
 3. **Composer:** large “What's on your mind? Jot it down…” field; destination picker (Daily Jots by default or another page); save/new-page mode; `Jot it` primary action.
 4. **Jump back in:** recent page cards with icon, title, relative time, preview, tags. Three cards sit in a row on wide screens; below 1100px the layout becomes two columns with the latest card spanning both.
-5. **Start from a template:** compact cover thumbnails with one-click use.
+5. **Start from a template:** compact cover thumbnails with one-click use, plus a searchable picker for the full catalog.
 
 Empty recents show an illustration and a short prompt rather than an empty grid.
 
@@ -216,8 +217,10 @@ Hovering a block reveals the gutter. The drag handle opens a menu for duplicate,
 
 ### 4.7 Templates and Trash
 
+- The catalog contains sixteen curated templates across work, personal, learning, planning, health, travel, and engineering.
 - Templates use a three-column gallery at desktop widths, two at ≤960px, one at ≤700px. Covers are 7.5rem tall, with the page icon overlapping the cover edge.
-- Each card shows title, description, tag, and a use affordance on hover.
+- Each card shows title, description, tag, and a use affordance on hover. The new-note picker uses a two-column card grid, a search field, tag filters, and a folder selector; it collapses to one column on mobile.
+- Template titles and descriptions are localized in the picker; the body content is an English starting point that becomes a normal editable page.
 - Trash lists deleted pages with restore and permanent-delete actions; permanent delete requires confirmation.
 
 ### 4.8 Data and calendar
@@ -237,7 +240,7 @@ The content surface is pure white in the light theme so charts and tables sit on
 
 - **Locales:** English (`en`), Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), and Korean (`ko`).
 - **Switching:** Settings → Appearance → Language. The choice is stored in the existing `jotxt.preferences` record, applied instantly, and reflected in `<html lang>`. On first visit the app follows `navigator.languages`.
-- **Scope:** Interface chrome only — navigation, toolbars, menus, placeholders, accessible labels, status messages, toasts, and empty states. Page titles, block text, tags, and seeded template content stay exactly as written.
+- **Scope:** Interface chrome only — navigation, toolbars, menus, placeholders, accessible labels, status messages, toasts, and empty states. Page titles, block text, and tags are user content and are not rewritten. Template picker titles and descriptions are localized metadata; the seeded block content stays as written.
 - **Dates and counts:** long and short dates and clock times use `Intl.DateTimeFormat`; relative times and plurals use the locale dictionaries, with `Intl.NumberFormat` available for numeric values.
 - **Implementation:** a single plain ES module at `web/js/lib/i18n.js` holds a reactive locale and the five dictionaries. Preference values are `en`, `zh-CN`, `zh-TW`, `ja`, and `ko`; `<html lang>` uses the matching `zh-Hans` / `zh-Hant` tags. Components call `t(key, params)` in templates; no bundler or runtime dependency is added.
 - **Preview:** `docs/ui-preview.html` §10 · Languages includes a live locale switcher, a translated app sample, and a side-by-side interface glossary.
@@ -346,6 +349,9 @@ The mark is a 48° rotated bar with a beige dot — a pen stroke and a full stop
 | `covers/cover-dawn.svg` | 800×240 | Ivory field, beige sun, quiet line pattern |
 | `covers/cover-sand.svg` | 800×240 | Beige field, graphite grid and dot |
 | `covers/cover-graphite.svg` | 800×240 | Charcoal field, ivory pen stroke, beige dot |
+| `covers/cover-forest.svg` | 800×240 | Sage field, layered forest arcs, clay sun |
+| `covers/cover-ocean.svg` | 800×240 | Pale blue field, wave lines, soft sun |
+| `covers/cover-clay.svg` | 800×240 | Warm clay field, rounded blocks and circle |
 
 Covers use the same mark language as the logo. In narrow template cards the image is anchored left so the wordmark stays legible.
 
