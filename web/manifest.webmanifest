@@ -1,0 +1,48 @@
+{
+  "name": "JOTXT — Quick Notes",
+  "short_name": "JOTXT",
+  "description": "A quiet, lightweight, self-hosted space for the thoughts you want to keep.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F3EF",
+  "theme_color": "#171717",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/icons/jotxt-icon-charcoal-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/jotxt-icon-charcoal-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick jot",
+      "short_name": "Jot",
+      "description": "Capture a thought right away",
+      "url": "/?jot=1",
+      "icons": [{ "src": "/assets/icons/jotxt-icon-charcoal-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "New page",
+      "short_name": "New",
+      "description": "Start a blank page",
+      "url": "/?new=1",
+      "icons": [{ "src": "/assets/icons/jotxt-icon-charcoal-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

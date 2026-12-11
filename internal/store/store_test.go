@@ -1,0 +1,201 @@
+package store
+
+import (
+	"errors"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func testStore(t *testing.T) *Store {
+	t.Helper()
+	dir := t.TempDir()
+	key := []byte("0123456789abcdef0123456789abcdef")
+	s, err := Open(filepath.Join(dir, "jotxt.db"), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	return s
+}
+
+func TestSetupAndOwnership(t *testing.T) {
+	s := testStore(t)
+	needs, err := s.NeedsSetup()
+	if err != nil || !needs {
+		t.Fatalf("expected setup, got needs=%v err=%v", needs, err)
+	}
+	admin, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if needs, _ := s.NeedsSetup(); needs {
+		t.Fatal("setup should be complete")
+	}
+	if err := s.AssignOrphanPages(admin.ID); err != nil {
+		t.Fatal(err)
+	}
+	pages, err := s.ListPages(admin.ID, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) == 0 {
+		t.Fatal("expected seed pages assigned to the admin")
+	}
+	alice, err := s.CreateUser("alice", "alice@example.com", "Another-Pass-99!", "user", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	adminPage, err := s.CreatePage(admin.ID, "Admin note", "◻", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alicePage, err := s.CreatePage(alice.ID, "Alice note", "◻", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.GetPage(alice.ID, adminPage.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected cross-user page access to fail, got %v", err)
+	}
+	if _, err := s.GetPage(admin.ID, alicePage.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected cross-user page access to fail, got %v", err)
+	}
+}
+
+func TestPublicPageAndSlugUniqueness(t *testing.T) {
+	s := testStore(t)
+	admin, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := s.CreatePage(admin.ID, "Public Hello", "◻", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := s.CreatePage(admin.ID, "Public Hello", "◻", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err = s.PatchPage(admin.ID, one.ID, PagePatch{IsPublic: ptrBool(true)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err = s.PatchPage(admin.ID, two.ID, PagePatch{IsPublic: ptrBool(true)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if one.PublicSlug == two.PublicSlug {
+		t.Fatalf("expected unique slugs, both were %q", one.PublicSlug)
+	}
+	if _, err := s.GetPublicPage("admin", one.PublicSlug); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.PatchPage(admin.ID, one.ID, PagePatch{IsPublic: ptrBool(false)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.GetPublicPage("admin", one.PublicSlug); !errors.Is(err, ErrNotFound) {
+		t.Fatal("private page should not be public")
+	}
+}
+
+func TestAPIKeysAndInvites(t *testing.T) {
+	s := testStore(t)
+	admin, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := s.CreateAPIKey(admin.ID, "Extension")
+	if err != nil {
+		t.Fatal(err)
+	}
+	user, err := s.UserByAPIKey(created.Secret)
+	if err != nil || user.ID != admin.ID {
+		t.Fatalf("api key lookup failed: %v", err)
+	}
+	if _, err := s.UserByAPIKey("jxt_not-a-real-key"); err == nil {
+		t.Fatal("invalid key accepted")
+	}
+	if err := s.RevokeAPIKey(admin.ID, created.Key.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UserByAPIKey(created.Secret); err == nil {
+		t.Fatal("revoked key accepted")
+	}
+
+	invite, err := s.CreateInvite("alice@example.com", "user", admin.ID, 24*60*60*1000000000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ValidateInvite(invite.Code, "wrong@example.com"); err == nil {
+		t.Fatal("invite accepted a different email")
+	}
+	if _, err := s.ValidateInvite(invite.Code, "alice@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	alice, err := s.CreateUser("alice", "alice@example.com", "Another-Pass-99!", "user", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ConsumeInvite(invite.Code, "alice@example.com", alice.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ValidateInvite(invite.Code, "alice@example.com"); err == nil {
+		t.Fatal("used invite accepted")
+	}
+}
+
+func TestAIConfigEncryptionAndUsage(t *testing.T) {
+	s := testStore(t)
+	admin, err := s.CreateUser("admin", "admin@example.com", "Correct-Horse-42!", "admin", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := s.SaveAIConfig(admin.ID, AIConfigPatch{
+		Provider: "custom", BaseURL: "https://example.com/v1", Model: "mock", APIKey: "sk-secret",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.APIKey != "sk-secret" || !cfg.KeySet {
+		t.Fatalf("unexpected config: %+v", cfg)
+	}
+	if err := s.RecordAIUsage(admin.ID, "custom", "mock", 10, 5); err != nil {
+		t.Fatal(err)
+	}
+	usage, err := s.AIUsage(admin.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if usage.Requests != 1 {
+		t.Fatalf("usage requests = %d", usage.Requests)
+	}
+}
+
+func TestSiteSecretsEncrypted(t *testing.T) {
+	s := testStore(t)
+	site := DefaultSiteSettings()
+	pw := "smtp-secret"
+	ai := "system-ai-secret"
+	if err := s.SaveSiteSettings(site, &pw, &ai); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.GetSiteSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.SMTPPassword != pw || !got.SMTPPasswordSet {
+		t.Fatalf("SMTP password not restored: %+v", got)
+	}
+	if got.DefaultAIKey != ai || !got.DefaultAIKeySet {
+		t.Fatalf("AI key not restored: %+v", got)
+	}
+	var raw string
+	if err := s.db.QueryRow(`SELECT value FROM settings WHERE key='site'`).Scan(&raw); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(raw, pw) || strings.Contains(raw, ai) {
+		t.Fatal("stored settings leaked secrets")
+	}
+}
+
+func ptrBool(v bool) *bool { return &v }

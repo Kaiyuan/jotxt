@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JOTXT</title>
+  <meta name="description" content="Sign in to your JOTXT workspace.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/boot-theme.js"></script>
+</head>
+<body class="auth">
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <a class="auth-brand__logo" href="/">
+        <img src="/assets/brand/jotxt-symbol.svg" alt="">
+        <span>JOTXT</span>
+      </a>
+      <div class="auth-brand__copy">
+        <div class="auth-brand__dot" aria-hidden="true"></div>
+        <h1 data-i18n="tagline">A quiet place for the thoughts you want to keep.</h1>
+        <p data-i18n="taglineSub">Write it down, keep it private, publish only what you choose.</p>
+        <ul class="auth-brand__features">
+          <li><span>◻</span><span data-i18n="feature1">Block editor with Markdown shortcuts</span></li>
+          <li><span>⌘</span><span data-i18n="feature2">Fast capture, search, and templates</span></li>
+          <li><span>◈</span><span data-i18n="feature3">Public notes under your own URL</span></li>
+        </ul>
+      </div>
+      <div class="auth-brand__foot">
+        <span data-i18n="selfHosted">Self-hosted · one binary · one SQLite file</span>
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-panel__top">
+        <span class="auth-site" id="siteName">JOTXT</span>
+        <label class="auth-lang">
+          <span class="sr-only" data-i18n="language">Language</span>
+          <select id="authLang" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="auth-card">
+        <div id="authLoading" class="auth-loading">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span data-i18n="loading">Loading the workspace…</span>
+        </div>
+
+        <div id="authSetup" hidden>
+          <div class="auth-eyebrow" data-i18n="setupEyebrow">First run</div>
+          <h2 data-i18n="setupTitle">Create the administrator account</h2>
+          <p class="auth-sub" data-i18n="setupSub">This account manages users, invitations, email, AI defaults, and the whole server.</p>
+          <form id="setupForm" class="auth-form" novalidate>
+            <label class="auth-field">
+              <span data-i18n="username">Username</span>
+              <input name="username" autocomplete="username" maxlength="32" required data-i18n-placeholder="usernamePlaceholder" placeholder="your-name">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="email">Email</span>
+              <input name="email" type="email" autocomplete="email" maxlength="254" required data-i18n-placeholder="emailPlaceholder" placeholder="you@example.com">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="password">Password</span>
+              <span class="auth-input-wrap">
+                <input name="password" type="password" autocomplete="new-password" minlength="10" required data-i18n-placeholder="passwordPlaceholder" placeholder="At least 10 characters">
+                <button type="button" class="auth-eye" data-eye="password" aria-label="Show password">◉</button>
+              </span>
+              <span class="auth-hint" data-i18n="passwordHint">Use at least 10 characters with three of: lowercase, uppercase, digit, symbol.</span>
+            </label>
+            <label class="auth-field">
+              <span data-i18n="confirmPassword">Confirm password</span>
+              <input name="confirm" type="password" autocomplete="new-password" minlength="10" required>
+            </label>
+            <label class="auth-field">
+              <span data-i18n="siteNameField">Site name <em>(optional)</em></span>
+              <input name="siteName" maxlength="80" data-i18n-placeholder="siteNamePlaceholder" placeholder="JOTXT">
+            </label>
+            <button class="btn btn--primary auth-submit" type="submit" data-i18n="createAdmin">Create administrator</button>
+          </form>
+        </div>
+
+        <div id="authLogin" hidden>
+          <div class="auth-tabs" id="authTabs" role="tablist">
+            <button class="auth-tab is-active" type="button" role="tab" data-mode="login" data-i18n="signIn">Sign in</button>
+            <button class="auth-tab" type="button" role="tab" data-mode="register" id="registerTab" hidden data-i18n="createAccount">Create account</button>
+          </div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <h2 data-i18n="welcomeBack">Welcome back.</h2>
+            <p class="auth-sub" data-i18n="loginSub">Sign in to continue to your notes.</p>
+            <label class="auth-field">
+              <span data-i18n="usernameOrEmail">Username or email</span>
+              <input name="login" autocomplete="username" required data-i18n-placeholder="loginPlaceholder" placeholder="your-name or you@example.com">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="password">Password</span>
+              <span class="auth-input-wrap">
+                <input name="password" type="password" autocomplete="current-password" required>
+                <button type="button" class="auth-eye" data-eye="password" aria-label="Show password">◉</button>
+              </span>
+            </label>
+            <button class="btn btn--primary auth-submit" type="submit" data-i18n="signInAction">Sign in</button>
+            <p class="auth-switch" id="registerHint" hidden><span data-i18n="needAccount">Need an account?</span> <span data-i18n="askInvite">Ask your administrator for an invitation.</span></p>
+          </form>
+
+          <form id="registerForm" class="auth-form" hidden novalidate>
+            <h2 data-i18n="registerTitle">Create your account.</h2>
+            <p class="auth-sub" id="registerSub" data-i18n="registerSub">Use an invitation to join this workspace.</p>
+            <label class="auth-field">
+              <span data-i18n="username">Username</span>
+              <input name="username" autocomplete="username" maxlength="32" required data-i18n-placeholder="usernamePlaceholder" placeholder="your-name">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="email">Email</span>
+              <input name="email" type="email" autocomplete="email" maxlength="254" required data-i18n-placeholder="emailPlaceholder" placeholder="you@example.com">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="password">Password</span>
+              <input name="password" type="password" autocomplete="new-password" minlength="10" required data-i18n-placeholder="passwordPlaceholder" placeholder="At least 10 characters">
+            </label>
+            <label class="auth-field">
+              <span data-i18n="confirmPassword">Confirm password</span>
+              <input name="confirm" type="password" autocomplete="new-password" minlength="10" required>
+            </label>
+            <label class="auth-field" id="inviteField" hidden>
+              <span data-i18n="inviteCode">Invitation code</span>
+              <input name="invite" autocomplete="off" data-i18n-placeholder="invitePlaceholder" placeholder="inv_…">
+            </label>
+            <button class="btn btn--primary auth-submit" type="submit" data-i18n="registerAction">Create account</button>
+            <button class="auth-back" type="button" data-mode="login" data-i18n="backToSignIn">Back to sign in</button>
+          </form>
+        </div>
+
+        <div id="authError" class="auth-error" role="alert" hidden></div>
+        <div id="authNotice" class="auth-notice" role="status" hidden></div>
+      </section>
+
+      <div class="auth-foot">
+        <span data-i18n="footerNote">Private by default. Public only when you choose.</span>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

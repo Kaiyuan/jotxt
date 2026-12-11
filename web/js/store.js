@@ -1,0 +1,804 @@
+import { reactive, computed } from "vue";
+import { api } from "./lib/api.js";
+import { navigate, pagePath, router } from "./lib/router.js";
+import { countWords, debounce } from "./lib/format.js";
+import { copyText, downloadText } from "./lib/clipboard.js";
+import { t, detectLocale, setLocale } from "./lib/i18n.js";
+
+function uid(prefix = "blk") {
+  if (window.crypto?.randomUUID) return `${prefix}_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`;
+  return `${prefix}_${Math.random().toString(36).slice(2, 12)}${Date.now().toString(36)}`;
+}
+
+function clone(value) {
+  // Blocks come from reactive state, so structuredClone would reject the
+  // proxies. The block model is plain JSON-safe data.
+  return JSON.parse(JSON.stringify(value));
+}
+
+function normalizeBlock(block, index = 0) {
+  return {
+    id: block.id || uid(),
+    type: block.type || "text",
+    text: typeof block.text === "string" ? block.text : "",
+    checked: Boolean(block.checked),
+    props: block.props && typeof block.props === "object" ? { ...block.props } : {},
+    _order: index,
+  };
+}
+
+const PREFS_KEY = "jotxt.preferences";
+
+function readPrefs() {
+  try {
+    return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {};
+  } catch (err) {
+    return {};
+  }
+}
+
+const prefs = readPrefs();
+
+export const state = reactive({
+  ready: false,
+  loading: true,
+  fatal: "",
+  user: null,
+  site: { siteName: "JOTXT", publicPagesEnabled: true, registrationEnabled: false },
+  pages: [],
+  templates: [],
+  trash: [],
+  meta: {},
+  aiUsage: { requests: 0, promptChars: 0, replyChars: 0 },
+  dailyId: "",
+  page: null,
+  blocks: [],
+  pageLoading: false,
+  pageError: "",
+  saveState: "saved",
+  lastSavedAt: null,
+  saveError: "",
+  historyPast: 0,
+  historyFuture: 0,
+  searchQuery: "",
+  searchResults: [],
+  searchLoading: false,
+  preferences: {
+    theme: prefs.theme || "system",
+    density: prefs.density || "comfortable",
+    text: prefs.text || "default",
+    reduceMotion: prefs.reduceMotion || false,
+    sidebarCollapsed: prefs.sidebarCollapsed || false,
+    locale: prefs.locale || detectLocale(),
+  },
+  online: navigator.onLine,
+  toast: null,
+  confirm: null,
+});
+
+export const ui = reactive({
+  paletteOpen: false,
+  quickJotOpen: false,
+  quickJotSeed: "",
+  quickJotDest: "",
+  settingsOpen: false,
+  settingsTab: "appearance",
+  mobileNavOpen: false,
+  iconPickerOpen: false,
+  aiOpen: false,
+  focusTitle: false,
+});
+
+export const computedState = {
+  activePageId: computed(() => router.state.name === "page" ? router.state.id : ""),
+  pinnedPages: computed(() => state.pages.filter((p) => p.pinned)),
+  recentPages: computed(() => state.pages.filter((p) => !p.pinned).slice(0, 8)),
+  allPages: computed(() => state.pages),
+  wordCount: computed(() => countWords(state.blocks.map((b) => b.text))),
+  headings: computed(() =>
+    state.blocks
+      .filter((b) => ["heading1", "heading2", "heading3"].includes(b.type) && b.text.trim())
+      .map((b) => ({ id: b.id, type: b.type, text: b.text.trim() }))
+  ),
+  resolvedTheme: computed(() => {
+    if (state.preferences.theme !== "system") return state.preferences.theme;
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }),
+  isDirty: computed(() => state.saveState === "saving" || state.saveState === "error"),
+};
+
+/* ---------------------------------------------------------------- toasts */
+let toastTimer = null;
+export function toast(message, { type = "success", action = null, timeout = 3200 } = {}) {
+  clearTimeout(toastTimer);
+  state.toast = { id: Date.now(), message, type, action };
+  toastTimer = setTimeout(() => {
+    state.toast = null;
+  }, timeout);
+}
+
+export function dismissToast() {
+  clearTimeout(toastTimer);
+  state.toast = null;
+}
+
+export function askConfirm({ title, message, confirmLabel = t("common.delete"), danger = true, onConfirm }) {
+  state.confirm = { title, message, confirmLabel, danger, onConfirm };
+}
+
+export function resolveConfirm(ok) {
+  const pending = state.confirm;
+  state.confirm = null;
+  if (ok && pending?.onConfirm) pending.onConfirm();
+}
+
+/* ---------------------------------------------------------------- preferences */
+export function applyPreferences() {
+  const root = document.documentElement;
+  state.preferences.locale = setLocale(state.preferences.locale).id;
+  root.dataset.theme = computedState.resolvedTheme.value;
+  root.dataset.density = state.preferences.density;
+  root.dataset.text = state.preferences.text;
+  root.dataset.motion = state.preferences.reduceMotion ? "reduced" : "full";
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(state.preferences));
+  } catch (err) {
+    /* storage may be unavailable */
+  }
+}
+
+export function setPreference(key, value) {
+  state.preferences[key] = value;
+  applyPreferences();
+}
+
+export function cycleTheme() {
+  const order = ["light", "dark", "system"];
+  const next = order[(order.indexOf(state.preferences.theme) + 1) % order.length];
+  setPreference("theme", next);
+  toast(t("toast.theme", { theme: t(`theme.${next}`) }), { timeout: 1800 });
+}
+
+export function initPreferences() {
+  applyPreferences();
+  const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+  mq?.addEventListener?.("change", () => {
+    if (state.preferences.theme === "system") applyPreferences();
+  });
+  window.addEventListener("online", () => {
+    state.online = true;
+    if (state.pageError) openPage(state.page?.id || router.state.id, { force: true });
+  });
+  window.addEventListener("offline", () => {
+    state.online = false;
+  });
+}
+
+/* ---------------------------------------------------------------- data loading */
+export async function loadBootstrap() {
+  state.loading = true;
+  state.fatal = "";
+  try {
+    const data = await api.bootstrap();
+    state.pages = data.pages || [];
+    state.templates = data.templates || [];
+    state.trash = data.trash || [];
+    state.meta = data.meta || {};
+    state.user = data.user || null;
+    state.site = data.site || state.site;
+    state.aiUsage = data.aiUsage || state.aiUsage;
+    state.dailyId = state.pages.find((p) => /daily jots/i.test(p.title))?.id || state.pages[0]?.id || "";
+    state.ready = true;
+    if (router.state.name === "page" && router.state.id) {
+      await openPage(router.state.id, { force: true });
+    }
+  } catch (err) {
+    state.fatal = err.message;
+    toast(err.message, { type: "error", timeout: 6000 });
+  } finally {
+    state.loading = false;
+  }
+}
+
+export async function refreshLists() {
+  try {
+    const data = await api.bootstrap();
+    state.pages = data.pages || [];
+    state.templates = data.templates || [];
+    state.trash = data.trash || [];
+    state.meta = data.meta || {};
+    state.user = data.user || state.user;
+    state.site = data.site || state.site;
+    state.aiUsage = data.aiUsage || state.aiUsage;
+    state.dailyId = state.pages.find((p) => /daily jots/i.test(p.title))?.id || state.pages[0]?.id || "";
+  } catch (err) {
+    /* keep current lists on background refresh failure */
+  }
+}
+
+export async function openPage(id, { force = false } = {}) {
+  if (!id) return;
+  if (!force && state.page?.id === id) return;
+  await flushSave();
+  state.pageLoading = true;
+  state.pageError = "";
+  try {
+    const detail = await api.page(id);
+    state.page = detail;
+    state.blocks = (detail.blocks || []).map(normalizeBlock);
+    if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
+    state.saveState = "saved";
+    state.lastSavedAt = detail.updatedAt || null;
+    history.past = [];
+    history.future = [];
+    state.historyPast = 0;
+    state.historyFuture = 0;
+    if (ui.quickJotDest === "" && /daily jots/i.test(detail.title)) ui.quickJotDest = detail.id;
+    document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+  } catch (err) {
+    state.pageError = err.message;
+    if (err.status === 404) {
+      state.page = null;
+      state.blocks = [];
+    }
+  } finally {
+    state.pageLoading = false;
+  }
+}
+
+export async function createPage({ title = "", icon = "◻", cover = "", templateId = "", note = "" } = {}) {
+  const detail = await api.createPage({ title, icon, cover, templateId });
+  state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
+  state.dailyId = state.dailyId || detail.id;
+  navigate(pagePath(detail.id));
+  state.page = detail;
+  state.blocks = (detail.blocks || []).map(normalizeBlock);
+  if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
+  if (!templateId && !note) ui.focusTitle = true;
+  document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+  if (note) {
+    await api.saveBlocks(detail.id, [{ type: "text", text: note, checked: false, props: {} }]);
+    await openPage(detail.id, { force: true });
+  }
+  toast(templateId ? t("toast.templatePage") : t("toast.newPage"));
+  return detail;
+}
+
+export async function createFromTemplate(template) {
+  try {
+    const detail = await api.createPage({ templateId: template.id });
+    state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
+    navigate(pagePath(detail.id));
+    state.page = detail;
+    state.blocks = (detail.blocks || []).map(normalizeBlock);
+    toast(t("toast.templateAdded", { title: template.title }));
+    return detail;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return null;
+  }
+}
+
+/* ---------------------------------------------------------------- dirty versioning */
+let saveTimer = null;
+let titleTimer = null;
+let saveSeq = 0;
+
+export function markDirty() {
+  state.saveState = "saving";
+  state.saveError = "";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveNow();
+  }, 620);
+}
+
+export function scheduleTitleSave() {
+  clearTimeout(titleTimer);
+  titleTimer = setTimeout(() => {
+    saveTitle();
+  }, 360);
+}
+
+async function saveTitle() {
+  if (!state.page) return;
+  const id = state.page.id;
+  const title = state.page.title;
+  try {
+    const updated = await api.patchPage(id, { title });
+    if (state.page?.id === id) state.page.updatedAt = updated.updatedAt;
+    const listItem = state.pages.find((p) => p.id === id);
+    if (listItem) {
+      listItem.title = title;
+      listItem.updatedAt = updated.updatedAt;
+    }
+    state.lastSavedAt = new Date().toISOString();
+    state.saveState = saveTimer ? "saving" : "saved";
+  } catch (err) {
+    state.saveState = "error";
+    state.saveError = err.message;
+  }
+}
+
+export async function saveNow() {
+  if (!state.page) return;
+  const id = state.page.id;
+  const seq = ++saveSeq;
+  const payload = state.blocks.map((b) => ({
+    id: b.id,
+    type: b.type,
+    text: b.text,
+    checked: b.checked,
+    props: b.props || {},
+  }));
+  try {
+    await api.saveBlocks(id, payload);
+    if (seq !== saveSeq) return;
+    state.saveState = "saved";
+    state.lastSavedAt = new Date().toISOString();
+    const preview = previewFromBlocks(state.blocks);
+    const listItem = state.pages.find((p) => p.id === id);
+    if (listItem) {
+      listItem.preview = preview;
+      listItem.updatedAt = state.lastSavedAt;
+    }
+    if (state.page?.id === id) state.page.updatedAt = state.lastSavedAt;
+  } catch (err) {
+    if (seq !== saveSeq) return;
+    state.saveState = "error";
+    state.saveError = err.message;
+  }
+}
+
+export async function flushSave() {
+  clearTimeout(saveTimer);
+  clearTimeout(titleTimer);
+  if (!state.page || state.saveState === "saved") return;
+  await saveNow();
+}
+
+function previewFromBlocks(blocks) {
+  for (const b of blocks) {
+    const text = (b.text || "").trim();
+    if (text && b.type !== "divider") return text.slice(0, 180);
+  }
+  return "";
+}
+
+/* ---------------------------------------------------------------- history */
+const history = { past: [], future: [], lastKey: "", lastAt: 0 };
+
+function snapshot(key = "edit") {
+  const now = performance.now();
+  if (key === history.lastKey && now - history.lastAt < 650) {
+    history.lastAt = now;
+    return;
+  }
+  history.past.push(clone(state.blocks));
+  if (history.past.length > 60) history.past.shift();
+  history.future = [];
+  state.historyPast = history.past.length;
+  state.historyFuture = 0;
+  history.lastKey = key;
+  history.lastAt = now;
+}
+
+export function canUndo() {
+  return state.historyPast > 0;
+}
+
+export function canRedo() {
+  return state.historyFuture > 0;
+}
+
+export function undo() {
+  if (!history.past.length) return;
+  history.future.push(clone(state.blocks));
+  state.blocks = history.past.pop();
+  state.historyPast = history.past.length;
+  state.historyFuture = history.future.length;
+  history.lastKey = "";
+  markDirty();
+  toast(t("toast.undone"), { timeout: 1200 });
+}
+
+export function redo() {
+  if (!history.future.length) return;
+  history.past.push(clone(state.blocks));
+  state.blocks = history.future.pop();
+  state.historyPast = history.past.length;
+  state.historyFuture = history.future.length;
+  history.lastKey = "";
+  markDirty();
+  toast(t("toast.redone"), { timeout: 1200 });
+}
+
+/* ---------------------------------------------------------------- block editing */
+export function updateBlockText(index, text) {
+  const block = state.blocks[index];
+  if (!block || block.text === text) return;
+  snapshot(`text:${block.id}`);
+  block.text = text;
+  markDirty();
+}
+
+export function updateBlockProps(index, props) {
+  const block = state.blocks[index];
+  if (!block) return;
+  snapshot(`props:${block.id}`);
+  block.props = { ...block.props, ...props };
+  markDirty();
+}
+
+export function addBlock(index, { type = "text", text = "", focus = true } = {}) {
+  const block = normalizeBlock({ type, text });
+  if (type === "callout") block.props = { icon: "✳", title: t("blocks.note") };
+  if (type === "code") block.props = { language: "text" };
+  snapshot("structure");
+  const at = Math.max(0, Math.min(index, state.blocks.length));
+  state.blocks.splice(at, 0, block);
+  markDirty();
+  return block.id;
+}
+
+export function removeBlock(index) {
+  snapshot("structure");
+  if (state.blocks.length === 1) {
+    state.blocks[0] = normalizeBlock({ type: "text" });
+  } else {
+    state.blocks.splice(index, 1);
+  }
+  markDirty();
+}
+
+export function duplicateBlock(index) {
+  const src = state.blocks[index];
+  if (!src) return null;
+  snapshot("structure");
+  const copy = normalizeBlock({ ...clone(src), id: uid() });
+  state.blocks.splice(index + 1, 0, copy);
+  markDirty();
+  return copy.id;
+}
+
+export function moveBlock(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= state.blocks.length) return;
+  snapshot("structure");
+  const [block] = state.blocks.splice(from, 1);
+  const target = Math.max(0, Math.min(to, state.blocks.length));
+  state.blocks.splice(target, 0, block);
+  markDirty();
+}
+
+export function setBlockType(index, type) {
+  const block = state.blocks[index];
+  if (!block) return;
+  snapshot("structure");
+  block.type = type;
+  if (type === "callout" && !block.props.icon) block.props = { icon: "✳", title: t("blocks.note"), ...block.props };
+  if (type === "code" && !block.props.language) block.props = { ...block.props, language: "text" };
+  if (type === "todo" && typeof block.checked !== "boolean") block.checked = false;
+  markDirty();
+}
+
+export function toggleBlockChecked(index) {
+  const block = state.blocks[index];
+  if (!block) return;
+  snapshot(`check:${block.id}`);
+  block.checked = !block.checked;
+  markDirty();
+}
+
+export function setBlocks(blocks) {
+  state.blocks = blocks.map(normalizeBlock);
+  markDirty();
+}
+
+/* ---------------------------------------------------------------- page actions */
+export function updateTitle(value) {
+  if (!state.page) return;
+  state.page.title = value;
+  scheduleTitleSave();
+}
+
+export function updatePageMeta(patch) {
+  if (!state.page) return;
+  Object.assign(state.page, patch);
+  const listItem = state.pages.find((p) => p.id === state.page.id);
+  if (listItem) Object.assign(listItem, patch);
+  api.patchPage(state.page.id, patch).catch((err) => {
+    toast(err.message, { type: "error" });
+  });
+}
+
+export async function togglePin(id) {
+  const page = state.pages.find((p) => p.id === id);
+  if (!page) return;
+  try {
+    await api.patchPage(id, { pinned: !page.pinned });
+    page.pinned = !page.pinned;
+    state.pages = [...state.pages].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+    toast(page.pinned ? t("toast.pinned") : t("toast.unpinned"), { timeout: 1600 });
+  } catch (err) {
+    toast(err.message, { type: "error" });
+  }
+}
+
+export async function trashPage(id) {
+  const page = state.pages.find((p) => p.id === id) || state.page;
+  if (!page) return;
+  try {
+    await api.trashPage(id);
+    state.pages = state.pages.filter((p) => p.id !== id);
+    state.trash = [{ ...page, trashedAt: new Date().toISOString() }, ...state.trash];
+    if (state.page?.id === id) {
+      state.page = null;
+      state.blocks = [];
+      navigate("/");
+    }
+    toast(t("toast.trashed"), {
+      action: { label: t("toast.undo"), run: () => restorePage(id) },
+    });
+  } catch (err) {
+    toast(err.message, { type: "error" });
+  }
+}
+
+export async function restorePage(id) {
+  try {
+    const page = await api.restorePage(id);
+    state.trash = state.trash.filter((p) => p.id !== id);
+    state.pages = [page, ...state.pages];
+    toast(t("toast.restored"));
+  } catch (err) {
+    toast(err.message, { type: "error" });
+  }
+}
+
+export function deleteForever(id) {
+  const page = state.trash.find((p) => p.id === id);
+  askConfirm({
+    title: t("confirm.deleteTitle"),
+    message: t("confirm.deleteMessage", { title: page?.title || t("common.untitled") }),
+    confirmLabel: t("confirm.deleteLabel"),
+    onConfirm: async () => {
+      try {
+        await api.deletePage(id);
+        state.trash = state.trash.filter((p) => p.id !== id);
+        toast(t("toast.deleted"));
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      }
+    },
+  });
+}
+
+export async function duplicatePage(id) {
+  try {
+    const detail = await api.duplicatePage(id);
+    state.pages = [detail, ...state.pages];
+    toast(t("toast.duplicated"), {
+      action: { label: t("toast.open"), run: () => navigate(pagePath(detail.id)) },
+    });
+    return detail;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return null;
+  }
+}
+
+export async function appendBlockRemote(pageId, block) {
+  return api.appendBlock(pageId, block);
+}
+
+export async function quickJot(text, { pageId = "", tags = [] } = {}) {
+  const clean = text.trim();
+  if (!clean) return false;
+  const targetId = pageId || ui.quickJotDest || state.dailyId || state.pages[0]?.id;
+  if (!targetId) {
+    toast(t("toast.noPage"), { type: "error" });
+    return false;
+  }
+  try {
+    const block = await api.appendBlock(targetId, { text: clean });
+    const target = state.pages.find((p) => p.id === targetId);
+    if (state.page?.id === targetId) {
+      state.blocks.push(normalizeBlock(block));
+      markDirty();
+    }
+    if (target) {
+      target.updatedAt = new Date().toISOString();
+      target.preview = target.preview || clean;
+    }
+    if (tags.length) {
+      const page = state.pages.find((p) => p.id === targetId);
+      if (page) {
+        const merged = Array.from(new Set([...(page.tags || []), ...tags]));
+        api.patchPage(targetId, { tags: merged }).catch(() => {});
+        page.tags = merged;
+      }
+    }
+    toast(t("toast.jotted", { title: target?.title || t("common.untitled") }), {
+      action: { label: t("toast.open"), run: () => navigate(pagePath(targetId)) },
+    });
+    return true;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return false;
+  }
+}
+
+/* ---------------------------------------------------------------- search */
+let searchSeq = 0;
+export const runSearch = debounce(async (q) => {
+  const query = q.trim();
+  state.searchQuery = q;
+  if (!query) {
+    state.searchResults = [];
+    state.searchLoading = false;
+    return;
+  }
+  const seq = ++searchSeq;
+  state.searchLoading = true;
+  try {
+    const data = await api.search(query);
+    if (seq !== searchSeq) return;
+    state.searchResults = data.results || [];
+  } catch (err) {
+    if (seq === searchSeq) state.searchResults = [];
+  } finally {
+    if (seq === searchSeq) state.searchLoading = false;
+  }
+}, 180);
+
+/* ---------------------------------------------------------------- export + share */
+export async function exportPage(id = state.page?.id) {
+  if (!id) return;
+  try {
+    const res = await fetch(api.exportUrl(id));
+    if (!res.ok) throw new Error(t("toast.exportFailed"));
+    const md = await res.text();
+    const name = (state.page?.title || "untitled").replace(/[\\/:*?"<>|]/g, "-");
+    downloadText(`${name}.md`, md);
+    toast(t("toast.exported"));
+  } catch (err) {
+    toast(err.message, { type: "error" });
+  }
+}
+
+export async function sharePage() {
+  const url = location.href;
+  const ok = await copyText(url);
+  toast(ok ? t("toast.linkCopied") : t("toast.linkCopyFailed"), {
+    type: ok ? "success" : "error",
+  });
+}
+
+export function openSettings(tab = "appearance") {
+  ui.settingsTab = tab;
+  ui.settingsOpen = true;
+}
+
+export function openQuickJot(seed = "") {
+  if (state.page?.id) ui.quickJotDest = state.page.id;
+  else if (!ui.quickJotDest) ui.quickJotDest = state.dailyId;
+  ui.quickJotSeed = seed;
+  ui.quickJotOpen = true;
+}
+
+/* ---------------------------------------------------------------- account */
+export function publicPageURL(page = state.page) {
+  if (!page?.publicSlug || !state.user?.username) return "";
+  return `${location.origin}/u/${encodeURIComponent(state.user.username)}/${encodeURIComponent(page.publicSlug)}`;
+}
+
+export async function setPagePublic(id, isPublic) {
+  try {
+    const updated = await api.patchPage(id, { isPublic });
+    if (state.page?.id === id) Object.assign(state.page, updated);
+    const listItem = state.pages.find((p) => p.id === id);
+    if (listItem) Object.assign(listItem, updated);
+    const link = publicPageURL(updated);
+    if (isPublic && link) {
+      toast(t("toast.pagePublic"), {
+        action: {
+          label: t("toast.copyLink"),
+          run: async () => {
+            const ok = await copyText(link);
+            toast(ok ? t("toast.linkCopied") : t("toast.linkCopyFailed"), { type: ok ? "success" : "error" });
+          },
+        },
+      });
+    } else {
+      toast(t("toast.pagePrivate"));
+    }
+    return updated;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return null;
+  }
+}
+
+export async function logout() {
+  try {
+    await api.logout();
+  } catch (err) {
+    /* clear the client session anyway */
+  }
+  location.href = "/login";
+}
+
+export async function createAPIKey(name) {
+  const result = await api.createAPIKey(name);
+  toast(t("toast.apiKeyCreated"));
+  return result;
+}
+
+export async function revokeAPIKey(id) {
+  await api.revokeAPIKey(id);
+  toast(t("toast.apiKeyRevoked"));
+}
+
+export async function saveAIConfig(payload) {
+  const result = await api.saveAI(payload);
+  toast(t("toast.aiSaved"));
+  return result;
+}
+
+export async function runAIChat(payload) {
+  const result = await api.aiChat(payload);
+  state.aiUsage = result.usage || state.aiUsage;
+  return result;
+}
+
+export function closeOverlays() {
+  ui.paletteOpen = false;
+  ui.quickJotOpen = false;
+  ui.settingsOpen = false;
+  ui.aiOpen = false;
+  state.confirm = null;
+  ui.mobileNavOpen = false;
+  ui.iconPickerOpen = false;
+}
+
+/* keyboard shortcuts */
+export function installShortcuts() {
+  window.addEventListener("keydown", (event) => {
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      ui.paletteOpen = !ui.paletteOpen;
+      ui.quickJotOpen = false;
+      return;
+    }
+    if (mod && event.key.toLowerCase() === "j") {
+      event.preventDefault();
+      openQuickJot();
+      return;
+    }
+    if (mod && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      saveNow();
+      toast(t("toast.saved"), { timeout: 1400 });
+      return;
+    }
+    if (mod && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      if (event.shiftKey) redo();
+      else undo();
+      return;
+    }
+    if (mod && event.key.toLowerCase() === "y") {
+      event.preventDefault();
+      redo();
+      return;
+    }
+    if (event.key === "Escape") {
+      if (ui.paletteOpen || ui.quickJotOpen || ui.settingsOpen || ui.aiOpen || state.confirm) {
+        closeOverlays();
+      }
+    }
+  });
+}
+
+export { uid };

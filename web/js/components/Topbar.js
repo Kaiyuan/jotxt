@@ -1,0 +1,254 @@
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import AppIcon from "./Icon.js";
+import { navigate, pagePath, router } from "../lib/router.js";
+import { t } from "../lib/i18n.js";
+import { formatTime } from "../lib/format.js";
+import { copyText } from "../lib/clipboard.js";
+import {
+  state,
+  ui,
+  computedState,
+  canUndo,
+  canRedo,
+  undo,
+  redo,
+  sharePage,
+  exportPage,
+  duplicatePage,
+  trashPage,
+  updatePageMeta,
+  askConfirm,
+  setPreference,
+  openSettings,
+  createPage,
+  setPagePublic,
+  publicPageURL,
+  toast,
+} from "../store.js";
+
+export default {
+  name: "AppTopbar",
+  components: { AppIcon },
+  setup() {
+    const menuOpen = ref(false);
+    const menuRef = ref(null);
+    const rootRef = ref(null);
+
+    const routeLabel = computed(() => {
+      switch (router.state.name) {
+        case "page":
+          return state.page?.title || t("common.untitled");
+        case "templates":
+          return t("sidebar.templates");
+        case "trash":
+          return t("sidebar.trash");
+        case "admin":
+          return t("sidebar.admin");
+        case "search":
+          return t("topbar.search");
+        default:
+          return t("sidebar.home");
+      }
+    });
+
+    const isPage = computed(() => Boolean(state.page?.id));
+    const pinned = computed(() => Boolean(state.page?.pinned));
+    const isPublic = computed(() => Boolean(state.page?.isPublic));
+    const publicLink = computed(() => publicPageURL(state.page));
+    const collapsed = computed(() => state.preferences.sidebarCollapsed);
+    const saveLabel = computed(() => {
+      if (state.saveState === "saving") return t("topbar.saving");
+      if (state.saveState === "error") return t("topbar.saveFailed");
+      return t("topbar.saved");
+    });
+    const saveIcon = computed(() => {
+      if (state.saveState === "saving") return "loader";
+      if (state.saveState === "error") return "alert";
+      return "check-circle";
+    });
+
+    function toggleSidebar() {
+      if (window.innerWidth <= 960) {
+        ui.mobileNavOpen = !ui.mobileNavOpen;
+      } else {
+        setPreference("sidebarCollapsed", !collapsed.value);
+      }
+    }
+
+    function closeMenu() {
+      menuOpen.value = false;
+    }
+
+    function onDocumentPointer(event) {
+      if (menuOpen.value && rootRef.value && !rootRef.value.contains(event.target)) closeMenu();
+    }
+
+    onMounted(() => document.addEventListener("pointerdown", onDocumentPointer));
+    onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocumentPointer));
+
+    function togglePinCurrent() {
+      if (!state.page) return;
+      const next = !state.page.pinned;
+      state.page.pinned = next;
+      updatePageMeta({ pinned: next });
+      closeMenu();
+    }
+
+    async function duplicateCurrent() {
+      closeMenu();
+      const copy = await duplicatePage(state.page.id);
+      if (copy) navigate(pagePath(copy.id));
+    }
+
+    function exportCurrent() {
+      closeMenu();
+      exportPage();
+    }
+
+    function trashCurrent() {
+      closeMenu();
+      askConfirm({
+        title: t("topbar.trashTitle"),
+        message: t("topbar.trashMessage", { title: state.page?.title || t("common.untitled") }),
+        confirmLabel: t("topbar.trashConfirm"),
+        danger: false,
+        onConfirm: () => trashPage(state.page.id),
+      });
+    }
+
+    async function newPage() {
+      closeMenu();
+      try {
+        await createPage({});
+      } catch (err) {
+        /* toast handled in store */
+      }
+    }
+
+    async function togglePublicCurrent() {
+      closeMenu();
+      if (!state.page) return;
+      await setPagePublic(state.page.id, !state.page.isPublic);
+    }
+
+    async function copyPublicLink() {
+      closeMenu();
+      if (!publicLink.value) return;
+      const ok = await copyText(publicLink.value);
+      toast(ok ? t("toast.linkCopied") : t("toast.linkCopyFailed"), { type: ok ? "success" : "error" });
+    }
+
+    return {
+      state,
+      ui,
+      router,
+      menuOpen,
+      menuRef,
+      rootRef,
+      routeLabel,
+      isPage,
+      pinned,
+      isPublic,
+      publicLink,
+      collapsed,
+      saveLabel,
+      saveIcon,
+      canUndo,
+      canRedo,
+      undo,
+      redo,
+      sharePage,
+      toggleSidebar,
+      closeMenu,
+      togglePinCurrent,
+      duplicateCurrent,
+      exportCurrent,
+      trashCurrent,
+      togglePublicCurrent,
+      copyPublicLink,
+      openSettings,
+      navigate,
+      newPage,
+      computedState,
+      t,
+      formatTime,
+    };
+  },
+  template: `
+<header class="topbar">
+  <div class="topbar__left">
+    <button class="icon-btn sidebar-toggle mobile-only" type="button" :aria-label="t('topbar.openNav')" @click="toggleSidebar">
+      <AppIcon name="menu" :size="17" />
+    </button>
+    <button class="icon-btn sidebar-toggle desktop-only" type="button" :aria-label="collapsed ? t('topbar.showSidebar') : t('topbar.hideSidebar')" @click="toggleSidebar">
+      <AppIcon name="panel-left" :size="16" />
+    </button>
+    <nav class="crumbs" :aria-label="t('topbar.breadcrumb')">
+      <button class="crumbs__item" type="button" @click="navigate('/')">
+        {{ t('topbar.workspace') }}
+      </button>
+      <span class="crumbs__sep">/</span>
+      <span class="crumbs__item crumbs__item--current truncate">{{ routeLabel }}</span>
+    </nav>
+  </div>
+
+  <div class="topbar__right" ref="rootRef">
+    <template v-if="isPage">
+      <span class="save-state" :class="{ 'save-state--saving': state.saveState === 'saving', 'save-state--error': state.saveState === 'error' }" :title="state.lastSavedAt ? t('topbar.lastSaved', { time: formatTime(state.lastSavedAt) }) : ''">
+        <AppIcon :name="saveIcon" :class="{ spin: state.saveState === 'saving' }" :size="13" />
+        <span>{{ saveLabel }}</span>
+      </span>
+      <span class="topbar__divider"></span>
+      <button class="icon-btn desktop-only" type="button" :title="t('topbar.undo')" :disabled="!canUndo" @click="undo">
+        <AppIcon name="undo" :size="16" />
+      </button>
+      <button class="icon-btn desktop-only" type="button" :title="t('topbar.redo')" :disabled="!canRedo" @click="redo">
+        <AppIcon name="redo" :size="16" />
+      </button>
+      <span class="topbar__divider desktop-only"></span>
+      <button class="icon-btn" type="button" :title="t('topbar.copyLink')" @click="sharePage">
+        <AppIcon name="share" :size="16" />
+      </button>
+      <div class="menu-anchor" ref="menuRef">
+        <button class="icon-btn" type="button" :title="t('topbar.more')" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+          <AppIcon name="more-horizontal" :size="17" />
+        </button>
+        <div v-if="menuOpen" class="menu-pop">
+          <div class="menu-pop__label">{{ t('topbar.pageMenu') }}</div>
+          <button class="menu-item" type="button" @click="togglePinCurrent">
+            <AppIcon name="pin" :size="14" /> {{ pinned ? t('topbar.unpin') : t('topbar.pin') }}
+          </button>
+          <button class="menu-item" type="button" @click="duplicateCurrent">
+            <AppIcon name="files" :size="14" /> {{ t('topbar.duplicate') }}
+          </button>
+          <button class="menu-item" type="button" @click="exportCurrent">
+            <AppIcon name="download" :size="14" /> {{ t('topbar.export') }}
+          </button>
+          <button class="menu-item" type="button" @click="togglePublicCurrent">
+            <AppIcon name="eye" :size="14" /> {{ isPublic ? t('topbar.makePrivate') : t('topbar.makePublic') }}
+          </button>
+          <button v-if="isPublic" class="menu-item" type="button" @click="copyPublicLink">
+            <AppIcon name="external-link" :size="14" /> {{ t('topbar.publicLink') }}
+          </button>
+          <button class="menu-item" type="button" @click="sharePage(); closeMenu()">
+            <AppIcon name="link" :size="14" /> {{ t('topbar.copyLink') }}
+          </button>
+          <div class="menu-divider"></div>
+          <button class="menu-item menu-item--danger" type="button" @click="trashCurrent">
+            <AppIcon name="trash" :size="14" /> {{ t('topbar.trash') }}
+          </button>
+        </div>
+      </div>
+    </template>
+    <template v-else>
+      <button class="btn btn--primary btn--sm desktop-only" type="button" @click="newPage">
+        <AppIcon name="plus" :size="13" /> {{ t('topbar.newPage') }}
+      </button>
+      <button class="icon-btn" type="button" :title="t('common.settings')" @click="openSettings('appearance')">
+        <AppIcon name="settings" :size="16" />
+      </button>
+    </template>
+  </div>
+</header>
+`,
+};

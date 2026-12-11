@@ -1,0 +1,143 @@
+package httpapi
+
+import (
+	"net/http"
+	"net/url"
+	"strings"
+
+	"jotxt/internal/store"
+)
+
+func (a *API) extensionPreflight(w http.ResponseWriter, r *http.Request) {
+	a.setCORS(w)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *API) extensionMe(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	a.json(w, http.StatusOK, map[string]any{
+		"user": map[string]any{"username": u.Username, "email": u.Email},
+	})
+}
+
+type captureRequest struct {
+	URL       string   `json:"url"`
+	Title     string   `json:"title"`
+	Selection string   `json:"selection"`
+	Text      string   `json:"text"`
+	Tags      []string `json:"tags"`
+}
+
+func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	var req captureRequest
+	if !a.decode(w, r, &req) {
+		return
+	}
+	req.URL = strings.TrimSpace(req.URL)
+	if req.URL != "" {
+		parsed, err := url.Parse(req.URL)
+		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+			a.fail(w, http.StatusBadRequest, "url must be an http(s) URL")
+			return
+		}
+	}
+	title := strings.TrimSpace(req.Title)
+	if title == "" {
+		if parsed, err := url.Parse(req.URL); err == nil && parsed.Host != "" {
+			title = parsed.Host
+		} else {
+			title = "Web clip"
+		}
+	}
+	if len(title) > 200 {
+		title = title[:200]
+	}
+	body := strings.TrimSpace(req.Selection)
+	if body == "" {
+		body = strings.TrimSpace(req.Text)
+	}
+	if len(body) > 50000 {
+		body = body[:50000]
+	}
+	tags := []string{"web-clip"}
+	for _, tag := range req.Tags {
+		tag = strings.TrimSpace(strings.TrimPrefix(tag, "#"))
+		if tag == "" || len(tag) > 30 {
+			continue
+		}
+		tags = append(tags, tag)
+		if len(tags) >= 20 {
+			break
+		}
+	}
+	page, err := a.Store.CreatePage(u.ID, title, "🔖", "", tags)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
+	blocks := []store.Block{}
+	if req.URL != "" {
+		blocks = append(blocks, store.Block{Type: "text", Text: "Source: " + req.URL})
+	}
+	if req.Selection != "" {
+		blocks = append(blocks, store.Block{Type: "quote", Text: body})
+	} else if body != "" {
+		paragraphs := splitClip(body)
+		for _, p := range paragraphs {
+			blocks = append(blocks, store.Block{Type: "text", Text: p})
+			if len(blocks) >= 80 {
+				break
+			}
+		}
+	}
+	if len(blocks) == 0 {
+		blocks = append(blocks, store.Block{Type: "text", Text: title})
+	}
+	if err := a.Store.SaveBlocks(u.ID, page.ID, blocks); err != nil {
+		_ = a.Store.DeletePage(u.ID, page.ID)
+		a.internal(w, err)
+		return
+	}
+	a.audit(r, u, "extension.capture", page.ID, title)
+	base := requestBaseURL(r)
+	a.json(w, http.StatusCreated, map[string]any{
+		"page": map[string]any{"id": page.ID, "title": page.Title, "publicSlug": page.PublicSlug},
+		"url":  base + "/p/" + url.PathEscape(page.ID),
+	})
+}
+
+func splitClip(text string) []string {
+	text = strings.ReplaceAll(text, "\r\n", "\n")
+	parts := strings.Split(text, "\n\n")
+	out := []string{}
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		for len(part) > 6000 {
+			cut := strings.LastIndex(part[:6000], "\n")
+			if cut < 2000 {
+				cut = 6000
+			}
+			out = append(out, strings.TrimSpace(part[:cut]))
+			part = strings.TrimSpace(part[cut:])
+		}
+		if part != "" {
+			out = append(out, part)
+		}
+	}
+	if len(out) > 80 {
+		out = out[:80]
+	}
+	return out
+}
+
+func requestBaseURL(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		scheme = "https"
+	}
+	return scheme + "://" + r.Host
+}

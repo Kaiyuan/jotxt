@@ -1,0 +1,387 @@
+# Deploying JOTXT
+
+JOTXT ships as one Go binary with an embedded web UI. State lives in a data
+directory on the host: the SQLite database, a generated secret, and uploaded files.
+This guide covers Docker, Docker Compose, native installs, backups, multi-arch
+builds, TLS, and configuration.
+
+## Quick start with Docker Compose
+
+Requirements: Docker Engine 24+ with the Compose plugin (or `docker-compose`).
+
+```bash
+git clone <your-jotxt-repo> jotxt
+cd jotxt
+
+# Optional: run the container as your own UID so the bind mount is writable.
+export JOTXT_UID="$(id -u)"
+export JOTXT_GID="$(id -g)"
+
+docker compose up -d --build
+```
+
+Open <http://localhost:58680>. Compose builds the image as `jotxt:local`, maps
+`${JOTXT_PORT:-58680}` to port 58680, and bind-mounts
+`${JOTXT_DATA_DIR:-./data}` to `/data`.
+
+Useful commands:
+
+```bash
+docker compose logs -f jotxt     # follow logs
+docker compose ps                # health and ports
+docker compose down              # stop and remove the container (data is kept)
+docker compose up -d --build     # rebuild after an update
+```
+
+The repository's `scripts/install.sh` wraps this flow (see [Native and scripted
+installs](#native-and-scripted-installs)).
+
+## Docker image
+
+The root `Dockerfile` is a multi-stage build:
+
+1. `golang:1.24-alpine` compiles a static binary with
+   `CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w"`.
+2. `alpine` provides CA certificates and timezone data, creates the non-root
+   `jotxt` user (UID/GID `10001`), and copies only the binary.
+
+Build and run manually:
+
+```bash
+docker build -t jotxt:local .
+
+mkdir -p data
+docker run -d --name jotxt \
+  --restart unless-stopped \
+  -p 58680:58680 \
+  -v "$PWD/data:/data" \
+  --user "$(id -u):$(id -g)" \
+  -e JOTXT_DATA_DIR=/data \
+  -e JOTXT_DB=/data/jotxt.db \
+  jotxt:local
+```
+
+The image already sets `JOTXT_ADDR=:58680`, `JOTXT_DATA_DIR=/data`, and
+`JOTXT_DB=/data/jotxt.db`, so the `-e` flags above are optional. Running with
+`--user "$(id -u):$(id -g)"` keeps the host bind mount writable; without it the
+container uses UID/GID `10001` and the host directory must be writable by that user
+(for example `sudo chown -R 10001:10001 data`).
+
+`HEALTHCHECK` calls `GET /api/health` every 30 seconds after a 10-second start
+period. Inspect it with `docker inspect --format '{{.State.Health.Status}}' jotxt`.
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `JOTXT_ADDR` | `:58680` | HTTP listen address (`host:port`). Use `127.0.0.1:58680` when a local reverse proxy terminates TLS. |
+| `JOTXT_DATA_DIR` | `./data` (`/data` in the image) | Base directory for state. The Docker volume and installer use this. |
+| `JOTXT_DB` | `./data/jotxt.db` (`$JOTXT_DATA_DIR/jotxt.db` when set) | Explicit SQLite database path. |
+| `JOTXT_SECRET` | generated | 32-byte AES-256-GCM key material for stored SMTP/AI secrets. If unset, JOTXT reads or creates `$JOTXT_DATA_DIR/secret.key`. Keep it stable across restarts and backups. |
+| `JOTXT_ALLOW_PRIVATE_AI` | `false` | Permit AI provider endpoints on private/local networks. Leave `false` unless you intentionally connect to a LAN-hosted model; enabling it widens SSRF exposure. |
+| `JOTXT_TRUST_PROXY` | `false` | Trust `X-Forwarded-For` / `X-Forwarded-Proto`. Enable only when JOTXT is reachable exclusively through your proxy. |
+| `JOTXT_PORT` | `58680` | Compose-only host port interpolation; not read by the Go process. |
+| `TZ` | host/container default | Optional timezone for logs, e.g. `TZ=Asia/Shanghai`. |
+
+The server also accepts `-addr` and `-db` flags; environment variables are enough
+for containers.
+
+## Data directory
+
+A typical data directory after first start:
+
+```
+data/
+├── jotxt.db        SQLite database (WAL mode)
+├── jotxt.db-wal    write-ahead log while running
+├── jotxt.db-shm    shared-memory index while running
+├── secret.key      generated encryption key for stored secrets (0600)
+└── files/          uploaded attachments and binary assets
+```
+
+- **`jotxt.db`** holds pages, blocks, tags, users, API keys, and settings.
+- **`secret.key`** encrypts stored SMTP and AI provider secrets with AES-256-GCM.
+  Session and API tokens are random and hashed independently, but restoring a
+  database without the matching key loses the encrypted provider/email credentials.
+  Back it up, do not commit it, and keep it private.
+- **`files/`** holds content stored outside SQLite (uploads). Back it up together
+  with the database; the two must stay consistent.
+
+The runtime user needs read/write access to the whole directory. With Compose, set
+`JOTXT_UID`/`JOTXT_GID` to the host user (the installer does this) or change the
+directory ownership to the container user (`10001:10001`).
+
+## Backup and restore
+
+### Quiesced backup (recommended)
+
+```bash
+docker compose stop jotxt
+tar -czf "jotxt-backup-$(date +%Y%m%d-%H%M%S).tar.gz" data
+docker compose start jotxt
+```
+
+For a native install, stop the process (or its systemd unit) and archive the same
+directory.
+
+### Online backup
+
+If downtime is not acceptable, back up the database with SQLite's online backup
+command and copy `secret.key` and `files/` separately:
+
+```bash
+sqlite3 data/jotxt.db ".backup 'jotxt-live.db'"
+cp data/secret.key jotxt-live.secret.key
+tar -czf jotxt-files.tar.gz data/files
+```
+
+Copy the database and its `-wal`/`-shm` files together if you use a plain file copy
+while the server is running. A quiesced `tar` is simpler and safer.
+
+### Restore
+
+```bash
+docker compose stop jotxt
+mv data data.before-restore
+mkdir data
+tar -xzf jotxt-backup-YYYYMMDD-HHMMSS.tar.gz
+# Docker Compose runs as your host UID:
+docker compose start jotxt
+```
+
+If you run the container as UID/GID `10001`, restore ownership as well:
+
+```bash
+sudo chown -R 10001:10001 data
+```
+
+Test restores on a second port or host before relying on them.
+
+## Multi-arch image builds
+
+The Dockerfile builds on the native builder platform and cross-compiles using
+BuildKit's `TARGETOS`/`TARGETARCH` arguments:
+
+```bash
+# Local image for the current platform
+docker buildx build --load -t jotxt:local .
+
+# Multi-arch image pushed to a registry
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t ghcr.io/<owner>/jotxt:1.0.0 \
+  --push .
+```
+
+`make docker-build` builds `jotxt:local` for the current platform. To produce a
+multi-arch tag, use the `docker buildx build` command above. BuildKit may need
+QEMU/binfmt support for the Alpine runtime stage on foreign architectures.
+
+The Go application is pure Go (modernc SQLite, `CGO_ENABLED=0`), so the builder
+stage cross-compiles cleanly. Native binaries for Linux/macOS and amd64/arm64 can be
+produced with `make cross` (output in `dist/`).
+
+## Native and scripted installs
+
+`scripts/install.sh` supports Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
+It uses Docker Compose when available, otherwise it builds with Go or downloads a
+release binary. It never uses `sudo`.
+
+```bash
+./scripts/install.sh                    # auto: Compose if available, else native
+./scripts/install.sh --native           # force native
+./scripts/install.sh --docker           # force Compose
+./scripts/install.sh --native --no-start
+./scripts/install.sh --data-dir /srv/jotxt --port 9090
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--docker` | Build and start with Docker Compose (requires the source checkout). |
+| `--native` | Build/download and run the binary directly. |
+| `--data-dir DIR` | Data directory. Native default: `${XDG_DATA_HOME:-$HOME/.local/share}/jotxt`; Docker default: `./data`. |
+| `--port PORT` | Host port (default 58680). |
+| `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the start command. |
+
+Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.24+ is
+present in the checkout, it builds with the same flags as the Dockerfile. Otherwise
+set `JOTXT_RELEASE_BASE_URL` and the installer downloads:
+
+```
+${JOTXT_RELEASE_BASE_URL}/jotxt-linux-amd64
+${JOTXT_RELEASE_BASE_URL}/jotxt-linux-arm64
+${JOTXT_RELEASE_BASE_URL}/jotxt-darwin-amd64
+${JOTXT_RELEASE_BASE_URL}/jotxt-darwin-arm64
+```
+
+The downloaded file must be an executable JOTXT binary for that OS/architecture.
+`make cross` produces files with exactly these names.
+
+To build manually instead:
+
+```bash
+CGO_ENABLED=0 GOTOOLCHAIN=local \
+  go build -trimpath -ldflags="-s -w" -o jotxt .
+```
+
+Start a native install manually with:
+
+```bash
+JOTXT_ADDR=127.0.0.1:58680 \
+JOTXT_DATA_DIR="$HOME/.local/share/jotxt" \
+JOTXT_DB="$HOME/.local/share/jotxt/jotxt.db" \
+~/.local/bin/jotxt
+```
+
+### Optional systemd unit
+
+```ini
+# /etc/systemd/system/jotxt.service
+[Unit]
+Description=JOTXT
+After=network-online.target
+
+[Service]
+User=jotxt
+Group=jotxt
+StateDirectory=jotxt
+WorkingDirectory=/var/lib/jotxt
+Environment=JOTXT_ADDR=127.0.0.1:58680
+Environment=JOTXT_DATA_DIR=/var/lib/jotxt
+Environment=JOTXT_DB=/var/lib/jotxt/jotxt.db
+ExecStart=/usr/local/bin/jotxt
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Create the service user once (`sudo useradd --system --home /var/lib/jotxt --shell
+/usr/sbin/nologin jotxt`), then `sudo systemctl daemon-reload && sudo systemctl
+enable --now jotxt`. `StateDirectory` creates `/var/lib/jotxt` with the right owner.
+
+## Reverse proxy and TLS
+
+Run JOTXT on loopback behind a proxy that owns certificates:
+
+```
+Internet ──TLS──> Caddy/nginx (443) ──HTTP──> JOTXT (127.0.0.1:58680)
+```
+
+Set `JOTXT_ADDR=127.0.0.1:58680` so the app is not directly exposed, and
+`JOTXT_TRUST_PROXY=true` so forwarded client IPs/protocol are honoured. Only enable
+proxy trust when every request really passes through the proxy.
+
+For Docker, keep JOTXT listening on `:58680` inside the container and bind the host
+port to loopback instead, for example
+`ports: ["127.0.0.1:58680:58680"]` in a local Compose override.
+
+### Caddy
+
+```caddyfile
+notes.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:58680
+}
+```
+
+Caddy obtains and renews certificates automatically and forwards
+`X-Forwarded-For`/`X-Forwarded-Proto`.
+
+### nginx
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name notes.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/notes.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/notes.example.com/privkey.pem;
+
+    client_max_body_size 32m;
+
+    location / {
+        proxy_pass         http://127.0.0.1:58680;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+}
+```
+
+Obtain certificates with your usual ACME client (for example Certbot). The web
+clipper uses `fetch` to the JSON API, not WebSockets, so no upgrade headers are
+required. If you add extra proxy rules, preserve the `Authorization` request header
+and the CORS response headers used by `/api/extension/v1/*`; the extension calls the
+server cross-origin from a `chrome-extension://` page.
+
+## First-run admin setup
+
+1. Start JOTXT and open the server URL (for example <http://localhost:58680>).
+2. On a fresh data directory, the setup screen asks you to create the first admin
+   account. Do this immediately, before exposing the instance to the internet.
+3. Sign in, then open **Settings → API** (or the account/security area) and create an
+   API key named for your device, e.g. `web-clipper`.
+4. Copy the key once. Install the extension from the sibling `jotxt-extension/` folder (next to the main `jotxt/` folder), open its
+   settings, set the Service URL (e.g. `https://notes.example.com`) and the API key,
+   then press **Test connection**.
+5. Keep the admin password in a password manager and revoke unused API keys from
+   the same settings screen.
+
+If you restore an existing data directory, the admin account and API keys come from
+the backup; use `secret.key` from the same backup so credentials remain valid.
+
+## Upgrades and operations
+
+```bash
+# Docker Compose
+docker compose stop jotxt
+tar -czf "jotxt-pre-upgrade-$(date +%F).tar.gz" data
+docker compose build --pull
+docker compose up -d
+
+# Native
+# stop the process/unit, replace the binary, restart
+```
+
+- Back up before upgrades; migrations may not be reversible.
+- Watch `docker compose logs -f jotxt` after an upgrade and confirm
+  `/api/health` returns `{"ok":true,...}`.
+- Keep `secret.key`, the database, and `files/` together when moving hosts.
+- Serve over HTTPS for any non-local deployment; API keys are bearer credentials.
+- Restrict the data directory to the service user (`chmod 700 data`) and never
+  commit it. `data/`, `dist/`, and database files are already ignored by Git.
+
+## Security operations
+
+- Create the administrator immediately on first start; the setup endpoint is
+  disabled once an active administrator exists.
+- Registration has two independent controls: open registration and
+  invitation-only registration. Invitation links work even when open registration
+  is disabled, and every invitation is one-time and expiring.
+- Sessions use HttpOnly, SameSite=Lax cookies; state-changing browser requests need
+  the `jotxt_csrf` cookie value in `X-CSRF-Token`. Proxy or CDN rules must preserve
+  that header and must not cache authenticated API responses.
+- Login attempts are limited per IP and locked with exponential backoff per account.
+  Keep the reverse proxy's real-client-IP headers intact and set
+  `JOTXT_TRUST_PROXY=true` only when JOTXT is reachable exclusively through it.
+- API keys are shown once, stored hashed, revocable, and limited to
+  `/api/extension/v1/*`. Create a separate key per device and revoke unused keys.
+- SMTP passwords and AI API keys are encrypted with `secret.key`; the admin API
+  returns only a `set` flag, never the secret.
+- AI endpoints on loopback/private networks are blocked by default. Enable
+  **Allow private AI endpoints** or `JOTXT_ALLOW_PRIVATE_AI` only for intentional
+  self-hosted models; doing so allows server-side requests to private addresses.
+- Uploads accept JPEG/PNG/WebP/GIF only, capped at 8 MB, and are stored under
+  `data/files/<user-id>/` with random names. Back up `files/` with the database.
+- Public pages are read-only and escape all note content. Disabling public notes in
+  the admin access panel makes existing public URLs return 404.
+- Watch the admin audit log for unexpected logins, API-key creation, uploads,
+  settings changes, and destructive actions.
+

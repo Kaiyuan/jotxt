@@ -1,0 +1,385 @@
+# JOTXT — UI Design & Visual System
+
+This document describes the interface language used by JOTXT, how the design tokens map to components, and the visual assets that ship with the app. It is the practical companion to `JOTXT_Brand_Kit/guidelines/Brand-Guidelines.md`.
+
+For a static inventory of every interface element, open [`ui-preview.html`](ui-preview.html) in a browser. It links the same stylesheets and assets, switches between light and dark themes, and works directly from disk without a server.
+
+---
+
+## 1. Design intent
+
+JOTXT should feel like a sheet of paper that happens to be software.
+
+1. **Quiet by default.** The interface recedes; the writing is the loudest thing on screen.
+2. **Fast to capture.** A thought should be one keystroke or one click away.
+3. **Warm, not cute.** Charcoal, ivory, and a single beige accent. No gradients, no glassmorphism, no decorative chrome.
+4. **Structured, not rigid.** Blocks provide rhythm without turning notes into a form to fill out.
+5. **Boring infrastructure, considered surface.** The Go backend stays invisible; every visible detail is deliberate.
+
+The tagline **“Just jot it down.”** is used as a quiet sign-off, never as a headline competing with the user's content.
+
+---
+
+## 2. Brand foundation
+
+### 2.1 Palette
+
+Raw brand values:
+
+| Token | Value | Role |
+| --- | --- | --- |
+| Charcoal | `#171717` | Primary ink, primary buttons, code surface |
+| Beige | `#D9B994` | Accent, covers, marks, focus warmth |
+| Ivory | `#F5F3EF` | Brand canvas, light surfaces |
+| Soft gray | `#D9D9D9` | Dividers, muted marks |
+| Silver | `#ECEAE6` | Secondary surfaces, quiet fills |
+
+Semantic light theme:
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--bg` | `#FFFFFF` | App and content background |
+| `--bg-subtle` | `#F2EFE9` | Sidebar and sunken bands |
+| `--surface` | `#FFFFFF` | Cards, composer, modals |
+| `--surface-subtle` | `#FAF8F4` | Footers, input wells |
+| `--surface-hover` | `#EDE9E2` | Hover fills |
+| `--surface-active` | `#E5DFD4` | Selected nav |
+| `--ink` | `#1B1A18` | Primary text |
+| `--ink-soft` | `#46413A` | Secondary text |
+| `--muted` | `#7A7369` | Descriptions |
+| `--faint` | `#A59D91` | Metadata, placeholders |
+| `--line` | `#E4DFD6` | Hairlines |
+| `--line-strong` | `#D2CABD` | Emphasised borders |
+| `--accent` | `#D9B994` | Accent fills |
+| `--accent-strong` | `#B78B57` | Focus rings, active marks |
+| `--accent-soft` | `#F3E7D7` | Callout background |
+| `--danger` | `#B4543F` | Destructive actions |
+| `--success` | `#4F7A5B` | Save confirmation |
+| `--chart-1` | `#B78B57` | Primary series, peak bar, streak |
+| `--chart-2` | `#D9B994` | Secondary series |
+| `--chart-3` | `#4E6F86` | Tertiary series |
+| `--chart-4` | `#D2CABD` | Neutral series |
+
+Semantic dark theme:
+
+| Token | Value |
+| --- | --- |
+| `--bg` | `#131211` |
+| `--sidebar` | `#171614` |
+| `--surface` | `#1E1C19` |
+| `--surface-subtle` | `#23211D` |
+| `--surface-hover` | `#2A2722` |
+| `--ink` | `#F2EEE7` |
+| `--muted` | `#9E9588` |
+| `--line` | `#2E2A25` |
+| `--accent-strong` | `#E8CDAA` |
+| `--chart-1` | `#E8CDAA` |
+| `--chart-2` | `#D9B994` |
+| `--chart-3` | `#8BACBF` |
+| `--chart-4` | `#3D372F` |
+
+Dark mode is warm charcoal, never blue-black. Accent colours are lightened just enough to keep text contrast on dark surfaces.
+
+### 2.2 Typography
+
+- **Family:** Inter Variable, hosted locally at `web/assets/fonts/InterVariable.woff2`, with the system stack (`-apple-system`, `SF Pro Text`, `Segoe UI`) as fallback. CJK fallbacks (`PingFang`, `Hiragino`, `Noto Sans CJK`, `Microsoft YaHei`, `Malgun Gothic`) follow so translated UI text keeps native glyphs and metrics.
+- **OpenType features:** `cv05`, `cv11`, `ss01` are enabled for a calmer lowercase `l` and clearer numerals.
+- **Weights:** 420 body, 500–540 UI labels, 590–640 titles, 670–690 page title.
+- **Type scale:**
+
+| Role | Size | Weight | Notes |
+| --- | --- | --- | --- |
+| Page title | `2.55rem` | 680 | Tight tracking `-0.038em` |
+| Block heading 1 | `1.9rem` | 670 | Editor section title |
+| Block heading 2 | `1.34rem` | 640 | |
+| Block heading 3 | `1.08rem` | 620 | |
+| Body / block | `1rem` | 420 | Line height `1.72` |
+| UI body | `0.9375rem` | 420 | App baseline |
+| Card title | `0.875rem` | 590 | |
+| Meta / labels | `0.69–0.75rem` | 500–580 | Uppercase eyebrows use `0.65rem` + `0.11em` tracking |
+
+The editor is set in a narrow 748px measure (920px in wide mode) so line length stays comfortable at any viewport.
+
+### 2.3 Space, radius, elevation
+
+- Spacing follows a 4px base rhythm; primary steps are 4, 8, 12, 16, 24, 32, 48, 64.
+- Radii: `6px` controls, `9px` inputs, `12px` cards, `16px` panels, `22px` modals, full pills.
+- Shadows are warm and low-contrast:
+  - `--shadow-xs` for buttons and small chips.
+  - `--shadow-sm` for hovered cards.
+  - `--shadow-md` for popovers.
+  - `--shadow-lg` for modals and mobile drawers.
+- Borders do most of the separation work; shadows are reserved for elevation that implies interaction.
+
+### 2.4 Motion
+
+- Standard durations: `140ms` for small state changes, `190ms` for panels and overlays.
+- Easing: `cubic-bezier(0.22, 1, 0.36, 1)` — fast out, soft landing.
+- Motion is limited to opacity, small translate, and scale (≤ 1.03). Nothing bounces or loops.
+- `html[data-motion="reduced"]` collapses all animations and transitions to `0.001ms`, including smooth scrolling.
+
+---
+
+## 3. Layout system
+
+```
+┌───────────────┬─────────────────────────────────────────────┐
+│               │ Topbar 56px                                 │
+│  Sidebar      ├─────────────────────────────────────────────┤
+│  282px        │                                             │
+│               │   View (home / editor / templates / trash)  │
+│               │                                             │
+│               │   Editor measure: 748px (920px wide)        │
+└───────────────┴─────────────────────────────────────────────┘
+```
+
+- **Sidebar:** 282px fixed on desktop; fixed drawer under 960px, opened by the topbar menu button and dismissed by the scrim or `Escape`.
+- **Topbar:** 56px, breadcrumb on the left, save state and utilities on the right. On mobile the breadcrumb collapses to the current view name.
+- **Editor:** centred measure with 4.25rem side padding on desktop, 2rem at ≤900px, 1.1rem at ≤700px. The right-hand outline is hidden below 1280px.
+- **Breakpoints:** `1280px` (outline off), `960px` (drawer navigation), `700px` (single-column cards, compact composer, hidden block gutters).
+- **Density:** `comfortable` (default) and `wide` (920px editor) are user preferences persisted in `localStorage`.
+
+---
+
+## 4. Surfaces and components
+
+### 4.1 Sidebar
+
+- Brand lockup: symbol tile + `JOTXT` wordmark + “QUICK NOTES · SELF-HOSTED”.
+- Search field doubles as the command palette trigger (`⌘K`).
+- Primary **New page** button in charcoal, full width.
+- Navigation: Home, Daily Jots, Templates, Trash.
+- **Pages** list with ordered recency, pin marker, page icon, and ellipsis actions on hover.
+- Footer: sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
+- Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
+
+### 4.2 Topbar
+
+- Breadcrumb: `Workspace / Page` with the current page title truncated gracefully.
+- Save state is a pill: “Saved to local”, “Saving…”, or an error state. On mobile it collapses to an icon.
+- Utility actions: undo, redo, share/copy link, more menu.
+- In templates/trash the primary action becomes **New page** or **Blank page**.
+
+### 4.3 Home
+
+The home screen is a capture surface first:
+
+1. **Eyebrow:** weekday, date, and “LOCAL-FIRST WORKSPACE”.
+2. **Greeting:** time-aware (“Good morning / afternoon / evening”) and a one-line promise.
+3. **Composer:** large “What's on your mind? Jot it down…” field; destination picker (Daily Jots by default or another page); save/new-page mode; `Jot it` primary action.
+4. **Jump back in:** recent page cards with icon, title, relative time, preview, tags. Three cards sit in a row on wide screens; below 1100px the layout becomes two columns with the latest card spanning both.
+5. **Start from a template:** compact cover thumbnails with one-click use.
+
+Empty recents show an illustration and a short prompt rather than an empty grid.
+
+### 4.4 Editor
+
+Order of elements:
+
+1. Optional cover image, 12.5rem tall, with hover actions to change or remove it.
+2. Meta line: date, “Edited …”, tags, `+ Tag`.
+3. Page icon button (dashed border when empty) and title.
+4. Byline: word count, block count, updated time.
+5. Toolbar: add cover, add icon, add tag, quick jot.
+6. Block list with hover gutter (`+` add, drag handle, block menu).
+7. Footer: autosave note, Markdown export readiness, tags, version.
+8. Optional outline on wide screens.
+
+The title is auto-focused on a brand-new blank page, so capture starts immediately. Pressing `Enter` in the title moves to the first block.
+
+### 4.5 Block language
+
+| Block | Visual treatment |
+| --- | --- |
+| Text | Plain 1rem body with 1.72 line height |
+| Heading 1–3 | Increasing weight and tight tracking; extra top margin |
+| To-do | Circular checkbox; checked items fade and strike through |
+| Bulleted list | Small beige/charcoal dot, hanging indent |
+| Numbered list | Tabular numerals, hanging indent |
+| Quote | 2px beige left rule, soft ink, generous padding |
+| Callout | `--accent-soft` panel, rounded 12px, emoji/icon + optional title |
+| Code | Dark charcoal panel, language label, copy button, horizontal scroll |
+| Divider | 1px hairline with vertical breathing room |
+
+Hovering a block reveals the gutter. The drag handle opens a menu for duplicate, copy, delete, and move up/down. `/` opens the command menu anchored to the caret.
+
+### 4.6 Overlays
+
+- **Command palette:** 41rem, search field, grouped results, keyboard hints, footer legend. Results show page/block context and highlighted matches.
+- **Slash menu:** anchored under the caret, grouped by “Basic blocks” and “Blocks”, filters by aliases.
+- **Quick jot:** 37rem overlay with destination picker, `Enter` to save as a block, `⌘Enter` to create a new page.
+- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, density, text size, and reduced motion; Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys.
+- **Confirm modal:** destructive actions use a quiet danger tone rather than a red panel.
+- **Toasts:** bottom-centre charcoal pill with icon; success/error variants; auto-dismiss.
+
+### 4.7 Templates and Trash
+
+- Templates use a three-column gallery at desktop widths, two at ≤960px, one at ≤700px. Covers are 7.5rem tall, with the page icon overlapping the cover edge.
+- Each card shows title, description, tag, and a use affordance on hover.
+- Trash lists deleted pages with restore and permanent-delete actions; permanent delete requires confirmation.
+
+### 4.8 Data and calendar
+
+The content surface is pure white in the light theme so charts and tables sit on the same paper as the writing. Data components reuse the standard card, border, and type tokens; there is no chart library and no canvas element.
+
+- **Metric tiles:** label with icon, oversized value, delta with `arrow-up` / `trending-up`, and a 24px sparkline. Four tiles fit a row, two at ≤720px, one at ≤460px.
+- **Bar chart:** CSS-height bars on a hairline grid, values above and weekday labels below. The peak day uses `--chart-1`; other bars use a 46% beige mix.
+- **Donut:** `conic-gradient` ring with an inner cutout, centred total, and a legend with swatches and counts. The four series map to `--chart-1…4`.
+- **Calendar:** Monday-first month grid, muted adjacent-month days, beige today pill, ink selected day, and up to three beige note dots per day. Navigation uses icon buttons plus a `Today` chip.
+- **Agenda:** pairs with the calendar for the selected day; time, title, source, and word count per entry.
+- **Heatmap:** seven rows per week, 16 weeks wide, five levels from `--surface-hover` to `--chart-1`, with a Less/More legend.
+
+`--chart-1` through `--chart-4` are defined for both themes so the palette keeps the same meaning in light and dark mode. Data components are presentation-only for now; the preview in `docs/ui-preview.html` renders them with static sample values.
+
+### 4.9 Language and localization
+
+- **Locales:** English (`en`), Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), and Korean (`ko`).
+- **Switching:** Settings → Appearance → Language. The choice is stored in the existing `jotxt.preferences` record, applied instantly, and reflected in `<html lang>`. On first visit the app follows `navigator.languages`.
+- **Scope:** Interface chrome only — navigation, toolbars, menus, placeholders, accessible labels, status messages, toasts, and empty states. Page titles, block text, tags, and seeded template content stay exactly as written.
+- **Dates and counts:** long and short dates and clock times use `Intl.DateTimeFormat`; relative times and plurals use the locale dictionaries, with `Intl.NumberFormat` available for numeric values.
+- **Implementation:** a single plain ES module at `web/js/lib/i18n.js` holds a reactive locale and the five dictionaries. Preference values are `en`, `zh-CN`, `zh-TW`, `ja`, and `ko`; `<html lang>` uses the matching `zh-Hans` / `zh-Hant` tags. Components call `t(key, params)` in templates; no bundler or runtime dependency is added.
+- **Preview:** `docs/ui-preview.html` §10 · Languages includes a live locale switcher, a translated app sample, and a side-by-side interface glossary.
+
+### 4.10 Authentication and public notes
+
+- **First run:** a split auth canvas — charcoal brand panel on the left, a single ivory form card on the right. The same layout handles sign-in, first-admin setup, and invitation registration.
+- **Language:** the auth page has its own language selector and persists the choice into the same `jotxt.preferences` record as the app.
+- **Public profile:** `/u/{username}` lists only that user's public notes in the standard card rhythm. The page keeps a compact JOTXT header, a single-column measure, and a quiet footer.
+- **Public note:** `/u/{username}/{slug}` renders the note server-side with the same warm type scale, callouts, quotes, to-dos, and code cards as the editor. All note content is escaped; the page is read-only and has no editor chrome.
+- **Private by default:** the site root never exposes a public feed. Unauthenticated visitors see the sign-in page; public notes are reached only through their user URL.
+
+### 4.11 Admin and account surfaces
+
+- **Admin:** `/admin` uses a page header, a horizontal tab rail, compact metric cards, and quiet bordered panels for users, invitations, email, AI defaults, and data.
+- **Users:** each row keeps identity, role, status, AI quota, and actions in one stable grid; destructive actions use the standard confirm dialog.
+- **Account / AI / API settings:** the settings modal extends its existing tab rail with Account, AI, and API. Forms use the same field rhythm as appearance settings; generated API keys are shown once in a beige warning panel.
+- **AI assist:** the editor toolbar opens a focused modal with page context, quick prompts, a result card, and an explicit insert action. AI output is never inserted without confirmation.
+
+---
+
+## 5. States
+
+| State | Treatment |
+| --- | --- |
+| Hover | Subtle surface shift or 2–3px lift; never a colour jump |
+| Focus | 2px `--accent-strong` ring with 2px offset via `:focus-visible` |
+| Active nav | Beige tint + charcoal edge marker |
+| Empty | Muted illustration, short headline, one clear action |
+| Loading | Skeleton bars for editor content; boot screen with symbol + tagline |
+| Missing page | `not-found.svg`, explanation, back-to-workspace action |
+| Offline | Thin banner under the topbar; edits stay in the tab |
+| Save | `Saving…` → `Saved to local`; errors surface as a toast and inline state |
+| Disabled | 40% opacity, no shadow, `cursor: not-allowed` |
+
+---
+
+## 6. Accessibility
+
+- All controls are real `<button>` / `<a>` elements with visible `:focus-visible` rings.
+- Editor blocks expose `role="textbox"`, `aria-label`, and per-block type labels.
+- Icon-only buttons carry `title` and `aria-label`.
+- `aria-label`, `title`, placeholder, and visible label text all use the active locale, and `<html lang>` updates with the language choice.
+- Keyboard paths cover the full app: palette, quick jot, slash menu, block menu, settings, and confirmation dialogs.
+- `Escape` consistently closes the topmost overlay.
+- Touch targets are at least 1.75rem; mobile block gutters are hidden rather than shrunk below usability.
+- Reduced motion is a persisted preference and is also respected through the `data-motion` attribute.
+- Colour is never the only signal: checked tasks also strike through, errors also change copy, and selected nav also moves the edge marker.
+
+---
+
+## 7. Visual asset inventory
+
+### Brand marks
+
+| File | Purpose |
+| --- | --- |
+| `web/assets/brand/jotxt-symbol.svg` | Primary charcoal tile symbol (favicon/boot/OG) |
+| `web/assets/brand/jotxt-symbol-transparent.svg` | Symbol without tile, for light surfaces |
+| `web/assets/brand/jotxt-symbol-mono.svg` | Single-colour symbol using `currentColor` |
+| `web/assets/brand/jotxt-logo-horizontal.svg` | Horizontal lockup on transparent |
+| `web/assets/brand/jotxt-logo-horizontal-ink.svg` | Ink lockup for light backgrounds |
+| `web/assets/brand/jotxt-logo-horizontal-ivory.svg` | Ivory lockup for dark backgrounds |
+| `web/assets/brand/jotxt-logo-reversed.svg` | Reversed lockup |
+| `web/assets/brand/jotxt-logo-stacked.svg` | Stacked lockup |
+
+The mark is a 48° rotated bar with a beige dot — a pen stroke and a full stop. It reads at 16px and scales to 1024px without detail loss.
+
+### App icons
+
+| File | Size / purpose |
+| --- | --- |
+| `icons/favicon.svg` | Scalable favicon |
+| `icons/favicon-16.png`, `favicon-32.png` | Browser tabs |
+| `icons/favicon.ico` | Legacy favicon |
+| `icons/apple-touch-icon.png` | 180×180 iOS home screen |
+| `icons/jotxt-icon-charcoal-{16,32,64,120,180,192,512,1024}.png` | Charcoal app icon set |
+| `icons/jotxt-icon-ivory-{16,32,64,120,180,192,512,1024}.png` | Ivory app icon set |
+| `icons/maskable-512.png` | Android maskable icon with safe padding |
+| `icons/og-image.png` | 1200×630 social card |
+
+### Covers
+
+| File | Viewbox | Notes |
+| --- | --- | --- |
+| `covers/cover-dawn.svg` | 800×240 | Ivory field, beige sun, quiet line pattern |
+| `covers/cover-sand.svg` | 800×240 | Beige field, graphite grid and dot |
+| `covers/cover-graphite.svg` | 800×240 | Charcoal field, ivory pen stroke, beige dot |
+
+Covers use the same mark language as the logo. In narrow template cards the image is anchored left so the wordmark stays legible.
+
+### Illustrations
+
+| File | Viewbox | Used for |
+| --- | --- | --- |
+| `illustrations/empty-page.svg` | 320×220 | Empty recents and empty page states |
+| `illustrations/not-found.svg` | 320×220 | Missing page route |
+
+Illustrations are line-first, with one charcoal stroke and one beige dot. They should never be recoloured outside the brand palette.
+
+### Typography and runtime
+
+| File | Notes |
+| --- | --- |
+| `fonts/InterVariable.woff2` | 344 KB variable font, weights 100–900 |
+| `vendor/vue.esm-browser.prod.js` | Vue 3.5.13 browser ESM build |
+
+### Phosphor-style icon system
+
+`web/js/components/Icon.js` contains a hand-picked set of 24px stroke icons drawn locally (no icon package): navigation, file actions, formatting, checkboxes, search, share, sun/moon, settings, trash, drag, data and chart marks, plus/minus, chevrons, and editor block icons. Icons inherit `currentColor` and use a 1.6–1.8 stroke width.
+
+---
+
+## 8. Copy and tone
+
+- Sentence case for labels and buttons: “New page”, “Add cover”, “Saved to local”.
+- Verbs first: “Jot it”, “Browse all”, “Restore”, “Delete forever”.
+- Empty states explain what will happen, not what is missing: “A blank page, ready for the next thought.”
+- Errors are plain and actionable: “The workspace could not load. Try again.”
+- No exclamation marks, no jokes at the user's expense, no productivity guilt.
+- The tagline is lowercase in prose (“Just jot it down.”) and uppercase only in the brand lockup.
+
+---
+
+## 9. Design QA checklist
+
+- [x] Light and dark themes use semantic tokens only; no hard-coded page colours.
+- [x] Focus rings visible on keyboard navigation and suppressed on pointer focus.
+- [x] Editor measure stays readable at 390px, 768px, 1024px, and 1440px.
+- [x] Sidebar becomes a drawer below 960px and closes on route change.
+- [x] Template covers keep their wordmark legible in narrow cards.
+- [x] Modal, palette, and quick-jot footers stay inside the viewport on mobile.
+- [x] Reduced motion preference removes transitions without breaking layout.
+- [x] Empty, loading, missing, offline, and error states all have copy and an action.
+- [x] All five locales render without overflow or untranslated chrome at 1440px and 390px.
+- [x] `<html lang>` and the document title follow the selected locale.
+- [x] Auth, admin, account, AI, API, and public pages are covered by the same token and language system.
+- [x] No third-party fonts, scripts, or icon CDNs at runtime.
+
+---
+
+## 10. References
+
+- `JOTXT_Brand_Kit/guidelines/Brand-Guidelines.md` — canonical brand rules.
+- `JOTXT_Brand_Kit/guidelines/design-tokens.css` — original brand token source.
+- `web/css/tokens.css` — implemented semantic tokens.
+- `README.md` — setup, API, and keyboard reference.

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="An empty page waiting for a thought">
+  <rect x="76" y="26" width="168" height="168" rx="18" fill="#FFFFFF" stroke="#E3DED5" stroke-width="2"/>
+  <path d="M212 26v32a10 10 0 0 0 10 10h22" fill="#FAF8F4" stroke="#E3DED5" stroke-width="2"/>
+  <g fill="#D9D3C8">
+    <rect x="98" y="84" width="92" height="7" rx="3.5"/>
+    <rect x="98" y="102" width="124" height="7" rx="3.5"/>
+    <rect x="98" y="120" width="74" height="7" rx="3.5"/>
+  </g>
+  <rect x="160" y="108" width="82" height="30" rx="15" transform="rotate(-48 201 123)" fill="#171717"/>
+  <circle cx="236" cy="176" r="14" fill="#D9B994"/>
+  <g fill="#171717" fill-opacity=".18">
+    <circle cx="32" cy="56" r="2.5"/><circle cx="48" cy="56" r="2.5"/><circle cx="64" cy="56" r="2.5"/>
+    <circle cx="32" cy="72" r="2.5"/><circle cx="48" cy="72" r="2.5"/>
+  </g>
+</svg>

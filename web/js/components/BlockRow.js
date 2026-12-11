@@ -1,0 +1,305 @@
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import AppIcon from "./Icon.js";
+import { placeholderFor } from "../lib/blocks.js";
+import { insertTextAtCaret } from "../lib/caret.js";
+import { copyText } from "../lib/clipboard.js";
+import { t } from "../lib/i18n.js";
+import { toast } from "../store.js";
+
+export default {
+  name: "BlockRow",
+  components: { AppIcon },
+  props: {
+    block: { type: Object, required: true },
+    index: { type: Number, required: true },
+    ordinal: { type: Number, default: 1 },
+    menuOpen: { type: Boolean, default: false },
+    isDragging: { type: Boolean, default: false },
+    isDropTarget: { type: Boolean, default: false },
+  },
+  emits: [
+    "update", "input", "keydown", "toggle", "props", "add-after",
+    "menu", "drag-start", "drag-over", "drop", "drag-end",
+  ],
+  setup(props, { emit }) {
+    const inputEl = ref(null);
+    const titleEl = ref(null);
+
+    const placeholder = computed(() => placeholderFor(props.block.type, props.index));
+    const isChecked = computed(() => Boolean(props.block.checked));
+    const language = computed(() => props.block.props?.language || "text");
+    const calloutTitle = computed(() => props.block.props?.title || t("blocks.note"));
+
+    const rowClass = computed(() => ({
+      [`block-row--${props.block.type}`]: true,
+      "is-checked": isChecked.value,
+      "is-menu-open": props.menuOpen,
+      "is-dragging": props.isDragging,
+      "is-drop-target": props.isDropTarget,
+    }));
+
+    function applyText() {
+      if (!inputEl.value) return;
+      if (inputEl.value.textContent !== props.block.text) {
+        inputEl.value.textContent = props.block.text;
+      }
+    }
+
+    onMounted(() => {
+      applyText();
+      if (titleEl.value) titleEl.value.textContent = calloutTitle.value;
+    });
+
+    watch(
+      () => props.block.text,
+      () => {
+        if (document.activeElement !== inputEl.value) applyText();
+      }
+    );
+
+    watch(
+      () => props.block.id,
+      async () => {
+        await nextTick();
+        applyText();
+      }
+    );
+
+    watch(calloutTitle, (value) => {
+      if (titleEl.value && document.activeElement !== titleEl.value) titleEl.value.textContent = value;
+    });
+
+    function readText() {
+      return (inputEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+    }
+
+    function onInput() {
+      const text = readText();
+      emit("update", text);
+      emit("input", { text, el: inputEl.value });
+    }
+
+    function onKeydown(event) {
+      emit("keydown", event, inputEl.value);
+    }
+
+    function onPaste(event) {
+      event.preventDefault();
+      const text = (event.clipboardData?.getData("text/plain") || "").replace(/\r/g, "");
+      if (!text) return;
+      if (props.block.type === "code") {
+        insertTextAtCaret(text);
+      } else {
+        insertTextAtCaret(text.replace(/\n+/g, " "));
+      }
+      onInput();
+    }
+
+    function onTitleInput() {
+      emit("props", { title: titleEl.value?.innerText || "" });
+    }
+
+    function onTitleKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        inputEl.value?.focus();
+      }
+    }
+
+    async function copyCode() {
+      const ok = await copyText(props.block.text);
+      toast(ok ? t("toast.snippetCopied") : t("toast.snippetCopyFailed"), { type: ok ? "success" : "error", timeout: 1600 });
+    }
+
+    function onDragStart(event) {
+      event.dataTransfer.effectAllowed = "move";
+      try {
+        event.dataTransfer.setData("text/plain", String(props.index));
+      } catch (err) {
+        /* ignore */
+      }
+      emit("drag-start", props.index, event);
+    }
+
+    return {
+      inputEl,
+      titleEl,
+      placeholder,
+      isChecked,
+      language,
+      calloutTitle,
+      rowClass,
+      onInput,
+      onKeydown,
+      onPaste,
+      onTitleInput,
+      onTitleKeydown,
+      copyCode,
+      onDragStart,
+      emit,
+      t,
+    };
+  },
+  template: `
+<div
+  class="block-row"
+  :class="rowClass"
+  :data-block-id="block.id"
+  @dragover.prevent="emit('drag-over', index)"
+  @drop.prevent="emit('drop', index)"
+>
+  <div class="block-gutter">
+    <button class="gutter-btn gutter-btn--add" type="button" :title="t('blocks.addBelow')" @click.stop="emit('add-after')">
+      <AppIcon name="plus" :size="14" />
+    </button>
+    <button
+      class="gutter-btn gutter-btn--drag"
+      type="button"
+      :title="t('blocks.drag')"
+      draggable="true"
+      @dragstart="onDragStart"
+      @dragend="emit('drag-end')"
+      @click.stop="emit('menu', $event)"
+    >
+      <AppIcon name="grip" :size="14" />
+    </button>
+  </div>
+
+  <div class="block-content">
+    <template v-if="block.type === 'bullet'">
+      <span class="block-marker block-marker--bullet" aria-hidden="true"></span>
+      <div
+        ref="inputEl"
+        class="block-input"
+        contenteditable="true"
+        spellcheck="true"
+        role="textbox"
+        :data-placeholder="placeholder"
+        @input="onInput"
+        @keydown="onKeydown"
+        @paste="onPaste"
+      ></div>
+    </template>
+
+    <template v-else-if="block.type === 'numbered'">
+      <span class="block-marker block-marker--num" aria-hidden="true">{{ ordinal }}.</span>
+      <div
+        ref="inputEl"
+        class="block-input"
+        contenteditable="true"
+        spellcheck="true"
+        role="textbox"
+        :data-placeholder="placeholder"
+        @input="onInput"
+        @keydown="onKeydown"
+        @paste="onPaste"
+      ></div>
+    </template>
+
+    <template v-else-if="block.type === 'todo'">
+      <button class="todo-check" type="button" :aria-pressed="isChecked" :aria-label="isChecked ? t('blocks.markNotDone') : t('blocks.markDone')" @click="emit('toggle')">
+        <AppIcon name="check" :size="11" :stroke-width="2.4" />
+      </button>
+      <div
+        ref="inputEl"
+        class="block-input"
+        contenteditable="true"
+        spellcheck="true"
+        role="textbox"
+        :data-placeholder="placeholder"
+        @input="onInput"
+        @keydown="onKeydown"
+        @paste="onPaste"
+      ></div>
+    </template>
+
+    <template v-else-if="block.type === 'quote'">
+      <div
+        ref="inputEl"
+        class="block-input"
+        contenteditable="true"
+        spellcheck="true"
+        role="textbox"
+        :data-placeholder="placeholder"
+        @input="onInput"
+        @keydown="onKeydown"
+        @paste="onPaste"
+      ></div>
+    </template>
+
+    <template v-else-if="block.type === 'callout'">
+      <div class="callout">
+        <span class="callout__icon" aria-hidden="true">{{ block.props.icon || '✳' }}</span>
+        <div class="callout__body">
+          <div
+            ref="titleEl"
+            class="callout__title"
+            contenteditable="true"
+            spellcheck="false"
+            role="textbox"
+            :aria-label="t('blocks.calloutTitle')"
+            @input="onTitleInput"
+            @keydown="onTitleKeydown"
+          ></div>
+          <div
+            ref="inputEl"
+            class="block-input callout__text"
+            contenteditable="true"
+            spellcheck="true"
+            role="textbox"
+            :data-placeholder="placeholder"
+            @input="onInput"
+            @keydown="onKeydown"
+            @paste="onPaste"
+          ></div>
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="block.type === 'code'">
+      <div class="code-card">
+        <div class="code-card__head">
+          <span class="code-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="code-card__lang">{{ language }}</span>
+          <button class="code-card__copy" type="button" @click="copyCode">
+            <AppIcon name="copy" :size="11" /> {{ t('blocks.copy') }}
+          </button>
+        </div>
+        <pre><div
+          ref="inputEl"
+          class="block-input code-input"
+          contenteditable="true"
+          spellcheck="false"
+          role="textbox"
+          :aria-label="t('blocks.codeAria')"
+          @input="onInput"
+          @keydown="onKeydown"
+          @paste="onPaste"
+        ></div></pre>
+      </div>
+    </template>
+
+    <template v-else-if="block.type === 'divider'">
+      <div class="block-content" style="flex:1">
+        <div class="divider-line" aria-hidden="true"></div>
+      </div>
+    </template>
+
+    <template v-else>
+      <div
+        ref="inputEl"
+        class="block-input"
+        :class="{ 'block-input--h1': block.type === 'heading1', 'block-input--h2': block.type === 'heading2', 'block-input--h3': block.type === 'heading3' }"
+        contenteditable="true"
+        spellcheck="true"
+        role="textbox"
+        :data-placeholder="placeholder"
+        @input="onInput"
+        @keydown="onKeydown"
+        @paste="onPaste"
+      ></div>
+    </template>
+  </div>
+</div>
+`,
+};

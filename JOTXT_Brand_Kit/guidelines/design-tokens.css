@@ -1,0 +1,10 @@
+:root {
+  --jotxt-charcoal: #171717;
+  --jotxt-beige: #D9B994;
+  --jotxt-ivory: #F5F3EF;
+  --jotxt-gray: #D9D9D9;
+  --jotxt-silver: #ECEAE6;
+  --jotxt-radius-card: 16px;
+  --jotxt-radius-control: 12px;
+  --jotxt-font: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}

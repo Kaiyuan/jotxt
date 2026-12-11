@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{.Lang}}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{.Title}} · {{.SiteName}}</title>
+  <meta name="description" content="{{.Description}}">
+  <meta name="robots" content="index,follow">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/public.css">
+</head>
+<body class="public">
+  <header class="public-top">
+    <a class="public-brand" href="/">
+      <img src="/assets/brand/jotxt-symbol.svg" alt="">
+      <span>{{.SiteName}}</span>
+    </a>
+    <a class="public-signin" href="/login">{{.Labels.SignIn}}</a>
+  </header>
+
+  <main class="public-main">
+    {{if eq .Kind "profile"}}
+      <div class="public-eyebrow">{{.Labels.PublicNotes}}</div>
+      <h1 class="public-title">@{{.Username}}</h1>
+      {{if .Pages}}
+        <div class="public-list">
+          {{range .Pages}}
+            <a class="public-card" href="{{.URL}}">
+              <span class="public-card__icon">{{if .Icon}}{{.Icon}}{{else}}◻{{end}}</span>
+              <span class="public-card__body">
+                <span class="public-card__title">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</span>
+                {{if .Preview}}<span class="public-card__preview">{{.Preview}}</span>{{end}}
+                <span class="public-card__meta">{{$.Labels.Updated}} {{.Updated}}</span>
+              </span>
+            </a>
+          {{end}}
+        </div>
+      {{else}}
+        <p class="public-empty">{{.Labels.NoNotes}}</p>
+      {{end}}
+    {{else}}
+      <div class="public-eyebrow">{{.Labels.PublicNote}} · @{{.Username}}</div>
+      <h1 class="public-title">{{.Title}}</h1>
+      {{if .Updated}}<div class="public-meta">{{.Labels.Updated}} {{.Updated}}</div>{{end}}
+      <article class="public-content">
+        {{.Content}}
+      </article>
+      <a class="public-back" href="/u/{{.Username}}">{{.Labels.BackToProfile}}</a>
+    {{end}}
+  </main>
+
+  <footer class="public-footer">
+    <span>{{.Labels.PoweredBy}} · {{.Year}}</span>
+  </footer>
+</body>
+</html>

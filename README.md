@@ -1,0 +1,286 @@
+# JOTXT
+
+**Just jot it down.**
+
+JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, private workspaces, public notes, AI assistance, and a browser clipper. The server is a single Go binary; the authenticated interface is Vue 3 running directly in the browser. Public note pages are rendered by Go for instant, crawlable reading. There is no Node.js runtime, no bundler, and no frontend build step.
+
+![JOTXT home](docs/screenshots/home-light.png)
+
+## Highlights
+
+- **One binary, one database, one data folder.** Go `net/http` serves the embedded app and API over a single SQLite database (WAL mode). Uploads and the generated encryption key live beside it in the data folder.
+- **Real accounts and roles.** First-run setup creates the administrator. Sessions use HttpOnly cookies and CSRF protection; passwords use Argon2id; login and API traffic are rate-limited.
+- **Administration.** Manage users, roles, status, AI quotas, invitations, SMTP settings, AI defaults, public access, backups, Trash purging, and all pages from `/admin`.
+- **Private by default, public by choice.** Each note can be published under its owner's URL, e.g. `/u/alice/reading-notes`. The site root always shows the sign-in page to visitors, never a public feed.
+- **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
+- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key.
+- **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
+- **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
+- **Block editor.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, Markdown shortcuts, slash commands, drag-and-drop, and undo/redo.
+
+## Screenshots
+
+| Editor | Template gallery |
+| --- | --- |
+| ![Editor in light mode](docs/screenshots/editor-light.png) | ![Template gallery](docs/screenshots/templates-light.png) |
+
+| Dark mode | Command palette |
+| --- | --- |
+| ![Home in dark mode](docs/screenshots/home-dark.png) | ![Search palette](docs/screenshots/palette-light.png) |
+
+| Mobile home | Mobile editor |
+| --- | --- |
+| ![Mobile home](docs/screenshots/mobile-home.png) | ![Mobile editor](docs/screenshots/mobile-editor.png) |
+
+## Quick start
+
+Requirements: Go 1.24 or newer for native builds. Node.js is not required.
+
+```bash
+GOTOOLCHAIN=local go build -o jotxt .
+./jotxt -addr 127.0.0.1:58680
+```
+
+Open <http://127.0.0.1:58680>. On a fresh data directory JOTXT shows the first-run setup screen. Create the administrator with a username, email, and password; the existing demo pages are assigned to that account.
+
+### Docker Compose
+
+```bash
+mkdir -p data
+JOTXT_UID="$(id -u)" JOTXT_GID="$(id -g)" docker compose up -d --build
+```
+
+Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the database, generated `secret.key`, and uploaded files stay there.
+
+### One-key installer
+
+```bash
+./scripts/install.sh              # Docker Compose when available, otherwise native
+./scripts/install.sh --native    # build with Go or download a release binary
+./scripts/install.sh --docker --port 9090 --data-dir /srv/jotxt
+```
+
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for Docker, systemd, Caddy/nginx TLS, multi-arch builds, backups, and restore.
+
+## Configuration
+
+| Flag | Environment variable | Default | Purpose |
+| --- | --- | --- | --- |
+| `-addr` | `JOTXT_ADDR` | `:58680` | HTTP listen address |
+| `-db` | `JOTXT_DB` | `$JOTXT_DATA_DIR/jotxt.db` | SQLite database path |
+| — | `JOTXT_DATA_DIR` | `./data` | Base folder for the database, `secret.key`, and `files/` |
+| — | `JOTXT_SECRET` | generated | 32-byte hex/base64 key used to encrypt stored SMTP and AI secrets. If unset, JOTXT creates `data/secret.key` (0600). |
+| — | `JOTXT_ALLOW_PRIVATE_AI` | `false` | Allow AI endpoints on loopback/private networks. Prefer the admin toggle for intentional local models. |
+| — | `JOTXT_TRUST_PROXY` | `false` | Trust `X-Forwarded-For` / `X-Forwarded-Proto` behind a reverse proxy. |
+
+The server creates the data directory, the SQLite database, and `files/` on startup.
+
+### Data folder and backup
+
+```text
+data/
+├── jotxt.db        SQLite database (WAL mode)
+├── jotxt.db-wal    write-ahead log while running
+├── jotxt.db-shm    shared-memory index while running
+├── secret.key      encryption key for stored AI/SMTP secrets (0600)
+└── files/          uploaded images, grouped by user ID
+```
+
+Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP credentials cannot be decrypted. The admin data page can download a consistent SQLite snapshot, and the deployment guide covers quiesced `tar` backups and restore.
+
+## Using JOTXT
+
+### Accounts and first run
+
+- The first visitor creates the administrator account.
+- Registration is controlled by the administrator: open registration, invitation-only registration, or both disabled. Invitation links work even when open registration is off.
+- Users can change their email and password, generate API keys, and sign out from **Settings → Account / API**.
+- Administrators manage users, disable accounts, reset passwords, set AI quotas, and delete users and their data from `/admin`.
+
+### Private and public notes
+
+- Every page is private by default.
+- Open the page menu (⋯) and choose **Make public** to publish it. JOTXT creates a stable slug such as `/u/alice/reading-notes`.
+- The public profile at `/u/alice` lists only that user's public pages.
+- Visitors never see a public feed on `/`; the root shows the sign-in page unless already authenticated.
+- Administrators can disable public notes globally in **Admin → Users → Access**. Existing public URLs then return 404.
+
+### AI
+
+1. Open **Settings → AI**.
+2. Choose a provider preset or **Custom** for any OpenAI-compatible endpoint.
+3. Set the base URL and model, paste your API key, enable AI, and save.
+4. Use **Test connection**, then open **AI assist** from the editor toolbar to summarize, improve, or continue the current page.
+
+Administrators can set a default provider, model, system key, monthly quota, and whether private-network AI endpoints are allowed. Per-user quotas override the default (`-1` uses the default, `0` is unlimited).
+
+### API keys and the browser extension
+
+1. Open **Settings → API** and generate a key. It is shown once.
+2. Install `../jotxt-extension/` in Chrome/Edge via **Load unpacked**.
+3. In extension options, set the service URL (for example `https://notes.example.com`) and paste the API key.
+4. Use the toolbar popup or the right-click menu to clip the current page or selection.
+
+API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the account API. Keys are stored hashed and can be revoked at any time.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘K` / `Ctrl+K` | Command palette and search |
+| `⌘J` / `Ctrl+J` | Quick jot overlay |
+| `⌘S` / `Ctrl+S` | Save now |
+| `⌘Z` / `Ctrl+Z` | Undo |
+| `⌘⇧Z` / `Ctrl+Shift+Z` | Redo |
+| `Enter` | Split a block at the caret |
+| `Backspace` at start | Merge with the previous block |
+| `⌘Enter` / `Ctrl+Enter` | Toggle the current to-do |
+| `Escape` | Close menus and overlays |
+
+Block shortcuts: `#`, `##`, `###`, `-`, `*`, `1.`, `[]`, `[ ]`, `>`, and ` ``` ` at the start of a block followed by space. The `/` menu exposes the same set plus callouts and dividers.
+
+## Architecture
+
+```text
+Browser
+  Vue 3 ESM (vendored) · CSRF-aware fetch · authenticated UI
+        │
+        ├── public HTML ── Go html/template · server-rendered public notes
+        │
+Go binary
+  net/http router · sessions · CSRF · rate limiting · admin API
+  internal/store (SQLite) · internal/secure (Argon2id/AES-GCM)
+  internal/ai (provider adapters) · internal/mail (SMTP)
+        │
+  data/  jotxt.db + secret.key + files/
+```
+
+- `main.go` embeds `web/`, loads or creates the encryption key, opens the store, and starts the server.
+- `internal/store` owns the SQLite schema, migrations, users, sessions, API keys, invites, audit log, scoped pages, public pages, AI usage, and backups.
+- `internal/secure` provides Argon2id password hashing, hashed session/API tokens, AES-256-GCM secret encryption, validation, and slug generation.
+- `internal/httpapi` owns routing, authentication middleware, CSRF, security headers, rate limiting, admin endpoints, public rendering, and extension capture.
+- `internal/ai` implements OpenAI-compatible, Anthropic, and Gemini adapters with provider presets and SSRF-aware HTTP dialing.
+- `internal/mail` sends invitations and test messages over SMTP (STARTTLS, implicit TLS, or plain).
+- `web/js` is plain ESM: `auth.js` for login/setup, `main.js`/`App.js` for the authenticated app, `store.js` for reactive state, and `components/` for views.
+- `../jotxt-extension/` is a standalone MV3 extension with no build step, kept as a sibling of this main project.
+
+### Project layout
+
+```
+main.go                     server entry point and embedded assets
+internal/store/             schema, users, pages, settings, public data, AI usage
+internal/httpapi/           auth, admin, pages, public HTML, AI, uploads, extension
+internal/secure/            password hashing, token hashing, AES-GCM, validation
+internal/ai/                provider presets and chat adapters
+internal/mail/              SMTP delivery
+internal/ratelimit/         token buckets and login lockout
+web/auth.html               first-run, sign-in, and invitation registration
+web/public.html             server-rendered public profile and note template
+web/index.html              authenticated SPA shell
+web/js/                     Vue app, components, i18n, API client
+web/css/                    tokens, shell, editor, overlays, auth, public, admin
+../jotxt-extension/         Chrome/Edge web clipper (sibling of this folder)
+scripts/install.sh          Linux/macOS one-key installer
+Dockerfile, docker-compose.yml, Makefile
+docs/UI-DESIGN.md           design system and asset inventory
+docs/DEPLOYMENT.md          deployment, TLS, backups, multi-arch
+docs/ui-preview.html        static preview, including the multilingual section
+```
+
+## API
+
+All JSON responses use camelCase fields. Authenticated browser requests use the session cookie plus `X-CSRF-Token`; extension requests use `Authorization: Bearer <api-key>`.
+
+### Authentication
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/auth/status` | Setup state, session state, public site flags |
+| `POST` | `/api/setup` | Create the first administrator (only when no admin exists) |
+| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/register` | Register with an invitation or open registration |
+| `POST` | `/api/auth/logout` | End the session |
+| `GET` | `/api/me` | Current user and AI usage |
+| `PATCH` | `/api/me` | Update email |
+| `POST` | `/api/me/password` | Change password and rotate the session |
+| `GET/POST` | `/api/me/api-keys` | List or create API keys |
+| `DELETE` | `/api/me/api-keys/{id}` | Revoke an API key |
+| `GET/PUT` | `/api/me/ai` | Read or save the user's AI configuration |
+| `POST` | `/api/me/ai/test` | Test the configured provider |
+| `POST` | `/api/ai/chat` | Run an AI chat completion |
+| `POST` | `/api/uploads` | Upload a JPEG/PNG/WebP/GIF image |
+
+### Pages
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/bootstrap` | User, site flags, pages, templates, trash, metadata |
+| `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages or global templates |
+| `POST` | `/api/pages` | Create a page or copy a template |
+| `GET` | `/api/pages/{id}` | Page with ordered blocks |
+| `PATCH` | `/api/pages/{id}` | Update title, icon, cover, tags, pin, trash, public state |
+| `DELETE` | `/api/pages/{id}` | Move to Trash |
+| `POST` | `/api/pages/{id}/restore` | Restore from Trash |
+| `DELETE` | `/api/pages/{id}/permanent` | Delete permanently |
+| `POST` | `/api/pages/{id}/duplicate` | Copy a page and its blocks |
+| `PUT` | `/api/pages/{id}/blocks` | Replace the block list |
+| `POST` | `/api/pages/{id}/blocks` | Append a block |
+| `GET` | `/api/pages/{id}/export` | Download Markdown |
+| `GET` | `/api/search?q=…` | Search the user's titles and blocks |
+
+### Public, admin, and extension
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/public/{username}` | Public profile data |
+| `GET` | `/api/public/{username}/{slug}` | Public page data |
+| `GET` | `/u/{username}` | Public profile HTML |
+| `GET` | `/u/{username}/{slug}` | Public note HTML |
+| `GET` | `/api/admin/overview` | Counts and recent audit entries |
+| `GET/POST` | `/api/admin/users` | List or create users |
+| `PATCH` | `/api/admin/users/{id}` | Role, status, AI quota |
+| `POST` | `/api/admin/users/{id}/password` | Reset a password |
+| `DELETE` | `/api/admin/users/{id}` | Delete a user and their data |
+| `GET/POST` | `/api/admin/invites` | List or create invitations |
+| `DELETE` | `/api/admin/invites/{id}` | Revoke an invitation |
+| `GET/PUT` | `/api/admin/settings` | Site, access, SMTP, and AI defaults |
+| `POST` | `/api/admin/settings/test-email` | Send a test email |
+| `GET` | `/api/admin/backup` | Download a SQLite snapshot |
+| `POST` | `/api/admin/purge-trash` | Permanently clear Trash |
+| `GET` | `/api/admin/pages` | Search all pages |
+| `DELETE` | `/api/admin/pages/{id}` | Delete any page |
+| `GET` | `/api/admin/audit` | Audit log |
+| `GET` | `/api/extension/v1/me` | Validate an API key |
+| `POST` | `/api/extension/v1/capture` | Save a page or selection from the extension |
+| `GET` | `/api/health` | Liveness check |
+
+## Security notes
+
+- Passwords use Argon2id with a 64 MB memory cost; password changes invalidate all sessions.
+- Session tokens are random, stored hashed, sent in HttpOnly/SameSite=Lax cookies, and rotated on login and password change.
+- State-changing browser requests require a double-submit CSRF token and same-origin `Origin`.
+- API keys are random, stored hashed, shown once, revocable, and limited to the extension API.
+- Login attempts are rate-limited per IP and locked with exponential backoff per account; general APIs and extension capture have separate limits.
+- SMTP passwords and AI API keys are encrypted with AES-256-GCM using `data/secret.key` or `JOTXT_SECRET`.
+- Public pages escape all note content; public HTML is server-rendered with `html/template`.
+- AI provider URLs default to public addresses only. Private/loopback targets require the administrator to enable private AI endpoints, which widens SSRF exposure.
+- Security headers include CSP, `X-Content-Type-Options`, `Referrer-Policy`, frame protection, and HSTS when served over TLS.
+- Serve over HTTPS for any non-local deployment. Run behind a reverse proxy and set `JOTXT_TRUST_PROXY=true` only when the proxy is the sole entry point.
+- Back up `data/` regularly and keep `secret.key` private.
+
+## Development
+
+- Frontend changes require rebuilding the Go binary because `web/` is embedded.
+- `GOTOOLCHAIN=local go build .` builds the root package. Avoid `go build ./...` in this checkout because the optional local `gomodcache/` folder contains vendored Go sources.
+- `GOTOOLCHAIN=local go test . ./internal/...` runs the test suite.
+- `make cross` builds Linux/macOS amd64/arm64 binaries into `dist/`.
+- `make docker-build` builds the local image; use `docker buildx` for multi-arch releases.
+- The server logs requests and startup details to stdout.
+
+## Design
+
+The visual language, tokens, component rules, responsive behaviour, and asset inventory are documented in [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md). Open [`docs/ui-preview.html`](docs/ui-preview.html) directly in a browser for a hands-on inventory, including the multilingual showcase. The preview is a design reference and is not embedded in the binary.
+
+## Browser support
+
+JOTXT targets modern evergreen browsers with ES modules, import maps, `contenteditable`, and CSS custom properties. The app works down to 390px; the sidebar becomes a drawer below 960px.

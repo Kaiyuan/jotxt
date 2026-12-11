@@ -1,0 +1,57 @@
+# Build output and binaries
+/jotxt
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Runtime data
+/data/
+/files/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+secret.key
+*.log
+*.pid
+
+# Local Go module cache
+/gomodcache/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editor / IDE state
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+*.localized
+
+# Unused generated design references
+/JOTXT_Brand_Kit/ui/

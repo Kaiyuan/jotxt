@@ -1,0 +1,4021 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JOTXT — Interface preview</title>
+  <meta name="description" content="A static preview of every JOTXT interface element, built with the app's own CSS tokens.">
+  <link rel="icon" href="../web/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../web/css/tokens.css">
+  <link rel="stylesheet" href="../web/css/base.css">
+  <link rel="stylesheet" href="../web/css/app.css">
+  <link rel="stylesheet" href="../web/css/editor.css">
+  <link rel="stylesheet" href="../web/css/overlays.css">
+  <style>
+    /* ---------------------------------------------------------- docs frame */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5.5rem;
+    }
+    body {
+        font-family: "Roboto", "PingFang SC", "PingFang TC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Simplified Chinese","WenQuanYi Micro Hei", Helvetica, "Hiragino Sans GB", "Microsoft YaHei", "Wenquanyi Micro Hei", "WenQuanYi Micro Hei Mono", "WenQuanYi Zen Hei", "WenQuanYi Zen Hei", "Apple LiGothic Medium", "SimHei", "ST Heiti", "WenQuanYi Zen Hei Sharp";
+    }
+
+    h1,h2,h3,h4,h5,h6 {
+      font-family: "Roboto_Condensed", "PingFang SC", "PingFang TC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Simplified Chinese","WenQuanYi Micro Hei", Helvetica, "Hiragino Sans GB", "Microsoft YaHei", "Wenquanyi Micro Hei", "WenQuanYi Micro Hei Mono", "WenQuanYi Zen Hei", "WenQuanYi Zen Hei", "Apple LiGothic Medium", "SimHei", "ST Heiti", "WenQuanYi Zen Hei Sharp";
+    }
+    body.pv {
+      overflow: auto;
+      background: var(--bg);
+    }
+
+    body.pv::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(60rem 34rem at 88% -12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
+        radial-gradient(48rem 30rem at -10% 40%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+    }
+
+    .pv-theme-dark { display: none !important; }
+    html[data-theme="dark"] .pv-theme-dark { display: block !important; }
+    html[data-theme="dark"] .pv-theme-light { display: none !important; }
+
+    .pv-top {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-height: 4.35rem;
+      padding: 0.6rem clamp(1rem, 3vw, 2rem);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: saturate(1.3) blur(16px);
+    }
+
+    .pv-top__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      flex: none;
+    }
+
+    .pv-top__brand img {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.58rem;
+      box-shadow: var(--shadow-xs);
+      flex: none;
+    }
+
+    .pv-top__copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .pv-top__copy strong {
+      font-size: 0.84rem;
+      font-weight: 680;
+      letter-spacing: 0.17em;
+    }
+
+    .pv-top__copy span {
+      margin-top: 0.18rem;
+      font-size: 0.59rem;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+
+    .pv-top__nav {
+      display: flex;
+      align-items: center;
+      gap: 0.05rem;
+      margin-left: 1.4rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .pv-top__nav a {
+      padding: 0.38rem 0.55rem;
+      font-size: 0.69rem;
+      color: var(--muted);
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+
+    .pv-top__nav a:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .pv-top__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    .pv-top__meta {
+      font-size: 0.61rem;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+
+    .pv-layout {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 3.6rem);
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2.4rem clamp(1rem, 3vw, 2.2rem) 5rem;
+    }
+
+    .pv-toc {
+      position: sticky;
+      top: 5.7rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+      padding-top: 0.2rem;
+    }
+
+    .pv-toc__label {
+      padding: 0 0.55rem 0.5rem;
+      font-size: 0.57rem;
+      font-weight: 640;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-toc a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      font-size: 0.71rem;
+      color: var(--muted);
+      border-left: 2px solid transparent;
+      border-radius: 0 6px 6px 0;
+      transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+
+    .pv-toc a span {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      color: var(--faint);
+    }
+
+    .pv-toc a:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .pv-toc a.is-active {
+      color: var(--ink);
+      background: var(--surface);
+      border-left-color: var(--accent-strong);
+      font-weight: 540;
+    }
+
+    .pv-toc__foot {
+      margin-top: 1.15rem;
+      padding: 1rem 0.55rem 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.61rem;
+      line-height: 1.65;
+      color: var(--faint);
+    }
+
+    .pv-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+      min-width: 0;
+    }
+
+    /* ---------------------------------------------------------- hero */
+    .pv-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: center;
+      padding: 1.2rem 0 0.4rem;
+    }
+
+    .pv-hero__kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.62rem;
+      font-weight: 620;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-hero h1 {
+      margin-top: 0.8rem;
+      font-size: clamp(2.5rem, 5.6vw, 4.2rem);
+      font-weight: 640;
+      letter-spacing: -0.045em;
+      line-height: 1.01;
+    }
+
+    .pv-hero__sub {
+      max-width: 39rem;
+      margin-top: 1rem;
+      font-size: 0.94rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .pv-hero__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1.3rem;
+    }
+
+    .pv-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.4rem;
+    }
+
+    .pv-hero__card {
+      position: relative;
+      padding: 1.6rem;
+      color: var(--ivory);
+      background:
+        radial-gradient(120% 130% at 100% 0%, rgb(217 185 148 / 0.2), transparent 55%),
+        var(--charcoal);
+      border: 1px solid #2f2b26;
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .pv-hero__card img {
+      width: 100%;
+      max-width: 20rem;
+      height: 4.8rem;
+      object-fit: contain;
+      object-position: left center;
+    }
+
+    .pv-hero__tag {
+      margin-top: 1.5rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #cfc5b6;
+    }
+
+    .pv-hero__version {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgb(255 255 255 / 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: #9d9385;
+    }
+
+    /* ---------------------------------------------------------- sections */
+    .pv-section {
+      scroll-margin-top: 5.6rem;
+      min-width: 0;
+    }
+
+    .pv-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.61rem;
+      font-weight: 660;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+
+    .pv-kicker::before {
+      content: "";
+      width: 1.1rem;
+      height: 1px;
+      background: var(--accent-strong);
+      opacity: 0.6;
+    }
+
+    .pv-section h2 {
+      margin-top: 0.55rem;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 640;
+      letter-spacing: -0.032em;
+      line-height: 1.12;
+    }
+
+    .pv-section__desc {
+      max-width: 46rem;
+      margin-top: 0.45rem;
+      font-size: 0.84rem;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .pv-canvas {
+      margin-top: 1.25rem;
+      padding: clamp(1rem, 2.4vw, 1.6rem);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-xs);
+      min-width: 0;
+    }
+
+    .pv-canvas + .pv-canvas {
+      margin-top: 1rem;
+    }
+
+    .pv-canvas--flush {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .pv-canvas--subtle {
+      background: var(--bg-subtle);
+    }
+
+    .pv-canvas__caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.63rem;
+      color: var(--faint);
+      background: var(--surface-subtle);
+    }
+
+    .pv-note {
+      margin-top: 0.8rem;
+      font-size: 0.67rem;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+
+    .pv-note strong {
+      color: var(--ink-soft);
+      font-weight: 560;
+    }
+
+    .pv-hr {
+      height: 1px;
+      margin: 1.5rem 0;
+      background: var(--line);
+    }
+
+    .pv-grid {
+      display: grid;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .pv-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pv-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pv-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .pv-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .pv-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .pv-label {
+      margin-bottom: 0.65rem;
+      font-size: 0.58rem;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-muted {
+      font-size: 0.67rem;
+      color: var(--faint);
+    }
+
+    .pv-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .pv-data-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.9fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .pv-data-grid .chart-card {
+      height: 100%;
+    }
+
+    .pv-demo .segmented {
+      align-self: flex-start;
+    }
+
+    /* ---------------------------------------------------------- identity */
+    .pv-logo-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 9.5rem;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+
+    .pv-logo-card--paper {
+      color: #171717;
+      background: #f5f3ef;
+      border-color: #e4dfd6;
+    }
+
+    .pv-logo-card--dark {
+      color: #f5f3ef;
+      background: #171717;
+      border-color: #2f2b26;
+    }
+
+    .pv-logo-card img {
+      width: 100%;
+      height: 4.2rem;
+      object-fit: contain;
+      object-position: left center;
+    }
+
+    .pv-logo-card span {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.55;
+    }
+
+    .pv-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 7.2rem;
+      padding: 0.9rem;
+      color: #46413a;
+      background: #f5f3ef;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .pv-tile--dark {
+      background: #171717;
+      border-color: #2f2b26;
+    }
+
+    .pv-tile img {
+      max-width: 100%;
+      max-height: 4.2rem;
+      object-fit: contain;
+    }
+
+    .pv-tile span {
+      font-size: 0.57rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.58;
+    }
+
+    .pv-palette {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .pv-color {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+
+    .pv-color__chip {
+      height: 3.8rem;
+      background: var(--c);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pv-color__meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      padding: 0.45rem 0.55rem 0.5rem;
+    }
+
+    .pv-color__meta strong {
+      font-size: 0.62rem;
+      font-weight: 560;
+    }
+
+    .pv-color__meta code {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      color: var(--faint);
+    }
+
+    .pv-asset {
+      margin: 0;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+
+    .pv-asset img {
+      display: block;
+      width: 100%;
+      height: 8rem;
+      object-fit: cover;
+    }
+
+    .pv-asset--contain img {
+      object-fit: contain;
+      padding: 0.75rem;
+    }
+
+    .pv-asset figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.6rem;
+      color: var(--faint);
+      border-top: 1px solid var(--line);
+    }
+
+    /* ---------------------------------------------------------- foundations */
+    .pv-type {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .pv-type__row {
+      display: grid;
+      grid-template-columns: 8.6rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pv-type__row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .pv-type__meta {
+      font-family: var(--font-mono);
+      font-size: 0.57rem;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+
+    .pv-display {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 640;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+    }
+
+    .pv-h1 { font-size: 1.8rem; font-weight: 640; letter-spacing: -0.03em; line-height: 1.15; }
+    .pv-h2 { font-size: 1.35rem; font-weight: 620; letter-spacing: -0.024em; line-height: 1.2; }
+    .pv-h3 { font-size: 1.05rem; font-weight: 620; letter-spacing: -0.015em; line-height: 1.35; }
+    .pv-body { font-size: 0.94rem; line-height: 1.7; color: var(--ink-soft); }
+    .pv-small { font-size: 0.72rem; line-height: 1.6; color: var(--muted); }
+    .pv-mono { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); }
+    .pv-quote { font-size: 1rem; font-style: italic; line-height: 1.6; color: var(--ink-soft); }
+
+    .pv-input {
+      width: 100%;
+      height: 2.15rem;
+      padding: 0 0.65rem;
+      font-size: 0.78rem;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+
+    .pv-input::placeholder { color: var(--faint); }
+
+    .pv-input:focus {
+      outline: none;
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .pv-icon-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .pv-icon-toolbar .pv-input {
+      max-width: 16rem;
+    }
+
+    .pv-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 0.35rem;
+    }
+
+    .pv-icon-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 4.4rem;
+      padding: 0.4rem;
+      color: var(--ink-soft);
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      transition: color var(--fast) var(--ease), background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+    }
+
+    .pv-icon-cell:hover {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--line);
+    }
+
+    .pv-icon-cell .icon {
+      width: 1.05rem;
+      height: 1.05rem;
+    }
+
+    .pv-icon-cell code {
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.49rem;
+      color: var(--faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pv-elevation {
+      display: flex;
+      align-items: flex-end;
+      min-height: 5.2rem;
+      padding: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.57rem;
+      color: var(--faint);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    .pv-radius {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      height: 4.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      color: var(--faint);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    /* ---------------------------------------------------------- app shell demo */
+    .pv-app {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      height: 780px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .pv-app .sidebar {
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .pv-app .sidebar__scroll {
+      min-height: 0;
+    }
+
+    .pv-app .main {
+      height: 100%;
+      min-width: 0;
+    }
+
+    .pv-app .view {
+      overflow-y: auto;
+    }
+
+    /* force the desktop rail inside the frame regardless of viewport width */
+    .pv-app .sidebar {
+      position: relative;
+      inset: auto;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .pv-home-frame {
+      background: var(--bg);
+    }
+
+    .pv-home-frame .home__inner {
+      padding: 2.6rem clamp(1.2rem, 4vw, 2.8rem) 3rem;
+    }
+
+    .pv-gallery-frame {
+      background: var(--bg);
+    }
+
+    .pv-gallery-frame .gallery__inner {
+      padding: 2.2rem clamp(1.2rem, 4vw, 2.8rem) 3rem;
+    }
+
+    .pv-editor-frame {
+      position: relative;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .pv-editor-frame .topbar {
+      background: var(--bg);
+    }
+
+    .pv-editor-frame .editor {
+      min-height: 0;
+      padding-bottom: 1rem;
+    }
+
+    .pv-editor-frame .cover__actions {
+      opacity: 1;
+      transform: none;
+    }
+
+    .pv-editor-frame .block-gutter {
+      opacity: 0.78;
+    }
+
+    .pv-editor-frame .block-row:hover .block-gutter {
+      opacity: 1;
+    }
+
+    .pv-editor-frame .outline {
+      position: absolute;
+      top: 12.5rem;
+      right: 0.75rem;
+      width: 10rem;
+      max-height: 26rem;
+    }
+
+    /* ---------------------------------------------------------- popovers */
+    .pv-pops {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .pv-pop-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+      padding: 0.9rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    .pv-pop-card__label {
+      font-size: 0.56rem;
+      font-weight: 640;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-pop-card .slash-menu,
+    .pv-pop-card .block-menu,
+    .pv-pop-card .icon-pop,
+    .pv-pop-card .cover-pop,
+    .pv-pop-card .menu-pop,
+    .pv-pop-card .outline {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      left: auto !important;
+      width: 100%;
+      max-width: 20rem;
+      margin: 0 auto;
+      max-height: none;
+      animation: none;
+    }
+
+    .pv-pop-card .block-menu,
+    .pv-pop-card .menu-pop {
+      max-width: 13.5rem;
+    }
+
+    .pv-pop-card .cover-pop {
+      max-width: 17.5rem;
+    }
+
+    .pv-pop-card .icon-pop {
+      max-width: 17rem;
+    }
+
+    .pv-pop-card .icon-pop__custom input {
+      min-width: 0;
+    }
+
+    .pv-pop-card .outline {
+      max-width: 12rem;
+      border-left: 1px solid var(--line);
+    }
+
+    .pv-skeleton-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 1.1rem;
+      min-height: 12rem;
+    }
+
+    /* ---------------------------------------------------------- overlays */
+    .pv-stage {
+      position: relative;
+      isolation: isolate;
+      min-height: 570px;
+      background:
+        radial-gradient(40rem 24rem at 70% -20%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+        var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+
+    .pv-stage--palette { min-height: 575px; }
+    .pv-stage--jot { min-height: 540px; }
+    .pv-stage--settings { min-height: 710px; }
+    .pv-stage--confirm { min-height: 410px; }
+
+    .pv-stage .overlay {
+      position: absolute;
+      inset: 0;
+      padding: 1.2rem;
+      overflow: auto;
+      animation: none;
+    }
+
+    .pv-stage .overlay--center { align-items: center; }
+    .pv-stage .overlay--top { padding-top: 1.2rem; }
+    .pv-stage .modal,
+    .pv-stage .palette { max-height: calc(100% - 2.4rem); }
+    .pv-stage .modal--wide { width: 48rem; }
+    .pv-stage .settings__content { max-height: none; }
+    .pv-stage .settings { min-height: 0; }
+
+    .pv-toast-stage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 245px;
+      padding: 1rem;
+      background:
+        radial-gradient(36rem 20rem at 50% 120%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+        var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .pv-toast-stage .toasts {
+      position: absolute;
+      left: 50%;
+      bottom: 1.1rem;
+      width: max-content;
+      max-width: calc(100% - 2rem);
+      transform: translateX(-50%);
+      animation: none;
+    }
+
+    .pv-banner-frame {
+      overflow: hidden;
+      background: var(--bg);
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+    }
+
+    .pv-banner-frame .topbar {
+      background: var(--bg);
+    }
+
+    .pv-boot-frame {
+      overflow: hidden;
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+    }
+
+    .pv-boot-frame .boot {
+      height: 22rem;
+      background: var(--ivory);
+    }
+
+    html[data-theme="dark"] .pv-boot-frame .boot {
+      background: #131211;
+    }
+
+    /* ---------------------------------------------------------- states */
+    .pv-state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .pv-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 20rem;
+      padding: 1.4rem;
+      text-align: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    .pv-state .empty-state {
+      padding: 0;
+    }
+
+    .pv-state .empty-state img {
+      width: 9rem;
+    }
+
+    .pv-state__label {
+      margin-bottom: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    /* ---------------------------------------------------------- footer */
+    .pv-footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 3vw, 2.2rem) 4rem;
+    }
+
+    .pv-footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .pv-footer__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.64rem;
+      color: var(--faint);
+    }
+
+    .pv-footer__brand img {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.42rem;
+    }
+
+    .pv-footer__tag {
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    /* ---------------------------------------------------------- responsive */
+    @media (max-width: 1180px) {
+      .pv-top__nav { display: none; }
+    }
+
+    @media (max-width: 1080px) {
+      .pv-layout { grid-template-columns: minmax(0, 1fr); }
+      .pv-toc { display: none; }
+    }
+
+    @media (max-width: 860px) {
+      .pv-hero { grid-template-columns: 1fr; }
+      .pv-hero__card { max-width: 30rem; }
+      .pv-app { grid-template-columns: 1fr; height: 640px; }
+      .pv-app .sidebar { display: none; }
+      .pv-type__row { grid-template-columns: 1fr; gap: 0.35rem; }
+      .pv-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pv-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pv-state-grid { grid-template-columns: 1fr; }
+      .pv-editor-frame .outline { display: none; }
+      .pv-data-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .pv-top__meta { display: none; }
+      .pv-top__copy span { display: none; }
+      .pv-main { gap: 3rem; }
+      .pv-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pv-grid--2,
+      .pv-grid--3,
+      .pv-grid--4 { grid-template-columns: 1fr; }
+      .pv-stage,
+      .pv-stage--palette,
+      .pv-stage--jot,
+      .pv-stage--settings,
+      .pv-stage--confirm {
+        min-height: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+      }
+      .pv-stage .overlay {
+        position: relative;
+        inset: auto;
+        padding: 0;
+        background: none;
+        backdrop-filter: none;
+        overflow: visible;
+        animation: none;
+      }
+      .pv-stage .modal,
+      .pv-stage .palette { max-height: none; }
+      .pv-stage .settings { flex-direction: column; }
+      .pv-stage .settings__nav {
+        width: 100%;
+        display: flex;
+        gap: 0.15rem;
+        overflow-x: auto;
+        padding: 0.4rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .pv-stage .settings-tab { width: auto; flex: none; padding: 0 0.6rem; }
+      .pv-toast-stage { min-height: 220px; }
+      .pv-toast-stage .toasts { position: absolute; }
+      .pv-editor-frame .editor__inner { padding: 0 1.1rem; }
+      .pv-asset img { height: 6.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      .pv-top { gap: 0.55rem; padding: 0.55rem 0.8rem; }
+      .pv-top__brand img { width: 1.8rem; height: 1.8rem; }
+      .pv-layout { padding: 1.5rem 0.8rem 3.5rem; }
+      .pv-canvas { padding: 0.9rem; }
+      .pv-canvas--flush { padding: 0; }
+      .pv-palette { grid-template-columns: 1fr 1fr; }
+      .pv-icon-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+      .pv-hero h1 { font-size: 2.35rem; }
+      .pv-toast-stage .toast { font-size: 0.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .skeleton::after { animation: none; }
+    }
+
+    /* ---------------------------------------------------------- languages */
+    .pv-lang__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .pv-lang__tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .pv-lang__tabs .chip {
+      cursor: pointer;
+      transition: color var(--fast) var(--ease), background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+    }
+
+    .pv-lang__tabs .chip:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .pv-lang__tabs .chip.is-active {
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .pv-lang__note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.63rem;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+
+    .pv-lang__stage {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.1rem;
+    }
+
+    .pv-lang__app {
+      display: grid;
+      grid-template-columns: 176px minmax(0, 1fr);
+      min-height: 330px;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .pv-lang__side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-width: 0;
+      padding: 0.8rem 0.7rem;
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+    }
+
+    .pv-lang__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .pv-lang__mark {
+      display: grid;
+      place-items: center;
+      width: 1.55rem;
+      height: 1.55rem;
+      flex: none;
+      border-radius: 0.42rem;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .pv-lang__brand strong {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .pv-lang__brand small {
+      display: block;
+      max-width: 7.6rem;
+      margin-top: 0.18rem;
+      overflow: hidden;
+      font-size: 0.44rem;
+      color: var(--faint);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .pv-lang__search,
+    .pv-lang__new {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      height: 1.7rem;
+      padding: 0 0.5rem;
+      overflow: hidden;
+      font-size: 0.56rem;
+      color: var(--muted);
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+
+    .pv-lang__search kbd {
+      margin-left: auto;
+      padding: 0.05rem 0.2rem;
+      font-size: 0.45rem;
+      color: var(--faint);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+
+    .pv-lang__new {
+      font-weight: 540;
+      color: var(--bg);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .pv-lang__nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+    }
+
+    .pv-lang__nav > span {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      padding: 0.33rem 0.4rem;
+      overflow: hidden;
+      font-size: 0.58rem;
+      color: var(--muted);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      border-radius: 5px;
+    }
+
+    .pv-lang__nav > span.is-active {
+      color: var(--ink);
+      background: var(--surface-active);
+    }
+
+    .pv-lang__pages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      margin-top: 0.2rem;
+    }
+
+    .pv-lang__pages-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.4rem 0.15rem;
+      font-size: 0.46rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-lang__page {
+      display: flex;
+      gap: 0.35rem;
+      padding: 0.25rem 0.4rem;
+      overflow: hidden;
+      font-size: 0.56rem;
+      color: var(--muted);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .pv-lang__status {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: auto;
+      padding: 0.4rem 0.45rem;
+      font-size: 0.52rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .pv-lang__main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pv-lang__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.56rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pv-lang__save {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.5rem;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+
+    .pv-lang__doc {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.85rem 0.95rem 1rem;
+    }
+
+    .pv-lang__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.5rem;
+      color: var(--faint);
+    }
+
+    .pv-lang__title {
+      font-size: 1.35rem;
+      font-weight: 680;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .pv-lang__tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      font-size: 0.52rem;
+      color: var(--muted);
+    }
+
+    .pv-lang__tools > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+    }
+
+    .pv-lang__block {
+      min-height: 3rem;
+      margin-top: 0.2rem;
+      padding: 0.55rem 0.65rem;
+      font-size: 0.6rem;
+      line-height: 1.55;
+      color: var(--faint);
+      border: 1px dashed color-mix(in srgb, var(--line-strong) 80%, transparent);
+      border-radius: 6px;
+    }
+
+    .pv-lang__todo {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.58rem;
+      color: var(--ink-soft);
+    }
+
+    .pv-lang__todo .todo-check {
+      width: 0.8rem;
+      height: 0.8rem;
+      flex: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+    }
+
+    .pv-lang__hint {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+      padding-top: 0.55rem;
+      font-size: 0.48rem;
+      color: var(--faint);
+      border-top: 1px solid var(--line);
+    }
+
+    .pv-lang__glossary {
+      min-width: 0;
+      padding: 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    .pv-lang__glossary-head {
+      margin-bottom: 0.5rem;
+      font-size: 0.56rem;
+      font-weight: 620;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-lang__table {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      overflow-x: auto;
+    }
+
+    .pv-lang__row {
+      display: grid;
+      grid-template-columns: 5rem repeat(5, minmax(5.4rem, 1fr));
+      gap: 0.4rem;
+      align-items: center;
+      padding: 0.34rem 0.38rem;
+      font-size: 0.54rem;
+      color: var(--ink-soft);
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .pv-lang__row:nth-child(odd) {
+      background: color-mix(in srgb, var(--surface) 72%, transparent);
+    }
+
+    .pv-lang__row--head {
+      font-size: 0.46rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+      background: none !important;
+    }
+
+    .pv-lang__row span:first-child {
+      color: var(--muted);
+    }
+
+    .pv-lang__row code {
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: var(--muted);
+    }
+
+    .pv-lang__row [data-locale].is-active {
+      color: var(--ink);
+      font-weight: 560;
+    }
+
+    @media (max-width: 760px) {
+      .pv-lang__app { grid-template-columns: 1fr; }
+      .pv-lang__side { border-right: 0; border-bottom: 1px solid var(--line); }
+      .pv-lang__pages { display: none; }
+      .pv-lang__nav { flex-direction: row; flex-wrap: wrap; }
+      .pv-lang__nav > span { width: auto; }
+      .pv-lang__status { margin-top: 0.2rem; }
+      .pv-lang__row { grid-template-columns: 4.4rem repeat(5, minmax(6rem, 1fr)); }
+    }
+  </style>
+</head>
+<body class="pv">
+  <header class="pv-top">
+    <a class="pv-top__brand" href="#top">
+      <img class="pv-theme-light" src="../web/assets/icons/jotxt-icon-charcoal-120.png" alt="">
+      <img class="pv-theme-dark" src="../web/assets/icons/jotxt-icon-ivory-120.png" alt="">
+      <span class="pv-top__copy">
+        <strong>JOTXT</strong>
+        <span>Interface preview · v1.2</span>
+      </span>
+    </a>
+
+    <nav class="pv-top__nav" aria-label="Preview sections">
+      <a href="#identity">Identity</a>
+      <a href="#foundations">Foundations</a>
+      <a href="#controls">Controls</a>
+      <a href="#shell">Shell</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#data">Data</a>
+      <a href="#editor">Editor</a>
+      <a href="#overlays">Overlays</a>
+      <a href="#states">States</a>
+      <a href="#languages">Languages</a>
+    </nav>
+
+    <div class="pv-top__actions">
+      <span class="pv-top__meta">Static file · no build step</span>
+      <button class="btn btn--sm" id="themeToggle" type="button" aria-label="Toggle color mode">
+        <span class="icon" data-icon="moon" data-size="13"></span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="pv-layout" id="top">
+    <aside class="pv-toc" aria-label="On this page">
+      <div class="pv-toc__label">UI preview</div>
+      <a href="#identity"><span>01</span> Identity</a>
+      <a href="#foundations"><span>02</span> Foundations</a>
+      <a href="#controls"><span>03</span> Controls</a>
+      <a href="#shell"><span>04</span> App shell</a>
+      <a href="#workspace"><span>05</span> Workspace</a>
+      <a href="#data"><span>06</span> Data &amp; calendar</a>
+      <a href="#editor"><span>07</span> Editor</a>
+      <a href="#overlays"><span>08</span> Overlays</a>
+      <a href="#states"><span>09</span> States</a>
+      <a href="#languages"><span>10</span> Languages</a>
+      <div class="pv-toc__foot">
+        Same tokens, stylesheets, and assets as the running app. The preview is not embedded in the Go binary.
+      </div>
+    </aside>
+
+    <main class="pv-main">
+      <section class="pv-hero" id="overview">
+        <div>
+          <div class="pv-hero__kicker"><span class="dot dot--accent"></span> Brand kit · interface inventory</div>
+          <h1>The interface,<br>at a glance.</h1>
+          <p class="pv-hero__sub">
+            Every JOTXT component in one place — marks, controls, blocks, overlays, and empty states.
+            Built with the same CSS tokens and stylesheets as the app, rendered directly in the browser.
+          </p>
+          <div class="pv-hero__meta">
+            <span class="chip chip--accent">Light / dark</span>
+            <span class="chip">Browser-rendered</span>
+            <span class="chip">Zero build step</span>
+            <span class="chip">Calendar + charts</span>
+            <span class="chip">85 icons</span>
+            <span class="chip">5 languages</span>
+          </div>
+          <div class="pv-hero__actions">
+            <a class="btn btn--primary" href="#editor">
+              <span class="icon" data-icon="edit-3" data-size="13"></span> Jump to the editor
+            </a>
+            <a class="btn btn--ghost" href="UI-DESIGN.md">
+              <span class="icon" data-icon="book" data-size="13"></span> Read design notes
+            </a>
+          </div>
+        </div>
+        <div class="pv-hero__card">
+          <img src="../web/assets/brand/jotxt-logo-horizontal-ivory.svg" alt="JOTXT — Just jot it down.">
+          <div class="pv-hero__tag">A quiet place to think.</div>
+          <div class="pv-hero__version">
+            <span>Self-hosted · Go + SQLite</span>
+            <span>v1.2.0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== 01 identity -->
+      <section class="pv-section" id="identity">
+        <div class="pv-kicker">01 · Identity</div>
+        <h2>Marks, palette &amp; visual assets</h2>
+        <p class="pv-section__desc">
+          A charcoal square, an ivory stroke, and one beige dot. The identity stays quiet so the writing can be loud.
+          Light and dark lockups are supplied as transparent SVGs and pre-rendered app icons.
+        </p>
+
+        <div class="pv-canvas">
+          <div class="pv-grid pv-grid--2">
+            <div class="pv-logo-card pv-logo-card--paper">
+              <img src="../web/assets/brand/jotxt-logo-horizontal.svg" alt="JOTXT horizontal lockup">
+              <span>Horizontal · ink on ivory</span>
+            </div>
+            <div class="pv-logo-card pv-logo-card--dark">
+              <img src="../web/assets/brand/jotxt-logo-reversed.svg" alt="JOTXT reversed lockup">
+              <span>Reversed · ivory on charcoal</span>
+            </div>
+          </div>
+
+          <div class="pv-grid pv-grid--4" style="margin-top:1rem">
+            <div class="pv-tile">
+              <img src="../web/assets/brand/jotxt-symbol.svg" alt="JOTXT app symbol" style="max-height:3.4rem">
+              <span>App symbol</span>
+            </div>
+            <div class="pv-tile">
+              <img src="../web/assets/brand/jotxt-logo-stacked.svg" alt="JOTXT stacked lockup">
+              <span>Stacked lockup</span>
+            </div>
+            <div class="pv-tile">
+              <img src="../web/assets/icons/jotxt-icon-charcoal-120.png" alt="Charcoal app icon" style="width:3.4rem;height:3.4rem;border-radius:.9rem">
+              <span>Charcoal · 120</span>
+            </div>
+            <div class="pv-tile pv-tile--dark">
+              <img src="../web/assets/icons/jotxt-icon-ivory-120.png" alt="Ivory app icon" style="width:3.4rem;height:3.4rem;border-radius:.9rem">
+              <span>Ivory · 120</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Core palette</div>
+          <div class="pv-palette">
+            <div class="pv-color"><div class="pv-color__chip" style="--c:#171717"></div><div class="pv-color__meta"><strong>Charcoal</strong><code>#171717</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:#D9B994"></div><div class="pv-color__meta"><strong>Beige</strong><code>#D9B994</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:#F5F3EF"></div><div class="pv-color__meta"><strong>Ivory</strong><code>#F5F3EF</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:#D9D9D9"></div><div class="pv-color__meta"><strong>Soft gray</strong><code>#D9D9D9</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:#ECEAE6"></div><div class="pv-color__meta"><strong>Silver</strong><code>#ECEAE6</code></div></div>
+          </div>
+
+          <div class="pv-hr"></div>
+
+          <div class="pv-label">Semantic tokens · adapt to theme</div>
+          <div class="pv-palette">
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--bg)"></div><div class="pv-color__meta"><strong>Background</strong><code>--bg</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--surface)"></div><div class="pv-color__meta"><strong>Surface</strong><code>--surface</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--sidebar)"></div><div class="pv-color__meta"><strong>Sidebar</strong><code>--sidebar</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--ink)"></div><div class="pv-color__meta"><strong>Ink</strong><code>--ink</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--accent)"></div><div class="pv-color__meta"><strong>Accent</strong><code>--accent</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--accent-strong)"></div><div class="pv-color__meta"><strong>Accent strong</strong><code>--accent-strong</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--line)"></div><div class="pv-color__meta"><strong>Line</strong><code>--line</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--danger)"></div><div class="pv-color__meta"><strong>Danger</strong><code>--danger</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--success)"></div><div class="pv-color__meta"><strong>Success</strong><code>--success</code></div></div>
+            <div class="pv-color"><div class="pv-color__chip" style="--c:var(--info)"></div><div class="pv-color__meta"><strong>Info</strong><code>--info</code></div></div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Covers, illustrations &amp; social artwork</div>
+          <div class="pv-grid pv-grid--3">
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/covers/cover-dawn.svg" alt="Dawn cover">
+              <figcaption><span>Cover · Dawn</span><span>SVG</span></figcaption>
+            </figure>
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/covers/cover-sand.svg" alt="Sand cover">
+              <figcaption><span>Cover · Sand</span><span>SVG</span></figcaption>
+            </figure>
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/covers/cover-graphite.svg" alt="Graphite cover">
+              <figcaption><span>Cover · Graphite</span><span>SVG</span></figcaption>
+            </figure>
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/illustrations/empty-page.svg" alt="Empty page illustration">
+              <figcaption><span>Empty page</span><span>Illustration</span></figcaption>
+            </figure>
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/illustrations/not-found.svg" alt="Not found illustration">
+              <figcaption><span>Not found</span><span>Illustration</span></figcaption>
+            </figure>
+            <figure class="pv-asset pv-asset--contain">
+              <img src="../web/assets/icons/og-image.png" alt="JOTXT social preview card">
+              <figcaption><span>Open Graph card</span><span>1200 × 630</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== 02 foundations -->
+      <section class="pv-section" id="foundations">
+        <div class="pv-kicker">02 · Foundations</div>
+        <h2>Type, icons, elevation</h2>
+        <p class="pv-section__desc">
+          Inter variable carries the whole interface. Headings tighten their tracking, body copy stays generous,
+          and code switches to the system mono stack. Icons are single-stroke SVGs authored in-house.
+        </p>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Typography scale</div>
+          <div class="pv-type">
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Display<br>clamp(2.15–2.9rem)<br>640 · -0.035em</div>
+              <div class="pv-display">Just jot it down.</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Heading 1<br>1.8rem · 640</div>
+              <div class="pv-h1">A quieter place to think.</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Heading 2<br>1.35rem · 620</div>
+              <div class="pv-h2">Jump back in</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Heading 3<br>1.05rem · 620</div>
+              <div class="pv-h3">Start from a template</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Body<br>0.94rem · 1.7</div>
+              <div class="pv-body">A quiet, lightweight space for the thoughts you want to keep. Open JOTXT, write it down, and get back to your day.</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Small / meta<br>0.72rem · 1.6</div>
+              <div class="pv-small">Edited 2 minutes ago · 248 words · 9 blocks · #design #notes</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Mono<br>ui-monospace</div>
+              <div class="pv-mono">jotxt.db · SQLite WAL · v1.2.0</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Quote<br>italic · 1rem</div>
+              <div class="pv-quote">“The faintest ink is more powerful than the strongest memory.”</div>
+            </div>
+            <div class="pv-type__row">
+              <div class="pv-type__meta">Link<br>0.72rem · 520</div>
+              <button class="link" type="button">Browse all templates <span class="icon" data-icon="arrow-right" data-size="12"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Icon set · 24px grid, 1.7 stroke</div>
+          <div class="pv-icon-toolbar">
+            <input class="pv-input" id="iconFilter" type="search" placeholder="Filter icons…" aria-label="Filter icons">
+            <span class="pv-muted" id="iconCount">85 icons</span>
+          </div>
+          <div class="pv-icon-grid" id="iconGrid"></div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-grid pv-grid--2">
+            <div>
+              <div class="pv-label">Elevation</div>
+              <div class="pv-grid pv-grid--4">
+                <div class="pv-elevation" style="box-shadow:var(--shadow-xs)">shadow-xs</div>
+                <div class="pv-elevation" style="box-shadow:var(--shadow-sm)">shadow-sm</div>
+                <div class="pv-elevation" style="box-shadow:var(--shadow-md)">shadow-md</div>
+                <div class="pv-elevation" style="box-shadow:var(--shadow-lg)">shadow-lg</div>
+              </div>
+            </div>
+            <div>
+              <div class="pv-label">Corner radius</div>
+              <div class="pv-grid pv-grid--4">
+                <div class="pv-radius" style="border-radius:var(--r-xs)">r-xs</div>
+                <div class="pv-radius" style="border-radius:var(--r-sm)">r-sm</div>
+                <div class="pv-radius" style="border-radius:var(--r-md)">r-md</div>
+                <div class="pv-radius" style="border-radius:var(--r-lg)">r-lg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ================================================== 03 controls -->
+      <section class="pv-section" id="controls">
+        <div class="pv-kicker">03 · Controls</div>
+        <h2>Buttons, chips &amp; small parts</h2>
+        <p class="pv-section__desc">
+          The control layer is intentionally shallow: one primary action per surface, a quiet default, and a ghost
+          for the escape hatch. Pills, tags, and keyboard hints share the same soft geometry.
+        </p>
+
+        <div class="pv-canvas">
+          <div class="pv-grid pv-grid--2">
+            <div class="pv-demo">
+              <div class="pv-label">Buttons</div>
+              <div class="pv-row">
+                <button class="btn btn--primary" type="button"><span class="icon" data-icon="plus" data-size="13"></span> New page</button>
+                <button class="btn" type="button"><span class="icon" data-icon="settings" data-size="13"></span> Settings</button>
+                <button class="btn btn--ghost" type="button">Cancel</button>
+                <button class="btn btn--danger" type="button"><span class="icon" data-icon="trash" data-size="13"></span> Move to Trash</button>
+              </div>
+              <div class="pv-row">
+                <button class="btn btn--sm" type="button">Small</button>
+                <button class="btn btn--primary btn--sm" type="button"><span class="icon" data-icon="corner-down-left" data-size="12"></span> Jot it</button>
+                <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="file-plus" data-size="12"></span> As page</button>
+                <button class="btn btn--sm" type="button" disabled>Disabled</button>
+              </div>
+              <div class="pv-row">
+                <button class="btn btn--sm" type="button"><span class="icon spin" data-icon="loader" data-size="12"></span> Saving…</button>
+                <button class="btn btn--sm" type="button"><span class="icon" data-icon="download" data-size="12"></span> Export Markdown</button>
+              </div>
+            </div>
+
+            <div class="pv-demo">
+              <div class="pv-label">Icon buttons</div>
+              <div class="pv-row">
+                <button class="icon-btn" type="button" title="Search"><span class="icon" data-icon="search" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="Add"><span class="icon" data-icon="plus" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="Theme"><span class="icon" data-icon="palette" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="More"><span class="icon" data-icon="more-horizontal" data-size="17"></span></button>
+                <button class="icon-btn" type="button" title="Share"><span class="icon" data-icon="share" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="Pin" aria-pressed="true"><span class="icon" data-icon="pin" data-size="15"></span></button>
+                <button class="icon-btn" type="button" title="Disabled" disabled><span class="icon" data-icon="undo" data-size="16"></span></button>
+              </div>
+              <div class="pv-label" style="margin-top:.6rem;margin-bottom:0">In context</div>
+              <div class="pv-row" style="gap:.2rem;padding:.45rem;background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-full);width:max-content">
+                <span class="save-state"><span class="icon" data-icon="check-circle" data-size="13"></span><span>Saved</span></span>
+                <span class="topbar__divider"></span>
+                <button class="icon-btn" type="button" title="Undo"><span class="icon" data-icon="undo" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="Redo"><span class="icon" data-icon="redo" data-size="16"></span></button>
+                <span class="topbar__divider"></span>
+                <button class="icon-btn" type="button" title="More"><span class="icon" data-icon="more-horizontal" data-size="17"></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-grid pv-grid--2">
+            <div class="pv-demo">
+              <div class="pv-label">Segmented control</div>
+              <div class="segmented">
+                <button type="button" class="is-active"><span class="icon" data-icon="sun" data-size="12"></span> Light</button>
+                <button type="button"><span class="icon" data-icon="moon" data-size="12"></span> Dark</button>
+                <button type="button"><span class="icon" data-icon="monitor" data-size="12"></span> Auto</button>
+              </div>
+              <div class="segmented">
+                <button type="button" class="is-active">Comfortable</button>
+                <button type="button">Wide</button>
+              </div>
+              <div class="segmented">
+                <button type="button">Default</button>
+                <button type="button" class="is-active">Large</button>
+              </div>
+            </div>
+
+            <div class="pv-demo">
+              <div class="pv-label">Switches</div>
+              <div class="pv-row">
+                <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Reduce motion"></button>
+                <span class="pv-muted">Off</span>
+              </div>
+              <div class="pv-row">
+                <button class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Reduce motion"></button>
+                <span class="pv-muted">On</span>
+              </div>
+              <div class="setting-row" style="max-width:22rem;padding:.6rem 0">
+                <div class="setting-row__copy">
+                  <div class="setting-row__title">Reduce motion</div>
+                  <div class="setting-row__desc">Turn off interface animation and smooth scrolling.</div>
+                </div>
+                <button class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Reduce motion"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-hr"></div>
+
+          <div class="pv-grid pv-grid--3">
+            <div class="pv-demo">
+              <div class="pv-label">Save states</div>
+              <span class="save-state"><span class="icon" data-icon="check-circle" data-size="13"></span><span>Saved just now</span></span>
+              <span class="save-state save-state--saving"><span class="icon spin" data-icon="loader" data-size="13"></span><span>Saving…</span></span>
+              <span class="save-state save-state--error"><span class="icon" data-icon="cloud-off" data-size="13"></span><span>Offline</span></span>
+            </div>
+
+            <div class="pv-demo">
+              <div class="pv-label">Tags &amp; chips</div>
+              <div class="pv-row">
+                <span class="tag">#design</span>
+                <span class="tag">#notes</span>
+                <button class="tag tag--add" type="button">+ Tag</button>
+                <button class="tag tag--removable" type="button">#ideas <span class="icon" data-icon="x" data-size="9"></span></button>
+              </div>
+              <div class="pv-row">
+                <span class="chip">Default</span>
+                <span class="chip chip--accent">Accent</span>
+                <span class="chip">SQLite WAL</span>
+              </div>
+            </div>
+
+            <div class="pv-demo">
+              <div class="pv-label">Keyboard &amp; markers</div>
+              <div class="pv-row"><kbd>⌘K</kbd><kbd>↵</kbd><kbd>esc</kbd><span class="kbd">⌘↵</span></div>
+              <div class="pv-row">
+                <span class="dot"></span><span class="pv-muted">Synced</span>
+                <span class="sep"></span>
+                <span class="dot dot--accent"></span><span class="pv-muted">Accent</span>
+                <span class="sep"></span>
+                <span class="dot dot--muted"></span><span class="pv-muted">Muted</span>
+              </div>
+              <button class="link" type="button">A quiet inline link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-grid pv-grid--3">
+            <div class="pv-demo">
+              <div class="pv-label">Status card</div>
+              <div class="status-card">
+                <div class="status-row">
+                  <span class="dot"></span>
+                  <span>Local · Synced</span>
+                  <span class="chip" style="margin-left:auto">SQLite</span>
+                </div>
+                <div class="status-meta">
+                  <span>18 pages · 12,480 words</span>
+                  <span>jotxt.db</span>
+                </div>
+              </div>
+            </div>
+            <div class="pv-demo">
+              <div class="pv-label">Composer select</div>
+              <label class="composer__dest">
+                <span class="icon" data-icon="corner-down-left" data-size="12"></span>
+                <span>to</span>
+                <select aria-label="Destination page">
+                  <option>Design notes</option>
+                  <option>Daily Jots</option>
+                  <option>Reading list</option>
+                </select>
+              </label>
+              <div class="jot__dest">
+                <span>Append to</span>
+                <select aria-label="Destination">
+                  <option>Design notes</option>
+                  <option>＋ Create a new page from this note</option>
+                </select>
+              </div>
+            </div>
+            <div class="pv-demo">
+              <div class="pv-label">Inline fields</div>
+              <input class="tag tag-input" placeholder="tag" aria-label="Tag">
+              <div class="jot__tags" style="border:0;padding:0;margin:0">
+                <span class="jot__tag">#design <button type="button" aria-label="Remove tag"><span class="icon" data-icon="x" data-size="9"></span></button></span>
+                <span class="jot__tag">#notes <button type="button" aria-label="Remove tag"><span class="icon" data-icon="x" data-size="9"></span></button></span>
+                <input class="jot__tag-input" placeholder="+ tag" aria-label="Add tag">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Menus &amp; popovers</div>
+          <div class="pv-pops">
+            <div class="pv-pop-card">
+              <div class="pv-pop-card__label">Page menu</div>
+              <div class="menu-pop">
+                <div class="menu-pop__label">Page</div>
+                <button class="menu-item" type="button"><span class="icon" data-icon="pin" data-size="14"></span> Pin to sidebar</button>
+                <button class="menu-item" type="button"><span class="icon" data-icon="files" data-size="14"></span> Duplicate page</button>
+                <button class="menu-item" type="button"><span class="icon" data-icon="download" data-size="14"></span> Export Markdown</button>
+                <button class="menu-item" type="button"><span class="icon" data-icon="link" data-size="14"></span> Copy page link</button>
+                <div class="menu-divider"></div>
+                <button class="menu-item menu-item--danger" type="button"><span class="icon" data-icon="trash" data-size="14"></span> Move to Trash</button>
+              </div>
+            </div>
+
+            <div class="pv-pop-card">
+              <div class="pv-pop-card__label">Block actions</div>
+              <div class="block-menu">
+                <div class="block-menu__label">Callout</div>
+                <button class="block-menu__item" type="button"><span class="icon" data-icon="files" data-size="13"></span> Duplicate</button>
+                <button class="block-menu__item" type="button"><span class="icon" data-icon="copy" data-size="13"></span> Copy text</button>
+                <button class="block-menu__item" type="button"><span class="icon" data-icon="arrow-up" data-size="13"></span> Move up</button>
+                <button class="block-menu__item" type="button"><span class="icon" data-icon="arrow-down" data-size="13"></span> Move down</button>
+                <div class="menu-divider"></div>
+                <button class="block-menu__item block-menu__item--danger" type="button"><span class="icon" data-icon="trash" data-size="13"></span> Delete block</button>
+              </div>
+            </div>
+
+            <div class="pv-pop-card">
+              <div class="pv-pop-card__label">Icon picker</div>
+              <div class="icon-pop">
+                <div class="icon-pop__head"><span>Page icon</span><button class="icon-btn" type="button" style="width:1.4rem;height:1.4rem"><span class="icon" data-icon="x" data-size="12"></span></button></div>
+                <div class="icon-grid">
+                  <button class="icon-cell" type="button">📅</button><button class="icon-cell" type="button">📖</button><button class="icon-cell" type="button">💡</button><button class="icon-cell" type="button">◈</button>
+                  <button class="icon-cell" type="button">🗒</button><button class="icon-cell" type="button">📚</button><button class="icon-cell" type="button">◇</button><button class="icon-cell" type="button">◻</button>
+                  <button class="icon-cell" type="button">🌱</button><button class="icon-cell" type="button">☕</button><button class="icon-cell" type="button">✳</button><button class="icon-cell" type="button">⚡</button>
+                  <button class="icon-cell" type="button">🎯</button><button class="icon-cell" type="button">🧭</button><button class="icon-cell" type="button">🪶</button><button class="icon-cell" type="button">📝</button>
+                </div>
+                <div class="icon-pop__custom">
+                  <input placeholder="Or type an emoji" aria-label="Custom icon">
+                  <button class="btn btn--sm" type="button">Use</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pv-pop-card">
+              <div class="pv-pop-card__label">Cover picker</div>
+              <div class="cover-pop">
+                <div class="icon-pop__head"><span>Cover</span><button class="icon-btn" type="button" style="width:1.4rem;height:1.4rem"><span class="icon" data-icon="x" data-size="12"></span></button></div>
+                <div class="cover-pop__grid">
+                  <button class="cover-pop__item" type="button"><img src="../web/assets/covers/cover-dawn.svg" alt="Dawn cover"></button>
+                  <button class="cover-pop__item" type="button"><img src="../web/assets/covers/cover-sand.svg" alt="Sand cover"></button>
+                  <button class="cover-pop__item" type="button"><img src="../web/assets/covers/cover-graphite.svg" alt="Graphite cover"></button>
+                  <button class="cover-pop__item" type="button"><img src="../web/assets/covers/cover-dawn.svg" alt="Dawn cover"></button>
+                </div>
+                <button class="cover-pop__none" type="button"><span class="icon" data-icon="x" data-size="12"></span> No cover</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== 04 shell -->
+      <section class="pv-section" id="shell">
+        <div class="pv-kicker">04 · App shell</div>
+        <h2>Sidebar, topbar &amp; workspace frame</h2>
+        <p class="pv-section__desc">
+          A 282px rail, a 56px bar, and one scrollable view. The sidebar is home to search, quick creation, the page tree,
+          and the local status card. The topbar changes with the route: editing tools on a page, creation tools at home.
+        </p>
+
+        <div class="pv-canvas pv-canvas--flush">
+          <div class="pv-app">
+            <aside class="sidebar" aria-label="Workspace navigation">
+              <div class="sidebar__brand">
+                <div class="brand-mark" aria-hidden="true">
+                  <img class="pv-theme-light" src="../web/assets/icons/jotxt-icon-charcoal-120.png" alt="">
+                  <img class="pv-theme-dark" src="../web/assets/icons/jotxt-icon-ivory-120.png" alt="">
+                </div>
+                <div class="brand-copy">
+                  <span class="brand-name">JOTXT</span>
+                  <span class="brand-sub">Quick notes · self-hosted</span>
+                </div>
+              </div>
+
+              <div class="sidebar__top">
+                <button class="search-trigger" type="button">
+                  <span class="icon" data-icon="search" data-size="15"></span>
+                  <span>Search…</span>
+                  <span class="kbd">⌘K</span>
+                </button>
+                <button class="new-page" type="button">
+                  <span class="icon" data-icon="plus" data-size="15"></span>
+                  <span>New page</span>
+                </button>
+              </div>
+
+              <div class="sidebar__scroll">
+                <nav class="nav-group" aria-label="Workspace">
+                  <div class="nav-list">
+                    <button class="nav-item is-active" type="button">
+                      <span class="icon" data-icon="home" data-size="16"></span>
+                      <span class="nav-item__label">Home</span>
+                    </button>
+                    <button class="nav-item" type="button">
+                      <span class="icon" data-icon="calendar" data-size="16"></span>
+                      <span class="nav-item__label">Daily Jots</span>
+                      <span class="nav-item__badge">today</span>
+                    </button>
+                    <button class="nav-item" type="button">
+                      <span class="icon" data-icon="layout-template" data-size="16"></span>
+                      <span class="nav-item__label">Templates</span>
+                    </button>
+                    <button class="nav-item" type="button">
+                      <span class="icon" data-icon="trash" data-size="16"></span>
+                      <span class="nav-item__label">Trash</span>
+                      <span class="nav-item__badge">3</span>
+                    </button>
+                  </div>
+                </nav>
+
+                <nav class="nav-group" aria-label="Pages">
+                  <div class="section-label">
+                    <span>Pages</span>
+                    <button type="button" title="New page"><span class="icon" data-icon="plus" data-size="13"></span></button>
+                  </div>
+                  <div class="nav-list">
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">📝</span>
+                        <span class="nav-item__label">Product notes</span>
+                        <span class="icon nav-item__pin" data-icon="pin" data-size="12"></span>
+                      </button>
+                      <button class="nav-item__action" type="button" title="Unpin page"><span class="icon" data-icon="pin" data-size="12"></span></button>
+                    </div>
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">📖</span>
+                        <span class="nav-item__label">Reading list</span>
+                      </button>
+                    </div>
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">💡</span>
+                        <span class="nav-item__label">Ideas worth keeping</span>
+                      </button>
+                    </div>
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">🌱</span>
+                        <span class="nav-item__label">Weekly garden log</span>
+                      </button>
+                    </div>
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">☕</span>
+                        <span class="nav-item__label">Morning pages</span>
+                      </button>
+                    </div>
+                    <div class="nav-item-wrap">
+                      <button class="nav-item" type="button">
+                        <span class="nav-item__emoji">🗺</span>
+                        <span class="nav-item__label">Travel fragments</span>
+                      </button>
+                    </div>
+                  </div>
+                </nav>
+              </div>
+
+              <div class="sidebar__footer">
+                <div class="status-card">
+                  <div class="status-row">
+                    <span class="dot"></span>
+                    <span>Local · Synced</span>
+                    <span class="chip" style="margin-left:auto">SQLite</span>
+                  </div>
+                  <div class="status-meta">
+                    <span>18 pages · 12,480 words</span>
+                    <span>jotxt.db</span>
+                  </div>
+                </div>
+                <div class="sidebar__footer-actions">
+                  <span class="version">v1.2.0 · Self-hosted</span>
+                  <button class="icon-btn" type="button" title="Settings"><span class="icon" data-icon="settings" data-size="15"></span></button>
+                </div>
+              </div>
+            </aside>
+
+            <div class="main">
+              <header class="topbar">
+                <div class="topbar__left">
+                  <button class="icon-btn sidebar-toggle desktop-only" type="button" aria-label="Hide sidebar"><span class="icon" data-icon="panel-left" data-size="16"></span></button>
+                  <button class="icon-btn sidebar-toggle mobile-only" type="button" aria-label="Open navigation"><span class="icon" data-icon="menu" data-size="17"></span></button>
+                  <nav class="crumbs" aria-label="Breadcrumb">
+                    <button class="crumbs__item" type="button">Workspace</button>
+                    <span class="crumbs__sep">/</span>
+                    <span class="crumbs__item crumbs__item--current truncate">Home</span>
+                  </nav>
+                </div>
+                <div class="topbar__right">
+                  <button class="btn btn--primary btn--sm desktop-only" type="button"><span class="icon" data-icon="plus" data-size="13"></span> New page</button>
+                  <button class="icon-btn" type="button" title="Settings"><span class="icon" data-icon="settings" data-size="16"></span></button>
+                </div>
+              </header>
+
+              <div class="view home">
+                <div class="home__inner">
+                  <div class="home__eyebrow">
+                    <span class="dot"></span>
+                    <span>Thursday, 11 December</span>
+                    <span style="opacity:.5">·</span>
+                    <span>Local-first workspace</span>
+                  </div>
+                  <h1 class="home__title">Good evening.</h1>
+                  <p class="home__sub">Here’s where you left off. Capture a thought before it disappears.</p>
+
+                  <div class="composer">
+                    <textarea class="composer__input" rows="2" placeholder="What’s on your mind? Jot it down…" aria-label="Quick capture"></textarea>
+                    <div class="composer__foot">
+                      <label class="composer__dest">
+                        <span class="icon" data-icon="corner-down-left" data-size="12"></span>
+                        <span>to</span>
+                        <select aria-label="Destination page">
+                          <option>Design notes</option>
+                          <option>Daily Jots</option>
+                        </select>
+                      </label>
+                      <span class="composer__hint"><kbd>↵</kbd> to save <span>·</span> <kbd>⌘↵</kbd> new page</span>
+                      <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="file-plus" data-size="13"></span> As page</button>
+                      <button class="btn btn--primary btn--sm" type="button"><span class="icon" data-icon="plus" data-size="13"></span> Jot it</button>
+                    </div>
+                  </div>
+
+                  <section class="home__section">
+                    <div class="section-head">
+                      <div>
+                        <h2>Jump back in</h2>
+                        <p>Pick up the thread where you left it.</p>
+                      </div>
+                      <button class="link" type="button">Daily Jots <span class="icon" data-icon="arrow-right" data-size="12"></span></button>
+                    </div>
+                    <div class="recents">
+                      <button class="recent-card recent-card--featured" type="button">
+                        <div class="recent-card__top">
+                          <span class="recent-card__icon">📝</span>
+                          <div style="min-width:0">
+                            <div class="recent-card__title">Product notes</div>
+                            <div class="recent-card__date">Edited 12 minutes ago</div>
+                          </div>
+                        </div>
+                        <p class="recent-card__preview">A quieter editor, keyboard-first navigation, and a local-first storage model with accounts you control.</p>
+                        <div class="recent-card__foot"><span>design · product</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                      </button>
+                      <button class="recent-card" type="button">
+                        <div class="recent-card__top">
+                          <span class="recent-card__icon">📖</span>
+                          <div style="min-width:0">
+                            <div class="recent-card__title">Reading list</div>
+                            <div class="recent-card__date">Edited yesterday</div>
+                          </div>
+                        </div>
+                        <p class="recent-card__preview">Books, essays, and small pieces worth returning to when the day gets quiet.</p>
+                        <div class="recent-card__foot"><span>reading</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                      </button>
+                      <button class="recent-card" type="button">
+                        <div class="recent-card__top">
+                          <span class="recent-card__icon">💡</span>
+                          <div style="min-width:0">
+                            <div class="recent-card__title">Ideas worth keeping</div>
+                            <div class="recent-card__date">Edited 2 days ago</div>
+                          </div>
+                        </div>
+                        <p class="recent-card__preview">Half-formed thoughts, names for things, and lines that might become something later.</p>
+                        <div class="recent-card__foot"><span>ideas</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-canvas__caption">
+            <span>Sidebar 282px · topbar 56px · 748px editor column (920px wide)</span>
+            <span>Resize below 860px to see the mobile shell</span>
+          </div>
+        </div>
+      </section>
+      <!-- ================================================== 05 workspace -->
+      <section class="pv-section" id="workspace">
+        <div class="pv-kicker">05 · Workspace</div>
+        <h2>Home, templates &amp; trash</h2>
+        <p class="pv-section__desc">
+          The home view is a capture surface first: one large composer, then the threads you were already pulling.
+          Cards, rows, and gallery tiles all use the same quiet borders and warm surfaces.
+        </p>
+
+        <div class="pv-canvas pv-canvas--flush">
+          <div class="pv-home-frame">
+            <div class="home__inner" style="padding-top:2.2rem">
+              <div class="home__eyebrow">
+                <span class="dot"></span>
+                <span>Thursday, 11 December</span>
+                <span style="opacity:.5">·</span>
+                <span>Local-first workspace</span>
+              </div>
+              <h1 class="home__title">Good evening.</h1>
+              <p class="home__sub">Here’s where you left off. Capture a thought before it disappears.</p>
+
+              <div class="composer">
+                <textarea class="composer__input" rows="2" placeholder="What’s on your mind? Jot it down…" aria-label="Quick capture"></textarea>
+                <div class="composer__foot">
+                  <label class="composer__dest">
+                    <span class="icon" data-icon="corner-down-left" data-size="12"></span>
+                    <span>to</span>
+                    <select aria-label="Destination page">
+                      <option>Design notes</option>
+                      <option>Daily Jots</option>
+                      <option>Reading list</option>
+                    </select>
+                  </label>
+                  <span class="composer__hint"><kbd>↵</kbd> to save <span>·</span> <kbd>⌘↵</kbd> new page</span>
+                  <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="file-plus" data-size="13"></span> As page</button>
+                  <button class="btn btn--primary btn--sm" type="button"><span class="icon" data-icon="plus" data-size="13"></span> Jot it</button>
+                </div>
+              </div>
+
+              <section class="home__section">
+                <div class="section-head">
+                  <div>
+                    <h2>Jump back in</h2>
+                    <p>Pick up the thread where you left it.</p>
+                  </div>
+                  <button class="link" type="button">Daily Jots <span class="icon" data-icon="arrow-right" data-size="12"></span></button>
+                </div>
+                <div class="recents">
+                  <button class="recent-card recent-card--featured" type="button">
+                    <div class="recent-card__top">
+                      <span class="recent-card__icon">📝</span>
+                      <div style="min-width:0">
+                        <div class="recent-card__title">Product notes</div>
+                        <div class="recent-card__date">Edited 12 minutes ago</div>
+                      </div>
+                    </div>
+                    <p class="recent-card__preview">A quieter editor, keyboard-first navigation, and a local-first storage model with accounts you control.</p>
+                    <div class="recent-card__foot"><span>design · product</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                  </button>
+                  <button class="recent-card" type="button">
+                    <div class="recent-card__top">
+                      <span class="recent-card__icon">📖</span>
+                      <div style="min-width:0">
+                        <div class="recent-card__title">Reading list</div>
+                        <div class="recent-card__date">Edited yesterday</div>
+                      </div>
+                    </div>
+                    <p class="recent-card__preview">Books, essays, and small pieces worth returning to when the day gets quiet.</p>
+                    <div class="recent-card__foot"><span>reading</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                  </button>
+                  <button class="recent-card" type="button">
+                    <div class="recent-card__top">
+                      <span class="recent-card__icon">💡</span>
+                      <div style="min-width:0">
+                        <div class="recent-card__title">Ideas worth keeping</div>
+                        <div class="recent-card__date">Edited 2 days ago</div>
+                      </div>
+                    </div>
+                    <p class="recent-card__preview">Half-formed thoughts, names for things, and lines that might become something later.</p>
+                    <div class="recent-card__foot"><span>ideas</span><span class="recent-card__arrow"><span class="icon" data-icon="arrow-up-right" data-size="13"></span></span></div>
+                  </button>
+                </div>
+              </section>
+
+              <section class="home__section">
+                <div class="section-head">
+                  <div>
+                    <h2>Start from a template</h2>
+                    <p>A little structure, already thought through.</p>
+                  </div>
+                  <button class="link" type="button">Browse all <span class="icon" data-icon="arrow-right" data-size="12"></span></button>
+                </div>
+                <div class="template-strip">
+                  <button class="template-mini" type="button">
+                    <span class="template-mini__cover"><img src="../web/assets/covers/cover-dawn.svg" alt=""></span>
+                    <span class="template-mini__body">
+                      <span class="template-mini__icon">📅</span>
+                      <span class="template-mini__name">Daily Jots</span>
+                      <span class="icon" data-icon="plus" data-size="13" style="margin-left:auto;color:var(--faint)"></span>
+                    </span>
+                  </button>
+                  <button class="template-mini" type="button">
+                    <span class="template-mini__cover"><img src="../web/assets/covers/cover-sand.svg" alt=""></span>
+                    <span class="template-mini__body">
+                      <span class="template-mini__icon">📖</span>
+                      <span class="template-mini__name">Reading log</span>
+                      <span class="icon" data-icon="plus" data-size="13" style="margin-left:auto;color:var(--faint)"></span>
+                    </span>
+                  </button>
+                  <button class="template-mini" type="button">
+                    <span class="template-mini__cover"><img src="../web/assets/covers/cover-graphite.svg" alt=""></span>
+                    <span class="template-mini__body">
+                      <span class="template-mini__icon">🧭</span>
+                      <span class="template-mini__name">Weekly review</span>
+                      <span class="icon" data-icon="plus" data-size="13" style="margin-left:auto;color:var(--faint)"></span>
+                    </span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="home__section">
+                <div class="section-head">
+                  <div>
+                    <h2>All pages</h2>
+                    <p>18 pages in this workspace.</p>
+                  </div>
+                  <button class="link" type="button">View all <span class="icon" data-icon="arrow-right" data-size="12"></span></button>
+                </div>
+                <div class="page-table">
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">📝</span>
+                    <span class="page-row__title">Product notes</span>
+                    <span class="icon page-row__pin" data-icon="pin" data-size="11"></span>
+                    <span class="page-row__tags"><span class="page-row__tag">design</span><span class="page-row__tag">product</span></span>
+                    <span class="page-row__time">12m ago</span>
+                  </button>
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">📖</span>
+                    <span class="page-row__title">Reading list</span>
+                    <span class="page-row__tags"><span class="page-row__tag">reading</span></span>
+                    <span class="page-row__time">Yesterday</span>
+                  </button>
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">💡</span>
+                    <span class="page-row__title">Ideas worth keeping</span>
+                    <span class="page-row__tags"><span class="page-row__tag">ideas</span></span>
+                    <span class="page-row__time">2d ago</span>
+                  </button>
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">🌱</span>
+                    <span class="page-row__title">Weekly garden log</span>
+                    <span class="page-row__tags"><span class="page-row__tag">personal</span></span>
+                    <span class="page-row__time">3d ago</span>
+                  </button>
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">☕</span>
+                    <span class="page-row__title">Morning pages</span>
+                    <span class="page-row__tags"><span class="page-row__tag">journal</span></span>
+                    <span class="page-row__time">5d ago</span>
+                  </button>
+                  <button class="page-row" type="button">
+                    <span class="page-row__icon">🗺</span>
+                    <span class="page-row__title">Travel fragments</span>
+                    <span class="page-row__tags"><span class="page-row__tag">travel</span></span>
+                    <span class="page-row__time">1w ago</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas pv-canvas--flush">
+          <div class="pv-gallery-frame">
+            <div class="gallery__inner" style="padding-top:2.2rem">
+              <div class="page-head">
+                <div>
+                  <div class="page-head__eyebrow"><span class="dot dot--accent"></span> Template gallery</div>
+                  <h1>Templates</h1>
+                  <p>Starting points with just enough structure. Every template becomes a normal page you can change, move, or throw away.</p>
+                </div>
+                <button class="btn btn--primary" type="button"><span class="icon" data-icon="plus" data-size="14"></span> Blank page</button>
+              </div>
+
+              <div class="pv-row" style="margin-bottom:1.1rem">
+                <button class="chip chip--accent" type="button">All templates</button>
+                <button class="chip" type="button">Daily</button>
+                <button class="chip" type="button">Reading</button>
+                <button class="chip" type="button">Review</button>
+                <button class="chip" type="button">Projects</button>
+                <span class="pv-muted" style="margin-left:auto">6 templates</span>
+              </div>
+
+              <div class="template-grid">
+                <button class="template-card" type="button">
+                  <span class="template-card__cover">
+                    <img src="../web/assets/covers/cover-dawn.svg" alt="">
+                    <span class="template-card__icon">📅</span>
+                  </span>
+                  <span class="template-card__body">
+                    <span class="template-card__title">Daily Jots</span>
+                    <span class="template-card__desc">A short morning check-in and a place to collect the day’s loose threads.</span>
+                    <span class="template-card__meta"><span>daily · journal</span><span class="template-card__use"><span class="icon" data-icon="plus" data-size="11"></span> Use template</span></span>
+                  </span>
+                </button>
+                <button class="template-card" type="button">
+                  <span class="template-card__cover">
+                    <img src="../web/assets/covers/cover-sand.svg" alt="">
+                    <span class="template-card__icon">📖</span>
+                  </span>
+                  <span class="template-card__body">
+                    <span class="template-card__title">Reading log</span>
+                    <span class="template-card__desc">Keep quotes, page numbers, and the one idea you want to remember from each book.</span>
+                    <span class="template-card__meta"><span>reading · notes</span><span class="template-card__use"><span class="icon" data-icon="plus" data-size="11"></span> Use template</span></span>
+                  </span>
+                </button>
+                <button class="template-card" type="button">
+                  <span class="template-card__cover">
+                    <img src="../web/assets/covers/cover-graphite.svg" alt="">
+                    <span class="template-card__icon">🧭</span>
+                  </span>
+                  <span class="template-card__body">
+                    <span class="template-card__title">Weekly review</span>
+                    <span class="template-card__desc">Close the loop on the week: what moved, what stalled, and what deserves next week.</span>
+                    <span class="template-card__meta"><span>review · weekly</span><span class="template-card__use"><span class="icon" data-icon="plus" data-size="11"></span> Use template</span></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas pv-canvas--flush">
+          <div class="pv-gallery-frame">
+            <div class="gallery__inner" style="padding-top:2.2rem;padding-bottom:2.4rem">
+              <div class="page-head">
+                <div>
+                  <div class="page-head__eyebrow"><span class="dot dot--muted"></span> Recoverable</div>
+                  <h1>Trash</h1>
+                  <p>Deleted pages wait here until you restore them. Nothing leaves this server on its own.</p>
+                </div>
+                <span class="chip">2 pages</span>
+              </div>
+
+              <div class="trash-list">
+                <div class="trash-row">
+                  <span class="trash-row__icon">🗒</span>
+                  <div class="trash-row__main">
+                    <div class="trash-row__title">Old meeting notes</div>
+                    <div class="trash-row__meta">Deleted 2 hours ago · work · planning</div>
+                  </div>
+                  <div class="trash-row__actions">
+                    <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="rotate-ccw" data-size="13"></span> Restore</button>
+                    <button class="icon-btn" type="button" title="Delete forever"><span class="icon" data-icon="trash" data-size="15"></span></button>
+                  </div>
+                </div>
+                <div class="trash-row">
+                  <span class="trash-row__icon">✈️</span>
+                  <div class="trash-row__main">
+                    <div class="trash-row__title">Flight ideas</div>
+                    <div class="trash-row__meta">Deleted yesterday · travel</div>
+                  </div>
+                  <div class="trash-row__actions">
+                    <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="rotate-ccw" data-size="13"></span> Restore</button>
+                    <button class="icon-btn" type="button" title="Delete forever"><span class="icon" data-icon="trash" data-size="15"></span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ================================================== 06 data -->
+      <section class="pv-section" id="data">
+        <div class="pv-kicker">06 · Data</div>
+        <h2>Calendar, charts &amp; activity</h2>
+        <p class="pv-section__desc">
+          Numbers should feel as quiet as the writing. Metric tiles, a weekly bar chart, a tag donut,
+          a month calendar, and a writing heatmap all use the same tokens and borders — no chart library,
+          no canvas, and no extra font.
+        </p>
+
+        <div class="pv-canvas">
+          <div class="pv-label">At a glance</div>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="metric__label"><span class="icon" data-icon="files" data-size="13"></span> Pages</div>
+              <div class="metric__value">18</div>
+              <div class="metric__delta metric__delta--up"><span class="icon" data-icon="arrow-up" data-size="10"></span> 3 this week</div>
+              <svg class="metric__spark" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 12 16 24 17 36 11 48 13 60 8 72 9 84 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+            <div class="metric">
+              <div class="metric__label"><span class="icon" data-icon="text" data-size="13"></span> Words</div>
+              <div class="metric__value">12,480</div>
+              <div class="metric__delta metric__delta--up"><span class="icon" data-icon="trending-up" data-size="10"></span> 8.2% vs last week</div>
+              <svg class="metric__spark" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 12 14 24 17 36 12 48 15 60 9 72 11 84 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+            <div class="metric">
+              <div class="metric__label"><span class="icon" data-icon="zap" data-size="13"></span> Day streak</div>
+              <div class="metric__value">7</div>
+              <div class="metric__delta">Personal best 14 days</div>
+              <svg class="metric__spark" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 12 18 24 12 36 12 48 8 60 8 72 4 84 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+            <div class="metric">
+              <div class="metric__label"><span class="icon" data-icon="layout-template" data-size="13"></span> Blocks</div>
+              <div class="metric__value">248</div>
+              <div class="metric__delta metric__delta--up"><span class="icon" data-icon="arrow-up" data-size="10"></span> 19 this week</div>
+              <svg class="metric__spark" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19 12 18 24 14 36 15 48 10 60 12 72 7 84 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-data-grid">
+            <div class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <div class="chart-card__title">Words written</div>
+                  <div class="chart-card__sub">3,330 this week · daily totals</div>
+                </div>
+                <div class="chart-card__actions">
+                  <div class="segmented" aria-label="Chart range">
+                    <button class="is-active" type="button">7d</button>
+                    <button type="button">30d</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-chart" role="img" aria-label="Words written each day this week: Monday 320, Tuesday 540, Wednesday 210, Thursday 680, Friday 430, Saturday 760, Sunday 390.">
+                <div class="bar-chart__col" title="Monday · 320 words">
+                  <span class="bar-chart__value">320</span>
+                  <span class="bar-chart__bar" style="--h:42%"></span>
+                  <span class="bar-chart__label">Mon</span>
+                </div>
+                <div class="bar-chart__col" title="Tuesday · 540 words">
+                  <span class="bar-chart__value">540</span>
+                  <span class="bar-chart__bar" style="--h:71%"></span>
+                  <span class="bar-chart__label">Tue</span>
+                </div>
+                <div class="bar-chart__col" title="Wednesday · 210 words">
+                  <span class="bar-chart__value">210</span>
+                  <span class="bar-chart__bar" style="--h:28%"></span>
+                  <span class="bar-chart__label">Wed</span>
+                </div>
+                <div class="bar-chart__col" title="Thursday · 680 words">
+                  <span class="bar-chart__value">680</span>
+                  <span class="bar-chart__bar" style="--h:89%"></span>
+                  <span class="bar-chart__label">Thu</span>
+                </div>
+                <div class="bar-chart__col" title="Friday · 430 words">
+                  <span class="bar-chart__value">430</span>
+                  <span class="bar-chart__bar" style="--h:57%"></span>
+                  <span class="bar-chart__label">Fri</span>
+                </div>
+                <div class="bar-chart__col is-peak" title="Saturday · 760 words">
+                  <span class="bar-chart__value">760</span>
+                  <span class="bar-chart__bar" style="--h:100%"></span>
+                  <span class="bar-chart__label">Sat</span>
+                </div>
+                <div class="bar-chart__col" title="Sunday · 390 words">
+                  <span class="bar-chart__value">390</span>
+                  <span class="bar-chart__bar" style="--h:51%"></span>
+                  <span class="bar-chart__label">Sun</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card__head">
+                <div>
+                  <div class="chart-card__title">Pages by tag</div>
+                  <div class="chart-card__sub">18 pages · this workspace</div>
+                </div>
+                <span class="chip">All time</span>
+              </div>
+              <div class="donut-chart">
+                <div class="donut-chart__ring" style="background: conic-gradient(var(--chart-1) 0 39%, var(--chart-2) 39% 67%, var(--chart-3) 67% 89%, var(--chart-4) 89% 100%);" role="img" aria-label="Pages by tag: Design 7, Reading 5, Journal 4, Other 2.">
+                  <span class="donut-chart__center">
+                    <span class="donut-chart__value">18</span>
+                    <span class="donut-chart__name">pages</span>
+                  </span>
+                </div>
+                <div class="chart-legend">
+                  <div class="chart-legend__item"><span class="chart-legend__swatch" style="--c:var(--chart-1)"></span><span class="chart-legend__label">Design</span><span class="chart-legend__value">7</span></div>
+                  <div class="chart-legend__item"><span class="chart-legend__swatch" style="--c:var(--chart-2)"></span><span class="chart-legend__label">Reading</span><span class="chart-legend__value">5</span></div>
+                  <div class="chart-legend__item"><span class="chart-legend__swatch" style="--c:var(--chart-3)"></span><span class="chart-legend__label">Journal</span><span class="chart-legend__value">4</span></div>
+                  <div class="chart-legend__item"><span class="chart-legend__swatch" style="--c:var(--chart-4)"></span><span class="chart-legend__label">Other</span><span class="chart-legend__value">2</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="calendar-layout">
+            <div class="calendar">
+              <div class="calendar__head">
+                <div>
+                  <div class="calendar__title">December 2026</div>
+                  <div class="calendar__sub">3 notes this month · 1,240 words</div>
+                </div>
+                <div class="calendar__nav">
+                  <button class="icon-btn" type="button" title="Previous month"><span class="icon" data-icon="chevron-left" data-size="14"></span></button>
+                  <button class="chip" type="button">Today</button>
+                  <button class="icon-btn" type="button" title="Next month"><span class="icon" data-icon="chevron-right" data-size="14"></span></button>
+                </div>
+              </div>
+              <div class="calendar__weekdays" aria-hidden="true">
+                <span class="calendar__weekday">Mon</span>
+                <span class="calendar__weekday">Tue</span>
+                <span class="calendar__weekday">Wed</span>
+                <span class="calendar__weekday">Thu</span>
+                <span class="calendar__weekday">Fri</span>
+                <span class="calendar__weekday">Sat</span>
+                <span class="calendar__weekday">Sun</span>
+              </div>
+              <div class="calendar__grid">
+                <button class="calendar__day calendar__day--muted" type="button" aria-label="30 November 2026"><span>30</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="1 December 2026, 1 note"><span>1</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="2 December 2026"><span>2</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="3 December 2026, 2 notes"><span>3</span><span class="calendar__dots"><span class="calendar__dot"></span><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="4 December 2026"><span>4</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="5 December 2026"><span>5</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="6 December 2026"><span>6</span><span class="calendar__dots"></span></button>
+
+                <button class="calendar__day" type="button" aria-label="7 December 2026, 1 note"><span>7</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="8 December 2026"><span>8</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="9 December 2026"><span>9</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="10 December 2026"><span>10</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day calendar__day--today calendar__day--selected" type="button" aria-current="date" aria-pressed="true" aria-label="11 December 2026, today, 3 notes"><span>11</span><span class="calendar__dots"><span class="calendar__dot"></span><span class="calendar__dot"></span><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="12 December 2026"><span>12</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="13 December 2026"><span>13</span><span class="calendar__dots"></span></button>
+
+                <button class="calendar__day" type="button" aria-label="14 December 2026, 1 note"><span>14</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="15 December 2026"><span>15</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="16 December 2026"><span>16</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="17 December 2026, 2 notes"><span>17</span><span class="calendar__dots"><span class="calendar__dot"></span><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="18 December 2026"><span>18</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="19 December 2026"><span>19</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="20 December 2026"><span>20</span><span class="calendar__dots"></span></button>
+
+                <button class="calendar__day" type="button" aria-label="21 December 2026, 1 note"><span>21</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="22 December 2026"><span>22</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="23 December 2026"><span>23</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="24 December 2026, 1 note"><span>24</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="25 December 2026"><span>25</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="26 December 2026"><span>26</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="27 December 2026"><span>27</span><span class="calendar__dots"></span></button>
+
+                <button class="calendar__day" type="button" aria-label="28 December 2026, 2 notes"><span>28</span><span class="calendar__dots"><span class="calendar__dot"></span><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day" type="button" aria-label="29 December 2026"><span>29</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="30 December 2026"><span>30</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day" type="button" aria-label="31 December 2026, 1 note"><span>31</span><span class="calendar__dots"><span class="calendar__dot"></span></span></button>
+                <button class="calendar__day calendar__day--muted" type="button" aria-label="1 January 2027"><span>1</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day calendar__day--muted" type="button" aria-label="2 January 2027"><span>2</span><span class="calendar__dots"></span></button>
+                <button class="calendar__day calendar__day--muted" type="button" aria-label="3 January 2027"><span>3</span><span class="calendar__dots"></span></button>
+              </div>
+            </div>
+
+            <aside class="agenda" aria-label="Notes on 11 December 2026">
+              <div class="agenda__head">
+                <div>
+                  <div class="agenda__date">Friday, 11 December</div>
+                  <div class="agenda__meta">Today · 3 notes · 940 words</div>
+                </div>
+                <button class="icon-btn" type="button" title="Add a note"><span class="icon" data-icon="plus" data-size="15"></span></button>
+              </div>
+              <div class="agenda__item">
+                <span class="agenda__time">08:42</span>
+                <div><div class="agenda__title">Morning pages</div><div class="agenda__item-meta">☕ Journal · 340 words</div></div>
+              </div>
+              <div class="agenda__item">
+                <span class="agenda__time">12:10</span>
+                <div><div class="agenda__title">Ideas worth keeping</div><div class="agenda__item-meta">💡 Ideas · 120 words</div></div>
+              </div>
+              <div class="agenda__item">
+                <span class="agenda__time">17:35</span>
+                <div><div class="agenda__title">Design notes</div><div class="agenda__item-meta">📝 Design · 480 words</div></div>
+              </div>
+              <button class="btn btn--ghost btn--sm" type="button"><span class="icon" data-icon="arrow-right" data-size="12"></span> Open Daily Jots</button>
+            </aside>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="chart-card">
+            <div class="chart-card__head">
+              <div>
+                <div class="chart-card__title">Writing activity</div>
+                <div class="chart-card__sub">The last 16 weeks · each square is a day</div>
+              </div>
+              <div class="heatmap__legend" aria-hidden="true">
+                <span>Less</span>
+                <span class="heatmap__key" data-level="0"></span>
+                <span class="heatmap__key" data-level="1"></span>
+                <span class="heatmap__key" data-level="2"></span>
+                <span class="heatmap__key" data-level="3"></span>
+                <span class="heatmap__key" data-level="4"></span>
+                <span>More</span>
+              </div>
+            </div>
+            <div class="heatmap-layout">
+              <div class="heatmap" id="heatmap" role="img" aria-label="Writing activity for the last 16 weeks. Darker squares mean more words."></div>
+              <div class="heatmap__summary">
+                <div class="heatmap__stat"><span class="heatmap__stat-value">37</span><span class="heatmap__stat-label">active days</span></div>
+                <div class="heatmap__stat"><span class="heatmap__stat-value">6,480</span><span class="heatmap__stat-label">words</span></div>
+                <div class="heatmap__stat"><span class="heatmap__stat-value">14</span><span class="heatmap__stat-label">day streak</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="pv-note">
+          These are design-system components rendered with <strong>CSS, SVG, and the existing tokens</strong>.
+          The app can wire them to a stats endpoint when the data is ready.
+        </p>
+      </section>
+
+      <!-- ================================================== 07 editor -->
+      <section class="pv-section" id="editor">
+        <div class="pv-kicker">07 · Editor</div>
+        <h2>Blocks, covers &amp; writing surface</h2>
+        <p class="pv-section__desc">
+          The editor is a page title, a thin metadata line, and a stack of blocks. Every block type shares one gutter,
+          one placeholder system, and one autosave loop. Markdown shortcuts and the slash menu create the same blocks.
+        </p>
+
+        <div class="pv-canvas pv-canvas--flush">
+          <div class="pv-editor-frame">
+            <header class="topbar">
+              <div class="topbar__left">
+                <button class="icon-btn sidebar-toggle desktop-only" type="button" aria-label="Hide sidebar"><span class="icon" data-icon="panel-left" data-size="16"></span></button>
+                <button class="icon-btn sidebar-toggle mobile-only" type="button" aria-label="Open navigation"><span class="icon" data-icon="menu" data-size="17"></span></button>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                  <button class="crumbs__item" type="button">Workspace</button>
+                  <span class="crumbs__sep">/</span>
+                  <span class="crumbs__item crumbs__item--current truncate">Design notes</span>
+                </nav>
+              </div>
+              <div class="topbar__right">
+                <span class="save-state"><span class="icon" data-icon="check-circle" data-size="13"></span><span>Saved</span></span>
+                <span class="topbar__divider desktop-only"></span>
+                <button class="icon-btn desktop-only" type="button" title="Undo"><span class="icon" data-icon="undo" data-size="16"></span></button>
+                <button class="icon-btn desktop-only" type="button" title="Redo"><span class="icon" data-icon="redo" data-size="16"></span></button>
+                <span class="topbar__divider desktop-only"></span>
+                <button class="icon-btn" type="button" title="Copy page link"><span class="icon" data-icon="share" data-size="16"></span></button>
+                <button class="icon-btn" type="button" title="More actions"><span class="icon" data-icon="more-horizontal" data-size="17"></span></button>
+              </div>
+            </header>
+
+            <div class="cover">
+              <img src="../web/assets/covers/cover-dawn.svg" alt="Dawn cover">
+              <div class="cover__actions">
+                <button class="cover__btn" type="button"><span class="icon" data-icon="palette" data-size="12"></span> Change cover</button>
+                <button class="cover__btn" type="button"><span class="icon" data-icon="x" data-size="12"></span> Remove</button>
+              </div>
+            </div>
+
+            <div class="editor__inner">
+              <div class="editor__header">
+                <div class="editor__meta-line">
+                  <span>11 December 2026</span>
+                  <span class="dot"></span>
+                  <span>Edited 12 minutes ago</span>
+                  <div class="tags">
+                    <button class="tag tag--removable" type="button" title="Remove #design">#design <span class="icon" data-icon="x" data-size="9"></span></button>
+                    <button class="tag tag--removable" type="button" title="Remove #product">#product <span class="icon" data-icon="x" data-size="9"></span></button>
+                    <button class="tag tag--add" type="button">+ Tag</button>
+                  </div>
+                </div>
+
+                <div class="editor__title-row">
+                  <button class="page-icon-btn" type="button" title="Change icon">📝</button>
+                  <h1 class="page-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Page title">Design notes</h1>
+                </div>
+
+                <div class="editor__byline">
+                  <span>248 words</span>
+                  <span class="sep"></span>
+                  <span>15 blocks</span>
+                  <span class="sep"></span>
+                  <span>Updated 12 minutes ago</span>
+                </div>
+
+                <div class="editor__toolbar is-visible">
+                  <button class="tool-btn" type="button"><span class="icon" data-icon="palette" data-size="13"></span> Change cover</button>
+                  <button class="tool-btn" type="button"><span class="icon" data-icon="tag" data-size="13"></span> Add tag</button>
+                  <button class="tool-btn" type="button"><span class="icon" data-icon="zap" data-size="13"></span> Quick jot</button>
+                </div>
+
+                <div class="block-list">
+                  <div class="block-row block-row--heading1 is-menu-open">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button" title="Add block below"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button" title="Drag to move · click for actions"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input block-input--h1" contenteditable="true" spellcheck="true" data-placeholder="Heading 1">A quieter place to think</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--text">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="Type something…">JOTXT is built for the thought that arrives before the tool is ready. Open a page, start typing, and let the structure wait until you need it.</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--heading2">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input block-input--h2" contenteditable="true" spellcheck="true" data-placeholder="Heading 2">What changed</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--bullet">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <span class="block-marker block-marker--bullet" aria-hidden="true"></span>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="List item">Browser-rendered Vue with no Node build step.</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--bullet">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <span class="block-marker block-marker--bullet" aria-hidden="true"></span>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="List item">A single SQLite file behind a small Go API.</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--todo">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <button class="todo-check" type="button" aria-pressed="false" aria-label="Mark as done"><span class="icon" data-icon="check" data-size="11" data-stroke="2.4"></span></button>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="To-do">Write the interface inventory</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--todo is-checked">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <button class="todo-check" type="button" aria-pressed="true" aria-label="Mark as not done"><span class="icon" data-icon="check" data-size="11" data-stroke="2.4"></span></button>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="To-do">Ship the warm beige accent</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--heading3">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input block-input--h3" contenteditable="true" spellcheck="true" data-placeholder="Heading 3">Open questions</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--numbered">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <span class="block-marker block-marker--num" aria-hidden="true">1.</span>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="List item">Should the outline appear after two headings or three?</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--numbered">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <span class="block-marker block-marker--num" aria-hidden="true">2.</span>
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="List item">How quiet should the save state be on mobile?</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--quote">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="Quote">“The faintest ink is more powerful than the strongest memory.”</div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--callout">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="callout">
+                        <span class="callout__icon" aria-hidden="true">✳</span>
+                        <div class="callout__body">
+                          <div class="callout__title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Callout title">Note</div>
+                          <div class="block-input callout__text" contenteditable="true" spellcheck="true" data-placeholder="Type something…">Callouts are for the one thought that should not get lost in the stack.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--code">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="code-card">
+                        <div class="code-card__head">
+                          <span class="code-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                          <span class="code-card__lang">js</span>
+                          <button class="code-card__copy" type="button"><span class="icon" data-icon="copy" data-size="11"></span> Copy</button>
+                        </div>
+                        <pre><div class="block-input code-input" contenteditable="true" spellcheck="false" role="textbox" aria-label="Code">const note = await createPage({
+  title: "Design notes",
+  tags: ["design", "product"],
+});</div></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--divider">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content" style="flex:1">
+                      <div class="divider-line" aria-hidden="true"></div>
+                    </div>
+                  </div>
+
+                  <div class="block-row block-row--text">
+                    <div class="block-gutter">
+                      <button class="gutter-btn gutter-btn--add" type="button"><span class="icon" data-icon="plus" data-size="14"></span></button>
+                      <button class="gutter-btn gutter-btn--drag" type="button"><span class="icon" data-icon="grip" data-size="14"></span></button>
+                    </div>
+                    <div class="block-content">
+                      <div class="block-input" contenteditable="true" spellcheck="true" data-placeholder="Type / for blocks…"></div>
+                    </div>
+                  </div>
+
+                  <button class="editor__add" type="button"><span class="icon" data-icon="plus" data-size="14"></span> Add a block</button>
+                </div>
+
+                <div class="editor__footer">
+                  <div class="foot-left">
+                    <span class="save-hint"><span class="icon" data-icon="check-circle" data-size="12"></span> Autosaves locally</span>
+                    <span class="dot"></span>
+                    <span>Markdown export ready</span>
+                  </div>
+                  <div class="foot-right">
+                    <span>#design #product</span>
+                    <span class="dot"></span>
+                    <span>JOTXT v1.2.0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-canvas__caption">
+            <span>Cover · meta · title · byline · toolbar · 12 block types · footer</span>
+            <span>Gutters shown at 78% for inspection</span>
+          </div>
+        </div>
+
+        <div class="pv-canvas">
+          <div class="pv-label">Floating surfaces</div>
+          <div class="pv-grid pv-grid--2">
+            <div class="pv-pop-card">
+              <div class="pv-pop-card__label">Slash menu</div>
+              <div class="slash-menu">
+                <div class="slash-menu__head"><span>Blocks</span><kbd>esc</kbd></div>
+                <div class="slash-menu__list">
+                  <div class="slash-menu__section">Basic blocks</div>
+                  <button class="slash-item is-active" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="text" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Text</span><span class="slash-item__desc">Start writing with plain text</span></span>
+                    <span class="slash-item__key">/text</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="heading-1" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Heading 1</span><span class="slash-item__desc">Large section heading</span></span>
+                    <span class="slash-item__key">/h1</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="heading-2" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Heading 2</span><span class="slash-item__desc">Medium section heading</span></span>
+                    <span class="slash-item__key">/h2</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="todo" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">To-do list</span><span class="slash-item__desc">Track tasks with a checkbox</span></span>
+                    <span class="slash-item__key">/todo</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="list" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Bulleted list</span><span class="slash-item__desc">Create a simple bulleted list</span></span>
+                    <span class="slash-item__key">/bullet</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="quote" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Quote</span><span class="slash-item__desc">Capture a passage worth keeping</span></span>
+                    <span class="slash-item__key">/quote</span>
+                  </button>
+                  <div class="slash-menu__section">Blocks</div>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="message-square" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Callout</span><span class="slash-item__desc">Make a thought stand out</span></span>
+                    <span class="slash-item__key">/callout</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="code" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Code block</span><span class="slash-item__desc">Capture a snippet or command</span></span>
+                    <span class="slash-item__key">/code</span>
+                  </button>
+                  <button class="slash-item" type="button">
+                    <span class="slash-item__icon"><span class="icon" data-icon="minus" data-size="14"></span></span>
+                    <span class="slash-item__copy"><span class="slash-item__name">Divider</span><span class="slash-item__desc">Visually separate sections</span></span>
+                    <span class="slash-item__key">/divider</span>
+                  </button>
+                </div>
+                <div class="slash-menu__foot">
+                  <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+                  <span><kbd>↵</kbd> insert</span>
+                  <span style="margin-left:auto">Close with <kbd>esc</kbd></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pv-col">
+              <div class="pv-pop-card">
+                <div class="pv-pop-card__label">Outline</div>
+                <div class="outline">
+                  <div class="outline__label">On this page</div>
+                  <button class="outline__link" type="button">A quieter place to think</button>
+                  <button class="outline__link outline__link--h2" type="button">What changed</button>
+                  <button class="outline__link outline__link--h3" type="button">Open questions</button>
+                  <button class="outline__link outline__link--h2" type="button">A note on speed</button>
+                </div>
+              </div>
+
+              <div class="pv-pop-card">
+                <div class="pv-pop-card__label">Empty placeholder</div>
+                <div class="block-row block-row--text" style="border:1px dashed var(--line);border-radius:6px;padding:.15rem .4rem">
+                  <div class="block-content">
+                    <div class="block-input" contenteditable="true" data-placeholder="Type / for blocks…"></div>
+                  </div>
+                </div>
+                <div class="pv-note" style="margin-top:.2rem">Placeholders disappear on focus and never persist to storage.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ================================================== 08 overlays -->
+      <section class="pv-section" id="overlays">
+        <div class="pv-kicker">08 · Overlays</div>
+        <h2>Dialogs, palette &amp; feedback</h2>
+        <p class="pv-section__desc">
+          Overlays sit on a dim, blurred backdrop and keep their own scroll. The palette is the keyboard home;
+          quick jot is the one-field escape hatch. Settings, confirmations, and toasts stay deliberately small.
+        </p>
+
+        <div class="pv-label" style="margin-top:1.4rem">Command palette</div>
+        <div class="pv-stage pv-stage--palette">
+          <div class="overlay overlay--top">
+            <div class="palette" role="dialog" aria-modal="true" aria-label="Search and commands">
+              <div class="palette__search">
+                <span class="icon" data-icon="search" data-size="18"></span>
+                <input class="palette__input" type="text" value="design" placeholder="Search pages, or type a command…" aria-label="Search" readonly>
+                <span class="kbd palette__esc">esc</span>
+              </div>
+              <div class="palette__results">
+                <div class="palette__group">
+                  <div class="palette__label"><span>Pages</span><span>3</span></div>
+                  <button class="palette-item is-active" type="button">
+                    <span class="palette-item__icon">📝</span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title"><mark>Design</mark> notes</span>
+                      <span class="palette-item__sub">Edited 12 minutes ago · #design #product</span>
+                    </span>
+                    <span class="palette-item__meta"><span class="kbd">↵</span></span>
+                  </button>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon">◈</span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">Interface <mark>design</mark> principles</span>
+                      <span class="palette-item__sub">Edited yesterday · #design</span>
+                    </span>
+                  </button>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon">🎨</span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">Visual <mark>design</mark> references</span>
+                      <span class="palette-item__sub">Edited 4 days ago · #inspiration</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="palette__group">
+                  <div class="palette__label"><span>Commands</span><span>4</span></div>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon"><span class="icon" data-icon="plus" data-size="15"></span></span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">New page</span>
+                      <span class="palette-item__sub">Start with a blank page</span>
+                    </span>
+                    <span class="palette-item__meta"><span class="kbd">⌘N</span></span>
+                  </button>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon"><span class="icon" data-icon="zap" data-size="15"></span></span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">Quick jot</span>
+                      <span class="palette-item__sub">Capture a thought without leaving this page</span>
+                    </span>
+                    <span class="palette-item__meta"><span class="kbd">⌘J</span></span>
+                  </button>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon"><span class="icon" data-icon="layout-template" data-size="15"></span></span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">Browse templates</span>
+                      <span class="palette-item__sub">Open the template gallery</span>
+                    </span>
+                  </button>
+                  <button class="palette-item" type="button">
+                    <span class="palette-item__icon"><span class="icon" data-icon="settings" data-size="15"></span></span>
+                    <span class="palette-item__copy">
+                      <span class="palette-item__title">Open settings</span>
+                      <span class="palette-item__sub">Theme, reading width, shortcuts</span>
+                    </span>
+                    <span class="palette-item__meta"><span class="kbd">⌘,</span></span>
+                  </button>
+                </div>
+              </div>
+              <div class="palette__foot">
+                <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+                <span><kbd>↵</kbd> open</span>
+                <span><kbd>esc</kbd> close</span>
+                <span class="foot-right"><span class="icon" data-icon="search" data-size="11"></span> Search is local · 18 pages indexed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-label" style="margin-top:1.6rem">Quick jot</div>
+        <div class="pv-stage pv-stage--jot">
+          <div class="overlay overlay--center">
+            <div class="modal jot" role="dialog" aria-modal="true" aria-label="Quick jot">
+              <div class="modal__head">
+                <div class="modal__head-copy">
+                  <div class="modal__eyebrow"><span class="icon" data-icon="zap" data-size="12"></span> Quick jot</div>
+                  <h2 class="modal__title">Catch it before it disappears.</h2>
+                  <p class="modal__sub">Write it down now, sort it out later. Markdown shortcuts like <code>-</code> and <code>[]</code> work too.</p>
+                </div>
+                <button class="icon-btn modal__close" type="button" aria-label="Close"><span class="icon" data-icon="x" data-size="16"></span></button>
+              </div>
+
+              <div class="modal__body">
+                <div class="jot__input-wrap">
+                  <textarea class="jot__input" rows="3" placeholder="A thought, a task, a line worth keeping…" aria-label="Jot text">Try the new empty states on the trash view — they feel much quieter.</textarea>
+                  <div class="jot__tags">
+                    <span class="jot__tag">#design <button type="button" aria-label="Remove tag"><span class="icon" data-icon="x" data-size="9"></span></button></span>
+                    <span class="jot__tag">#follow-up <button type="button" aria-label="Remove tag"><span class="icon" data-icon="x" data-size="9"></span></button></span>
+                    <input class="jot__tag-input" placeholder="+ tag" aria-label="Add tag">
+                  </div>
+                </div>
+
+                <div class="jot__dest">
+                  <span>Append to</span>
+                  <select aria-label="Destination">
+                    <option>Design notes</option>
+                    <option>Daily Jots</option>
+                    <option>＋ Create a new page from this note</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="modal__foot">
+                <div class="jot__hints">
+                  <span><kbd>↵</kbd> jot it</span>
+                  <span><kbd>⇧↵</kbd> new line</span>
+                  <span><kbd>⌘↵</kbd> new page</span>
+                </div>
+                <div class="modal__foot-actions">
+                  <button class="btn btn--ghost btn--sm" type="button">Cancel</button>
+                  <button class="btn btn--primary btn--sm" type="button"><span class="icon" data-icon="corner-down-left" data-size="13"></span> Jot it</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-label" style="margin-top:1.6rem">Settings</div>
+        <div class="pv-stage pv-stage--settings">
+          <div class="overlay overlay--center">
+            <div class="modal modal--wide" role="dialog" aria-modal="true" aria-label="Settings">
+              <div class="modal__head">
+                <div class="modal__head-copy">
+                  <div class="modal__eyebrow"><span class="icon" data-icon="settings" data-size="12"></span> Preferences</div>
+                  <h2 class="modal__title">Settings</h2>
+                  <p class="modal__sub">Tune the workspace. Appearance and language are stored on this device; your notes and account live on this server.</p>
+                </div>
+                <button class="icon-btn modal__close" type="button" aria-label="Close"><span class="icon" data-icon="x" data-size="16"></span></button>
+              </div>
+
+              <div class="settings">
+                <nav class="settings__nav" aria-label="Settings sections">
+                  <button class="settings-tab is-active" type="button"><span class="icon" data-icon="palette" data-size="14"></span> Appearance</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="user" data-size="14"></span> Account</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="sparkles" data-size="14"></span> AI</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="key" data-size="14"></span> API</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="keyboard" data-size="14"></span> Shortcuts</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="server" data-size="14"></span> Workspace</button>
+                  <button class="settings-tab" type="button"><span class="icon" data-icon="info" data-size="14"></span> About</button>
+                </nav>
+
+                <div class="settings__content">
+                  <div class="settings-group">
+                    <div class="settings-group__title">Theme</div>
+                    <div class="setting-row">
+                      <div class="setting-row__copy">
+                        <div class="setting-row__title">Color mode</div>
+                        <div class="setting-row__desc">Light is the default. System follows your device.</div>
+                      </div>
+                      <div class="segmented">
+                        <button type="button" class="is-active"><span class="icon" data-icon="sun" data-size="12"></span> Light</button>
+                        <button type="button"><span class="icon" data-icon="moon" data-size="12"></span> Dark</button>
+                        <button type="button"><span class="icon" data-icon="monitor" data-size="12"></span> Auto</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-group">
+                    <div class="settings-group__title">Reading &amp; writing</div>
+                    <div class="setting-row">
+                      <div class="setting-row__copy">
+                        <div class="setting-row__title">Page width</div>
+                        <div class="setting-row__desc">Comfortable is tuned for long-form notes.</div>
+                      </div>
+                      <div class="segmented">
+                        <button type="button" class="is-active">Comfortable</button>
+                        <button type="button">Wide</button>
+                      </div>
+                    </div>
+                    <div class="setting-row">
+                      <div class="setting-row__copy">
+                        <div class="setting-row__title">Text size</div>
+                        <div class="setting-row__desc">A little larger helps on high-resolution screens.</div>
+                      </div>
+                      <div class="segmented">
+                        <button type="button" class="is-active">Default</button>
+                        <button type="button">Large</button>
+                      </div>
+                    </div>
+                    <div class="setting-row">
+                      <div class="setting-row__copy">
+                        <div class="setting-row__title">Reduce motion</div>
+                        <div class="setting-row__desc">Turn off interface animation and smooth scrolling.</div>
+                      </div>
+                      <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Reduce motion"></button>
+                    </div>
+                  </div>
+
+                  <div class="settings-group">
+                    <div class="settings-group__title">Layout</div>
+                    <div class="setting-row">
+                      <div class="setting-row__copy">
+                        <div class="setting-row__title">Start with the sidebar hidden</div>
+                        <div class="setting-row__desc">Gives the page more room on smaller laptops.</div>
+                      </div>
+                      <button class="switch is-on" type="button" role="switch" aria-checked="true" aria-label="Start with sidebar hidden"></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal__foot">
+                <div class="modal__foot-hint"><span class="icon" data-icon="check-circle" data-size="12"></span> Preferences save automatically on this device.</div>
+                <div class="modal__foot-actions">
+                  <button class="btn btn--primary btn--sm" type="button">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-label" style="margin-top:1.6rem">Confirmation</div>
+        <div class="pv-stage pv-stage--confirm">
+          <div class="overlay overlay--center">
+            <div class="modal confirm" role="alertdialog" aria-modal="true" aria-label="Move to Trash?">
+              <div class="modal__head">
+                <div class="modal__head-copy">
+                  <div class="modal__eyebrow"><span class="icon" data-icon="alert" data-size="12"></span> Please confirm</div>
+                  <h2 class="modal__title">Move “Design notes” to Trash?</h2>
+                </div>
+                <button class="icon-btn modal__close" type="button" aria-label="Close"><span class="icon" data-icon="x" data-size="16"></span></button>
+              </div>
+              <div class="confirm__body">You can restore it later from Trash. Nothing leaves this server on its own.</div>
+              <div class="confirm__actions">
+                <button class="btn btn--sm" type="button">Cancel</button>
+                <button class="btn btn--sm btn--danger" type="button">Move to Trash</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-grid pv-grid--2" style="margin-top:1rem">
+          <div>
+            <div class="pv-label">Toasts</div>
+            <div class="pv-toast-stage">
+              <div class="toasts">
+                <div class="toast"><span class="icon" data-icon="check-circle" data-size="14"></span> Page saved <button class="toast__action" type="button">Undo</button></div>
+                <div class="toast"><span class="icon" data-icon="check-circle" data-size="14"></span> Template applied</div>
+                <div class="toast toast--error"><span class="icon" data-icon="alert" data-size="14"></span> Could not reach the server <button class="toast__action" type="button">Retry</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="pv-label">Offline banner</div>
+            <div class="pv-banner-frame">
+              <div class="offline-banner">
+                <span class="icon" data-icon="cloud-off" data-size="13"></span>
+                Offline — showing the last synced copy. Changes will retry.
+              </div>
+              <header class="topbar">
+                <div class="topbar__left">
+                  <button class="icon-btn sidebar-toggle" type="button" aria-label="Open navigation"><span class="icon" data-icon="panel-left" data-size="16"></span></button>
+                  <nav class="crumbs" aria-label="Breadcrumb">
+                    <button class="crumbs__item" type="button">Workspace</button>
+                    <span class="crumbs__sep">/</span>
+                    <span class="crumbs__item crumbs__item--current truncate">Design notes</span>
+                  </nav>
+                </div>
+                <div class="topbar__right">
+                  <span class="save-state save-state--error"><span class="icon" data-icon="cloud-off" data-size="13"></span><span>Offline</span></span>
+                  <button class="icon-btn" type="button" title="Settings"><span class="icon" data-icon="settings" data-size="16"></span></button>
+                </div>
+              </header>
+              <div style="padding:1rem 1.1rem;background:var(--surface-subtle)">
+                <div class="skeleton" style="height:12px;width:58%;margin-bottom:.6rem"></div>
+                <div class="skeleton" style="height:10px;width:84%;margin-bottom:.45rem"></div>
+                <div class="skeleton" style="height:10px;width:71%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ================================================== 09 states -->
+      <section class="pv-section" id="states">
+        <div class="pv-kicker">09 · States</div>
+        <h2>Empty, loading &amp; startup</h2>
+        <p class="pv-section__desc">
+          Quiet states are still designed states. Illustrations stay small, copy stays human, and loading uses the same
+          warm skeleton shimmer as the rest of the workspace.
+        </p>
+
+        <div class="pv-state-grid">
+          <div class="pv-state">
+            <div class="pv-state__label">Trash · empty</div>
+            <div class="empty-state">
+              <img src="../web/assets/illustrations/empty-page.svg" alt="">
+              <h2>Trash is empty.</h2>
+              <p>Pages you move here will wait for you, just in case.</p>
+              <button class="btn" type="button"><span class="icon" data-icon="arrow-left" data-size="13"></span> Back home</button>
+            </div>
+          </div>
+
+          <div class="pv-state">
+            <div class="pv-state__label">Page · missing</div>
+            <div class="empty-state">
+              <img src="../web/assets/illustrations/not-found.svg" alt="">
+              <h2>This page slipped away.</h2>
+              <p>It may have been moved to Trash or deleted from another device.</p>
+              <button class="btn" type="button"><span class="icon" data-icon="arrow-left" data-size="13"></span> Back to workspace</button>
+            </div>
+          </div>
+
+          <div class="pv-state">
+            <div class="pv-state__label">Editor · loading</div>
+            <div class="pv-skeleton-card" style="width:100%">
+              <div class="skeleton" style="height:9px;width:180px"></div>
+              <div class="skeleton" style="height:36px;width:64%;margin-top:.5rem"></div>
+              <div class="skeleton" style="height:12px;width:240px;margin-top:.4rem"></div>
+              <div class="skeleton" style="height:14px;width:92%;margin-top:1.2rem"></div>
+              <div class="skeleton" style="height:14px;width:78%"></div>
+              <div class="skeleton" style="height:14px;width:85%"></div>
+              <div class="skeleton" style="height:13px;width:44%;margin-top:.8rem"></div>
+              <div class="skeleton" style="height:13px;width:60%"></div>
+            </div>
+          </div>
+
+          <div class="pv-state" style="padding:0;overflow:hidden">
+            <div class="pv-state__label" style="padding-top:1rem">Boot</div>
+            <div class="pv-boot-frame" style="width:100%;border:0;border-radius:0">
+              <div class="boot">
+                <img src="../web/assets/brand/jotxt-symbol.svg" alt="">
+                <span>Just jot it down</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-state">
+            <div class="pv-state__label">Home · nothing yet</div>
+            <div class="empty-state">
+              <h2>Nothing here yet.</h2>
+              <p>Tap + to jot something down, or start from a quiet template.</p>
+              <button class="btn btn--primary" type="button"><span class="icon" data-icon="plus" data-size="13"></span> Start a page</button>
+            </div>
+          </div>
+
+          <div class="pv-state">
+            <div class="pv-state__label">Palette · no results</div>
+            <div class="palette" style="max-width:100%;box-shadow:none">
+              <div class="palette__empty">
+                <img src="../web/assets/illustrations/not-found.svg" alt="">
+                <p>No pages match “quarterly”.</p>
+                <span>Try a different word, or start a new page from the command list.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== 10 languages -->
+      <section class="pv-section" id="languages">
+        <div class="pv-kicker">10 · Languages</div>
+        <h2>One interface, five languages</h2>
+        <p class="pv-section__desc">
+          The interface chrome is translated into English, Simplified and Traditional Chinese, Japanese, and Korean.
+          Page titles, notes, and tags are never rewritten. Switch the sample to preview the same screen in each locale.
+        </p>
+
+        <div class="pv-canvas pv-lang">
+          <div class="pv-lang__bar">
+            <div class="pv-lang__tabs" role="tablist" aria-label="Preview language">
+              <button class="chip is-active" type="button" role="tab" aria-selected="true" data-lang="en">English</button>
+              <button class="chip" type="button" role="tab" aria-selected="false" data-lang="zh-CN">简体中文</button>
+              <button class="chip" type="button" role="tab" aria-selected="false" data-lang="zh-TW">繁體中文</button>
+              <button class="chip" type="button" role="tab" aria-selected="false" data-lang="ja">日本語</button>
+              <button class="chip" type="button" role="tab" aria-selected="false" data-lang="ko">한국어</button>
+            </div>
+            <span class="pv-lang__note"><span class="dot dot--accent"></span> <span id="langTag">en · interface chrome only</span></span>
+          </div>
+
+          <div class="pv-lang__stage">
+            <div class="pv-lang__app" id="langApp" lang="en" aria-live="polite">
+              <aside class="pv-lang__side">
+                <div class="pv-lang__brand">
+                  <span class="pv-lang__mark">J</span>
+                  <span>
+                    <strong>JOTXT</strong>
+                    <small data-i18n="brandSub">Quick notes · self-hosted</small>
+                  </span>
+                </div>
+                <div class="pv-lang__search">
+                  <span class="icon" data-icon="search" data-size="12"></span>
+                  <span data-i18n="search">Search…</span>
+                  <kbd>⌘K</kbd>
+                </div>
+                <div class="pv-lang__new">
+                  <span class="icon" data-icon="plus" data-size="12"></span>
+                  <span data-i18n="newPage">New page</span>
+                </div>
+                <div class="pv-lang__nav">
+                  <span class="is-active"><span class="icon" data-icon="home" data-size="13"></span><span data-i18n="home">Home</span></span>
+                  <span><span class="icon" data-icon="calendar" data-size="13"></span><span data-i18n="daily">Daily Jots</span></span>
+                  <span><span class="icon" data-icon="layout-template" data-size="13"></span><span data-i18n="templates">Templates</span></span>
+                  <span><span class="icon" data-icon="trash" data-size="13"></span><span data-i18n="trash">Trash</span></span>
+                </div>
+                <div class="pv-lang__pages">
+                  <div class="pv-lang__pages-head"><span data-i18n="pages">Pages</span><span>+</span></div>
+                  <div class="pv-lang__page"><span>◻</span><span>Daily Jots</span></div>
+                  <div class="pv-lang__page"><span>◻</span><span>Reading Notes</span></div>
+                </div>
+                <div class="pv-lang__status">
+                  <span class="dot"></span>
+                  <span data-i18n="saved">Saved to local</span>
+                </div>
+              </aside>
+
+              <div class="pv-lang__main">
+                <div class="pv-lang__top">
+                  <span><span data-i18n="workspace">Workspace</span> / Daily Jots</span>
+                  <span class="pv-lang__save">
+                    <span class="icon" data-icon="check-circle" data-size="11"></span>
+                    <span data-i18n="saved">Saved to local</span>
+                  </span>
+                </div>
+                <div class="pv-lang__doc">
+                  <div class="pv-lang__meta">
+                    <span data-i18n="edited">Edited just now</span>
+                    <span class="sep"></span>
+                    <span data-i18n="byline">75 words · 11 blocks</span>
+                  </div>
+                  <div class="pv-lang__title">Daily Jots</div>
+                  <div class="pv-lang__tools">
+                    <span><span class="icon" data-icon="palette" data-size="12"></span><span data-i18n="addCover">Add cover</span></span>
+                    <span><span class="icon" data-icon="tag" data-size="12"></span><span data-i18n="addTag">Add tag</span></span>
+                    <span><span class="icon" data-icon="zap" data-size="12"></span><span data-i18n="quickJot">Quick jot</span></span>
+                  </div>
+                  <div class="pv-lang__block" data-i18n="placeholder">Write something…</div>
+                  <div class="pv-lang__todo"><span class="todo-check"></span><span>Ship the multilingual preview</span></div>
+                  <div class="pv-lang__hint">
+                    <span class="icon" data-icon="corner-down-left" data-size="11"></span>
+                    <span data-i18n="autosave">Autosaves locally</span>
+                    <span class="sep"></span>
+                    <span data-i18n="exportReady">Markdown export ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pv-lang__glossary">
+              <div class="pv-lang__glossary-head">Interface glossary</div>
+              <div class="pv-lang__table" id="langTable"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="pv-footer">
+    <div class="pv-footer__inner">
+      <div class="pv-footer__brand">
+        <img src="../web/assets/brand/jotxt-symbol.svg" alt="">
+        <span>JOTXT interface preview · static reference, no server required</span>
+      </div>
+      <div class="pv-footer__tag">Just jot it down.</div>
+    </div>
+  </footer>
+
+  <script>
+    const PATHS = {
+menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  "panel-left": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  "panel-right": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  "check-circle": '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+  "chevron-right": '<path d="m9 6 6 6-6 6"/>',
+  "chevron-left": '<path d="m15 6-6 6 6 6"/>',
+  "chevron-up": '<path d="m6 15 6-6 6 6"/>',
+  "more-horizontal": '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  "file-text": '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/>',
+  files: '<path d="M15 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5z"/><path d="M15 2v4h4"/><path d="M5 8v12a2 2 0 0 0 2 2h9"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  "layout-template": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/>',
+  pin: '<path d="M12 17v5"/><path d="M9 10.8 5.6 8.5a2 2 0 0 1-.6-2.8l.9-1.2a1 1 0 0 1 1.3-.3l7.6 4.4a1 1 0 0 1 .4 1.4l-1.3 2.1a2 2 0 0 1-1.2.9l-1.7.4a2 2 0 0 0-1.1.7l-1.5 1.9a1 1 0 0 1-1.5 0l-1.2-1.2a1 1 0 0 1 0-1.5z"/>',
+  "arrow-up-right": '<path d="M7 17 17 7M8 7h9v9"/>',
+  "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  "arrow-left": '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
+  code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>',
+  quote: '<path d="M9 11H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2-1 3.5-3 4"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2-1 3.5-3 4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  "list-ordered": '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 4v3M3 7h2M3 10.5h2L3 13h2M3 16h2v3"/>',
+  todo: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 2.5 2.5L16 9"/>',
+  "heading-1": '<path d="M4 6v12M12 6v12M4 12h8"/><path d="M17 10.5 19 9v9"/>',
+  "heading-2": '<path d="M4 6v12M12 6v12M4 12h8"/><path d="M16.5 10a2 2 0 1 1 3.5 1.3c-.7.8-3.5 3.1-3.5 4.7h4"/>',
+  "heading-3": '<path d="M4 6v12M12 6v12M4 12h8"/><path d="M16.4 9.2A2 2 0 0 1 20 10.3c0 1.1-.8 1.7-1.7 1.7.9 0 1.8.6 1.8 1.8a2 2 0 0 1-3.7 1"/>',
+  text: '<path d="M5 6h14M12 6v13M8 19h8"/>',
+  "message-square": '<path d="M21 15a3 3 0 0 1-3 3H8l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/>',
+  minus: '<path d="M4 12h16"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  grip: '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+  "rotate-ccw": '<path d="M3 4v6h6"/><path d="M3.5 15a8.5 8.5 0 1 0 2-8.5L3 10"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+  lightbulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  sparkles: '<path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="M19 15.5 20 18l2.5 1-2.5 1-1 2.5-1-2.5L15.5 19l2.5-1z"/><path d="M5 3.5 5.8 5.5 8 6.3 5.8 7 5 9l-.8-2L2 6.3l2.2-.8z"/>',
+  server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  alert: '<path d="M10.3 4.2 2.6 17.3A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.7L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  "cloud-off": '<path d="M3 3l18 18"/><path d="M8.5 5.5A5 5 0 0 1 18 8a4 4 0 0 1 2.8 6.8M17 17H7a4 4 0 0 1-.9-7.9"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  "corner-down-left": '<path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>',
+  hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  "file-plus": '<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M12 12v6M9 15h6"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9z"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.5a4.5 4.5 0 0 0 4.5-4.5C22 6.5 17.5 3 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="9.5" cy="6.5" r="1"/><circle cx="14.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l3 3"/>',
+  "hard-drive": '<path d="M3 12h18"/><path d="M5 5h14l3 7v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/><path d="M7 16h.01M11 16h.01"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>',
+  loader: '<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  "maximize-2": '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  "edit-3": '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  "align-left": '<path d="M4 6h16M4 12h10M4 18h14"/>',
+  eye_off: '<path d="m2 2 20 20"/><path d="M6.7 6.7A10.4 10.4 0 0 0 2 12s3.5 7 10 7c1.9 0 3.6-.5 5-1.4M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2"/>',
+  "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  "arrow-down": '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  "arrow-up": '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  "refresh": '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+  "tag": '<path d="M20.6 13.4 12 22l-9-9V4a1 1 0 0 1 1-1h9z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  "heart": '<path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11z"/>',
+  "bar-chart": '<path d="M3 20h18"/><path d="M6 20V10M12 20V4M18 20v-7"/>',
+  "pie-chart": '<path d="M21.2 15.9A9 9 0 1 1 8.1 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  "trending-up": '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    };
+
+    function mountIcon(el) {
+      if (!el || el.dataset.mounted === "true") return;
+      const name = el.dataset.icon;
+      const body = PATHS[name] || PATHS["file-text"];
+      const stroke = el.dataset.stroke || "1.7";
+      const size = el.dataset.size;
+      el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+      if (size) {
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+      }
+      el.dataset.mounted = "true";
+    }
+
+    function mountIcons(root = document) {
+      root.querySelectorAll("[data-icon]").forEach(mountIcon);
+    }
+
+    mountIcons();
+
+    /* multilingual preview */
+    const LANG_STRINGS = {
+      en: {
+        brandSub: "Quick notes · self-hosted",
+        search: "Search…",
+        newPage: "New page",
+        home: "Home",
+        daily: "Daily Jots",
+        templates: "Templates",
+        trash: "Trash",
+        pages: "Pages",
+        workspace: "Workspace",
+        saved: "Saved to local",
+        edited: "Edited just now",
+        byline: "75 words · 11 blocks",
+        addCover: "Add cover",
+        addTag: "Add tag",
+        quickJot: "Quick jot",
+        placeholder: "Write something…",
+        autosave: "Autosaves locally",
+        exportReady: "Markdown export ready",
+        deleteForever: "Delete forever",
+        language: "Language",
+      },
+      "zh-CN": {
+        brandSub: "轻量笔记 · 自托管",
+        search: "搜索…",
+        newPage: "新建页面",
+        home: "主页",
+        daily: "每日随记",
+        templates: "模板",
+        trash: "回收站",
+        pages: "页面",
+        workspace: "工作区",
+        saved: "已保存到本地",
+        edited: "编辑于 刚刚",
+        byline: "75 个词 · 11 个块",
+        addCover: "添加封面",
+        addTag: "添加标签",
+        quickJot: "快速记录",
+        placeholder: "写点什么…",
+        autosave: "自动保存到本地",
+        exportReady: "支持 Markdown 导出",
+        deleteForever: "永久删除",
+        language: "语言",
+      },
+      "zh-TW": {
+        brandSub: "輕量筆記 · 自架設",
+        search: "搜尋…",
+        newPage: "新增頁面",
+        home: "首頁",
+        daily: "每日隨記",
+        templates: "範本",
+        trash: "垃圾桶",
+        pages: "頁面",
+        workspace: "工作區",
+        saved: "已儲存到本機",
+        edited: "編輯於 剛剛",
+        byline: "75 個詞 · 11 個區塊",
+        addCover: "新增封面",
+        addTag: "新增標籤",
+        quickJot: "快速記錄",
+        placeholder: "寫點什麼…",
+        autosave: "自動儲存到本機",
+        exportReady: "支援 Markdown 匯出",
+        deleteForever: "永久刪除",
+        language: "語言",
+      },
+      ja: {
+        brandSub: "クイックノート · セルフホスト",
+        search: "検索…",
+        newPage: "新規ページ",
+        home: "ホーム",
+        daily: "デイリーノート",
+        templates: "テンプレート",
+        trash: "ゴミ箱",
+        pages: "ページ",
+        workspace: "ワークスペース",
+        saved: "ローカルに保存済み",
+        edited: "編集日時 たった今",
+        byline: "75 語 · 11 ブロック",
+        addCover: "カバーを追加",
+        addTag: "タグを追加",
+        quickJot: "クイックメモ",
+        placeholder: "何か書く…",
+        autosave: "ローカルに自動保存",
+        exportReady: "Markdown エクスポート対応",
+        deleteForever: "完全に削除",
+        language: "言語",
+      },
+      ko: {
+        brandSub: "빠른 메모 · 자체 호스팅",
+        search: "검색…",
+        newPage: "새 페이지",
+        home: "홈",
+        daily: "데일리 노트",
+        templates: "템플릿",
+        trash: "휴지통",
+        pages: "페이지",
+        workspace: "워크스페이스",
+        saved: "로컬에 저장됨",
+        edited: "방금 전에 편집됨",
+        byline: "75개 단어 · 11개 블록",
+        addCover: "커버 추가",
+        addTag: "태그 추가",
+        quickJot: "빠른 메모",
+        placeholder: "무엇이든 적어 보세요…",
+        autosave: "로컬에 자동 저장",
+        exportReady: "Markdown 내보내기 지원",
+        deleteForever: "영구 삭제",
+        language: "언어",
+      },
+    };
+
+    const LANG_TAGS = { en: "en", "zh-CN": "zh-Hans", "zh-TW": "zh-Hant", ja: "ja", ko: "ko" };
+    const LANG_NAMES = { en: "English", "zh-CN": "简体中文", "zh-TW": "繁體中文", ja: "日本語", ko: "한국어" };
+    const GLOSSARY = ["search", "newPage", "daily", "templates", "trash", "saved", "quickJot", "deleteForever", "language"];
+    const langApp = document.getElementById("langApp");
+    const langTag = document.getElementById("langTag");
+    const langTable = document.getElementById("langTable");
+    const langButtons = Array.from(document.querySelectorAll("[data-lang]"));
+
+    function renderLangTable() {
+      if (!langTable) return;
+      const header = document.createElement("div");
+      header.className = "pv-lang__row pv-lang__row--head";
+      header.innerHTML = `<span>Key</span>${Object.keys(LANG_TAGS)
+        .map((lang) => `<span data-locale="${lang}">${LANG_NAMES[lang]}</span>`)
+        .join("")}`;
+      langTable.appendChild(header);
+      GLOSSARY.forEach((key) => {
+        const row = document.createElement("div");
+        row.className = "pv-lang__row";
+        row.dataset.key = key;
+        row.innerHTML = `<code>${key}</code>${Object.keys(LANG_TAGS)
+          .map((lang) => `<span data-locale="${lang}">${LANG_STRINGS[lang][key]}</span>`)
+          .join("")}`;
+        langTable.appendChild(row);
+      });
+    }
+
+    function setLang(lang) {
+      const dict = LANG_STRINGS[lang] || LANG_STRINGS.en;
+      const app = document.getElementById("langApp");
+      if (app) {
+        app.querySelectorAll("[data-i18n]").forEach((el) => {
+          const value = dict[el.dataset.i18n];
+          if (value) el.textContent = value;
+        });
+        app.setAttribute("lang", LANG_TAGS[lang] || "en");
+      }
+      if (langTag) langTag.textContent = `${LANG_TAGS[lang] || "en"} · interface chrome only`;
+      langButtons.forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      if (langTable) {
+        langTable.querySelectorAll("[data-locale]").forEach((cell) => {
+          cell.classList.toggle("is-active", cell.dataset.locale === lang);
+        });
+      }
+      try {
+        localStorage.setItem("jotxt-preview-lang", lang);
+      } catch (err) {
+        /* file:// storage may be unavailable */
+      }
+    }
+
+    if (langTable) {
+      renderLangTable();
+      let storedLang = "en";
+      try {
+        storedLang = localStorage.getItem("jotxt-preview-lang") || "en";
+      } catch (err) {
+        /* ignore */
+      }
+      setLang(LANG_STRINGS[storedLang] ? storedLang : "en");
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setLang(btn.dataset.lang));
+      });
+    }
+
+    /* writing activity heatmap */
+    const heatmap = document.getElementById("heatmap");
+    if (heatmap) {
+      const levels = "0210301 1024100 0202031 1032040 0210213 3041002 0130201 2403100 1020304 0210130 3042010 1203021 0310402 2103010 1420103 0301020"
+        .replace(/\s/g, "")
+        .split("")
+        .map(Number);
+      levels.forEach((level, index) => {
+        const cell = document.createElement("span");
+        cell.className = "heatmap__cell";
+        cell.dataset.level = String(level);
+        cell.setAttribute("aria-hidden", "true");
+        cell.title = `Week ${Math.floor(index / 7) + 1} · ${["no notes", "a few words", "a short note", "a good session", "a long session"][level]}`;
+        heatmap.appendChild(cell);
+      });
+    }
+
+    /* icon inventory */
+    const grid = document.getElementById("iconGrid");
+    const iconFilter = document.getElementById("iconFilter");
+    const iconCount = document.getElementById("iconCount");
+    const names = Object.keys(PATHS);
+
+    names.forEach((name) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "pv-icon-cell";
+      cell.dataset.name = name;
+      cell.title = name;
+      cell.innerHTML = `<span class="icon" data-icon="${name}" data-size="18"></span><code>${name}</code>`;
+      grid.appendChild(cell);
+    });
+
+    mountIcons(grid);
+    iconCount.textContent = `${names.length} icons`;
+
+    iconFilter.addEventListener("input", () => {
+      const q = iconFilter.value.trim().toLowerCase();
+      let visible = 0;
+      grid.querySelectorAll(".pv-icon-cell").forEach((cell) => {
+        const match = !q || cell.dataset.name.includes(q);
+        cell.hidden = !match;
+        if (match) visible += 1;
+      });
+      iconCount.textContent = q ? `${visible} of ${names.length} icons` : `${names.length} icons`;
+    });
+
+    /* theme */
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      const icon = themeToggle.querySelector(".icon");
+      icon.dataset.icon = theme === "dark" ? "sun" : "moon";
+      icon.dataset.mounted = "false";
+      icon.innerHTML = "";
+      mountIcon(icon);
+      try {
+        localStorage.setItem("jotxt-preview-theme", theme);
+      } catch (err) {
+        /* file:// storage may be unavailable */
+      }
+    }
+
+    let storedTheme = "light";
+    try {
+      storedTheme = localStorage.getItem("jotxt-preview-theme") || "light";
+    } catch (err) {
+      /* ignore */
+    }
+    if (storedTheme === "dark") setTheme("dark");
+
+    themeToggle.addEventListener("click", () => {
+      setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    /* scroll spy */
+    const tocLinks = Array.from(document.querySelectorAll(".pv-toc a"));
+    const sections = tocLinks
+      .map((link) => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            tocLinks.forEach((link) => {
+              link.classList.toggle("is-active", link.getAttribute("href") === `#${entry.target.id}`);
+            });
+          });
+        },
+        { rootMargin: "-18% 0px -68% 0px", threshold: 0 }
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+  </script>
+</body>
+</html>

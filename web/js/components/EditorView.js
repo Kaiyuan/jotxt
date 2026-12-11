@@ -1,0 +1,837 @@
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
+import AppIcon from "./Icon.js";
+import BlockRow from "./BlockRow.js";
+import SlashMenu from "./SlashMenu.js";
+import { router, navigate } from "../lib/router.js";
+import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
+import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
+import { t } from "../lib/i18n.js";
+import {
+  state,
+  ui,
+  updateTitle,
+  updateBlockText,
+  addBlock,
+  removeBlock,
+  duplicateBlock,
+  moveBlock,
+  setBlockType,
+  toggleBlockChecked,
+  updatePageMeta,
+  updateBlockProps,
+  quickJot,
+  openQuickJot,
+  toast,
+} from "../store.js";
+import {
+  getCaretOffset,
+  hasSelection,
+  insertTextAtCaret,
+  isAtEnd,
+  isAtStart,
+  setCaret,
+  splitAtCaret,
+} from "../lib/caret.js";
+import { copyText } from "../lib/clipboard.js";
+import { api } from "../lib/api.js";
+
+const COVERS = [
+  "/assets/covers/cover-dawn.svg",
+  "/assets/covers/cover-sand.svg",
+  "/assets/covers/cover-graphite.svg",
+];
+
+export default {
+  name: "EditorView",
+  components: { AppIcon, BlockRow, SlashMenu },
+  setup() {
+    const titleEl = ref(null);
+    const tagInputEl = ref(null);
+    const blockMenuEl = ref(null);
+    const addingTag = ref(false);
+    const tagDraft = ref("");
+    const emojiDraft = ref("");
+    const dragIndex = ref(null);
+    const dragOver = ref(null);
+    const uploadingCover = ref(false);
+
+    const slash = reactive({ open: false, index: 0, query: "", top: 0, left: 0, blockIndex: -1 });
+    const blockMenu = reactive({ open: false, index: 0, top: 0, left: 0 });
+    const iconPicker = reactive({ open: false, top: 0, left: 0 });
+    const coverPicker = reactive({ open: false, top: 0, left: 0 });
+
+    const page = computed(() => state.page);
+    const blocks = computed(() => state.blocks);
+    const wordCount = computed(() => countWords(state.blocks.map((b) => b.text)));
+    const showSkeleton = computed(
+      () => state.pageLoading && (!state.page || state.page.id !== router.state.id)
+    );
+    const missing = computed(() => !state.pageLoading && !state.page && Boolean(state.pageError));
+    const headings = computed(() =>
+      state.blocks
+        .filter((b) => ["heading1", "heading2", "heading3"].includes(b.type) && b.text.trim())
+        .map((b) => ({ id: b.id, type: b.type, text: b.text.trim() }))
+    );
+    const filteredCommands = computed(() => filterCommands(slash.query));
+
+    function ordinalFor(index) {
+      let n = 1;
+      for (let i = index - 1; i >= 0; i--) {
+        if (state.blocks[i].type === "numbered") n += 1;
+        else break;
+      }
+      return n;
+    }
+
+    async function focusBlock(id, position = "end") {
+      await nextTick();
+      const el = document.querySelector(`[data-block-id="${id}"] .block-input`);
+      if (el) {
+        el.focus({ preventScroll: false });
+        setCaret(el, position);
+      }
+    }
+
+    function syncActiveBlockText(index, text) {
+      const block = state.blocks[index];
+      if (!block) return;
+      const el = document.querySelector(`[data-block-id="${block.id}"] .block-input`);
+      if (el && document.activeElement === el && el.textContent !== text) {
+        el.textContent = text;
+      }
+    }
+
+    function setTitleText() {
+      if (!titleEl.value) return;
+      const value = state.page?.title || "";
+      if (titleEl.value.textContent !== value) titleEl.value.textContent = value;
+    }
+
+    watch(
+      () => state.page?.id,
+      async () => {
+        await nextTick();
+        setTitleText();
+      },
+      { immediate: true }
+    );
+
+    watch(
+      () => state.page?.title,
+      () => {
+        if (titleEl.value && document.activeElement !== titleEl.value) setTitleText();
+      }
+    );
+
+    watch(
+      () => state.page?.id,
+      () => {
+        slash.open = false;
+        blockMenu.open = false;
+        iconPicker.open = false;
+        coverPicker.open = false;
+        addingTag.value = false;
+      }
+    );
+
+    watch(
+      () => filteredCommands.value.length,
+      () => {
+        if (slash.index >= filteredCommands.value.length) slash.index = 0;
+      }
+    );
+
+    function onTitleInput() {
+      if (!titleEl.value) return;
+      const text = (titleEl.value.innerText || "").replace(/\n+/g, " ").replace(/\u00a0/g, " ");
+      updateTitle(text);
+    }
+
+    function onTitleKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const first = state.blocks[0];
+        if (first) focusBlock(first.id, "start");
+      } else if (event.key === "Escape") {
+        titleEl.value?.blur();
+      }
+    }
+
+    function onTitlePaste(event) {
+      event.preventDefault();
+      const text = (event.clipboardData?.getData("text/plain") || "").replace(/\n+/g, " ");
+      insertTextAtCaret(text);
+      onTitleInput();
+    }
+
+    /* ---------------------------------------------------------------- blocks */
+    function onBlockInput(index, payload) {
+      const text = payload.text;
+      updateBlockText(index, text);
+      const block = state.blocks[index];
+      if (!block) return;
+      if (text.startsWith("/") && !text.includes("\n")) {
+        slash.open = true;
+        slash.blockIndex = index;
+        slash.query = text.slice(1);
+        slash.index = 0;
+        nextTick(() => positionSlash(payload.el));
+      } else if (slash.open && slash.blockIndex === index) {
+        slash.open = false;
+      }
+    }
+
+    function positionSlash(el) {
+      const row = el?.closest(".block-row");
+      if (!row) return;
+      const rect = row.getBoundingClientRect();
+      const width = 320;
+      let left = rect.left;
+      if (window.innerWidth <= 700) left = 12;
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 16));
+      let top = rect.bottom + 8;
+      if (top + 360 > window.innerHeight) top = Math.max(12, rect.top - 356);
+      slash.left = left;
+      slash.top = top;
+    }
+
+    function handleSlashKey(event) {
+      const list = filteredCommands.value;
+      const count = list.length;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        const block = state.blocks[slash.blockIndex];
+        slash.open = false;
+        if (block) {
+          if (block.text.startsWith("/")) updateBlockText(slash.blockIndex, "");
+          syncActiveBlockText(slash.blockIndex, "");
+          focusBlock(block.id, "start");
+        }
+        return true;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (count) slash.index = (slash.index + 1) % count;
+        return true;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (count) slash.index = (slash.index - 1 + count) % count;
+        return true;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        if (count) chooseCommand(list[slash.index]);
+        else slash.open = false;
+        return true;
+      }
+      return false;
+    }
+
+    async function chooseCommand(cmd) {
+      const index = slash.blockIndex;
+      const block = state.blocks[index];
+      if (!block || !cmd) return;
+      slash.open = false;
+      updateBlockText(index, "");
+      syncActiveBlockText(index, "");
+      setBlockType(index, cmd.type);
+      if (cmd.type === "divider") {
+        const id = addBlock(index + 1, { type: "text" });
+        focusBlock(id, "start");
+      } else {
+        focusBlock(block.id, "start");
+      }
+    }
+
+    function applyMarkdownShortcut(event, el, index) {
+      if (event.key !== " " || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
+      const block = state.blocks[index];
+      if (!block) return false;
+      const offset = getCaretOffset(el);
+      const text = el.textContent || "";
+      if (offset !== text.length || text !== block.text) return false;
+      const type = MARKDOWN_PREFIXES[text];
+      if (!type) return false;
+      event.preventDefault();
+      updateBlockText(index, "");
+      syncActiveBlockText(index, "");
+      setBlockType(index, type);
+      focusBlock(block.id, "start");
+      return true;
+    }
+
+    function onBlockKeydown(event, el, index) {
+      if (event.isComposing) return;
+      if (slash.open && slash.blockIndex === index) {
+        if (handleSlashKey(event)) return;
+      }
+      if (applyMarkdownShortcut(event, el, index)) return;
+
+      const block = state.blocks[index];
+      if (!block) return;
+
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && block.type === "todo") {
+        event.preventDefault();
+        toggleBlockChecked(index);
+        return;
+      }
+
+      if (event.key === "Enter" && !event.shiftKey && block.type !== "code") {
+        event.preventDefault();
+        insertAfterCaret(index, el);
+        return;
+      }
+
+      if (event.key === "Backspace" && !hasSelection(el) && isAtStart(el)) {
+        if (index === 0) return;
+        const previous = state.blocks[index - 1];
+        if (!previous) return;
+        event.preventDefault();
+        const current = state.blocks[index];
+        if (!current.text && previous.type !== "divider") {
+          removeBlock(index);
+          focusBlock(previous.id, "end");
+          return;
+        }
+        if (previous.type === "divider") return;
+        const before = previous.text;
+        const merged = before + current.text;
+        updateBlockText(index - 1, merged);
+        removeBlock(index);
+        focusBlock(previous.id, before.length);
+        return;
+      }
+
+      if (event.key === "ArrowUp" && isAtStart(el) && index > 0) {
+        event.preventDefault();
+        focusBlock(state.blocks[index - 1].id, "end");
+        return;
+      }
+
+      if (event.key === "ArrowDown" && isAtEnd(el) && index < state.blocks.length - 1) {
+        event.preventDefault();
+        focusBlock(state.blocks[index + 1].id, "start");
+        return;
+      }
+
+      if (event.key === "Escape") {
+        blockMenu.open = false;
+        iconPicker.open = false;
+        coverPicker.open = false;
+      }
+    }
+
+    function insertAfterCaret(index, el) {
+      const block = state.blocks[index];
+      const isEmptyList = !block.text.trim() && ["bullet", "numbered", "todo", "quote"].includes(block.type);
+      if (isEmptyList) {
+        setBlockType(index, "text");
+        focusBlock(block.id, "start");
+        return;
+      }
+      const { before, after } = splitAtCaret(el);
+      if (before !== block.text) updateBlockText(index, before);
+      let nextType = "text";
+      if (["bullet", "numbered", "todo"].includes(block.type)) nextType = block.type;
+      const id = addBlock(index + 1, { type: nextType, text: after });
+      focusBlock(id, "start");
+    }
+
+    function addBlockAtEnd() {
+      const last = state.blocks[state.blocks.length - 1];
+      const id = addBlock(state.blocks.length, { type: "text" });
+      focusBlock(id, "start");
+      if (last && last.type === "divider") focusBlock(id, "start");
+    }
+
+    function addBlockAfter(index) {
+      const block = state.blocks[index];
+      const id = addBlock(index + 1, { type: "text" });
+      focusBlock(id, "start");
+      if (block?.type === "callout" && !block.text) {
+        /* keep the callout intact */
+      }
+    }
+
+    function onBlockToggle(index) {
+      toggleBlockChecked(index);
+    }
+
+    /* ---------------------------------------------------------------- menus */
+    function openBlockMenu(event, index) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      blockMenu.open = true;
+      blockMenu.index = index;
+      blockMenu.left = Math.max(8, Math.min(rect.right + 4, window.innerWidth - 210));
+      blockMenu.top = Math.max(8, Math.min(rect.top, window.innerHeight - 230));
+    }
+
+    async function copyBlock() {
+      const block = state.blocks[blockMenu.index];
+      blockMenu.open = false;
+      if (!block) return;
+      const ok = await copyText(block.text || "");
+      toast(ok ? t("toast.blockCopied") : t("toast.nothingToCopy"), { timeout: 1500 });
+    }
+
+    function duplicateCurrentBlock() {
+      const id = duplicateBlock(blockMenu.index);
+      blockMenu.open = false;
+      if (id) focusBlock(id, "end");
+    }
+
+    function deleteCurrentBlock() {
+      const index = blockMenu.index;
+      blockMenu.open = false;
+      removeBlock(index);
+      const at = state.blocks[Math.min(index, state.blocks.length - 1)];
+      if (at) focusBlock(at.id, "end");
+    }
+
+    function moveCurrent(direction) {
+      const to = blockMenu.index + direction;
+      if (to < 0 || to >= state.blocks.length) return;
+      const id = state.blocks[blockMenu.index].id;
+      moveBlock(blockMenu.index, to);
+      blockMenu.open = false;
+      focusBlock(id, "end");
+    }
+
+    /* ---------------------------------------------------------------- drag + drop */
+    function onDragStart(index) {
+      dragIndex.value = index;
+      dragOver.value = index;
+    }
+
+    function onDragOver(index) {
+      if (dragIndex.value === null) return;
+      dragOver.value = index;
+    }
+
+    function onDrop(index) {
+      if (dragIndex.value === null) return;
+      const from = dragIndex.value;
+      const to = index > from ? index - 1 : index;
+      if (from !== to) moveBlock(from, to);
+      dragIndex.value = null;
+      dragOver.value = null;
+    }
+
+    function onDragEnd() {
+      dragIndex.value = null;
+      dragOver.value = null;
+    }
+
+    /* ---------------------------------------------------------------- pickers */
+    function openIconPicker(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      iconPicker.open = !iconPicker.open;
+      iconPicker.left = Math.max(8, Math.min(rect.left, window.innerWidth - 280));
+      iconPicker.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 300));
+    }
+
+    function chooseEmoji(emoji) {
+      updatePageMeta({ icon: emoji });
+      iconPicker.open = false;
+      emojiDraft.value = "";
+    }
+
+    function openCoverPicker(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      coverPicker.open = !coverPicker.open;
+      coverPicker.left = Math.max(8, Math.min(rect.left - 120, window.innerWidth - 300));
+      coverPicker.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 230));
+    }
+
+    function chooseCover(cover) {
+      updatePageMeta({ cover });
+      coverPicker.open = false;
+    }
+
+    async function uploadCover(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      uploadingCover.value = true;
+      try {
+        const res = await api.upload(file);
+        chooseCover(res.url);
+        toast(t("editor.coverUploaded"));
+      } catch (err) {
+        toast(err.message || t("editor.coverUploadFailed"), { type: "error" });
+      } finally {
+        uploadingCover.value = false;
+        event.target.value = "";
+      }
+    }
+
+    /* ---------------------------------------------------------------- tags */
+    async function startTag() {
+      addingTag.value = true;
+      await nextTick();
+      tagInputEl.value?.focus();
+    }
+
+    function commitTag() {
+      const raw = tagDraft.value.trim().replace(/^#/, "").replace(/\s+/g, "-");
+      if (raw && page.value && !(page.value.tags || []).includes(raw)) {
+        updatePageMeta({ tags: [...(page.value.tags || []), raw] });
+      }
+      tagDraft.value = "";
+      addingTag.value = false;
+    }
+
+    function cancelTag() {
+      tagDraft.value = "";
+      addingTag.value = false;
+    }
+
+    function removeTag(tag) {
+      if (!page.value) return;
+      updatePageMeta({ tags: (page.value.tags || []).filter((t) => t !== tag) });
+    }
+
+    /* ---------------------------------------------------------------- misc */
+    function scrollToBlock(id) {
+      const row = document.querySelector(`[data-block-id="${id}"]`);
+      row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function goHome() {
+      navigate("/");
+    }
+
+    function onDocumentPointer(event) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (blockMenu.open && !target.closest(".block-menu") && !target.closest(".gutter-btn--drag")) {
+        blockMenu.open = false;
+      }
+      if (iconPicker.open && !target.closest(".icon-pop") && !target.closest(".page-icon-btn") && !target.closest(".tool-icon")) {
+        iconPicker.open = false;
+      }
+      if (coverPicker.open && !target.closest(".cover-pop") && !target.closest(".cover-trigger")) {
+        coverPicker.open = false;
+      }
+      if (slash.open) {
+        const row = target.closest(".block-row");
+        const slashBlockId = state.blocks[slash.blockIndex]?.id;
+        if (!target.closest(".slash-menu") && (!row || row.dataset.blockId !== slashBlockId)) {
+          slash.open = false;
+        }
+      }
+    }
+
+    onMounted(async () => {
+      document.addEventListener("pointerdown", onDocumentPointer);
+      if (ui.focusTitle) {
+        ui.focusTitle = false;
+        await nextTick();
+        if (titleEl.value && !state.page?.title) {
+          titleEl.value.focus();
+          setCaret(titleEl.value, "end");
+        }
+      }
+    });
+    onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocumentPointer));
+
+    return {
+      state,
+      ui,
+      router,
+      page,
+      blocks,
+      wordCount,
+      showSkeleton,
+      missing,
+      headings,
+      titleEl,
+      tagInputEl,
+      blockMenuEl,
+      addingTag,
+      tagDraft,
+      emojiDraft,
+      dragIndex,
+      dragOver,
+      uploadingCover,
+      slash,
+      blockMenu,
+      iconPicker,
+      coverPicker,
+      filteredCommands,
+      COVERS,
+      EMOJI_CHOICES,
+      BLOCK_LABEL_KEYS,
+      ordinalFor,
+      focusBlock,
+      onTitleInput,
+      onTitleKeydown,
+      onTitlePaste,
+      onBlockInput,
+      onBlockKeydown,
+      handleSlashKey,
+      chooseCommand,
+      addBlockAtEnd,
+      addBlockAfter,
+      onBlockToggle,
+      updateBlockProps,
+      openBlockMenu,
+      copyBlock,
+      duplicateCurrentBlock,
+      deleteCurrentBlock,
+      moveCurrent,
+      onDragStart,
+      onDragOver,
+      onDrop,
+      onDragEnd,
+      openIconPicker,
+      chooseEmoji,
+      openCoverPicker,
+      chooseCover,
+      uploadCover,
+      startTag,
+      commitTag,
+      cancelTag,
+      removeTag,
+      scrollToBlock,
+      goHome,
+      quickJot,
+      openQuickJot,
+      toast,
+      navigate,
+      formatLongDate,
+      formatRelative,
+      plural,
+      setCaret,
+      t,
+    };
+  },
+  template: `
+<div class="editor view" v-if="page && !showSkeleton">
+  <div class="cover" v-if="page.cover">
+    <img :src="page.cover" alt="">
+    <div class="cover__actions">
+      <button class="cover__btn cover-trigger" type="button" @click.stop="openCoverPicker">
+        <AppIcon name="palette" :size="12" /> {{ t('editor.changeCover') }}
+      </button>
+      <button class="cover__btn" type="button" @click="chooseCover('')">
+        <AppIcon name="x" :size="12" /> {{ t('common.remove') }}
+      </button>
+    </div>
+  </div>
+
+  <div class="editor__inner">
+    <div class="editor__header">
+      <div class="editor__meta-line">
+        <span>{{ formatLongDate(page.createdAt) }}</span>
+        <span class="dot"></span>
+        <span>{{ t('editor.edited', { time: formatRelative(page.updatedAt) }) }}</span>
+        <div class="tags">
+          <button v-for="tag in (page.tags || [])" :key="tag" class="tag tag--removable" type="button" :title="t('editor.removeTag', { tag })" @click="removeTag(tag)">
+            #{{ tag }}
+            <AppIcon name="x" :size="9" />
+          </button>
+          <input
+            v-if="addingTag"
+            ref="tagInputEl"
+            v-model="tagDraft"
+            class="tag tag-input"
+            :placeholder="t('editor.tagPlaceholder')"
+            :aria-label="t('editor.addTag')"
+            @keydown.enter.prevent="commitTag"
+            @keydown.esc.prevent="cancelTag"
+            @blur="commitTag"
+          >
+          <button v-else class="tag tag--add" type="button" @click="startTag">+ {{ t('editor.addTag') }}</button>
+        </div>
+      </div>
+
+      <div class="editor__title-row">
+        <button class="page-icon-btn" :class="{ 'page-icon-btn--empty': !page.icon }" type="button" :title="t('editor.changeIcon')" @click.stop="openIconPicker">
+          <template v-if="page.icon">{{ page.icon }}</template>
+          <AppIcon v-else name="plus" :size="14" />
+        </button>
+        <h1
+          ref="titleEl"
+          class="page-title"
+          contenteditable="true"
+          spellcheck="false"
+          role="textbox"
+          :aria-label="t('editor.pageTitle')"
+          @input="onTitleInput"
+          @keydown="onTitleKeydown"
+          @paste="onTitlePaste"
+        ></h1>
+      </div>
+
+      <div class="editor__byline">
+        <span>{{ plural(wordCount, 'word') }}</span>
+        <span class="sep"></span>
+        <span>{{ plural(blocks.length, 'block') }}</span>
+        <span class="sep"></span>
+        <span>{{ page.updatedAt ? t('editor.updated', { time: formatRelative(page.updatedAt) }) : t('editor.createdNow') }}</span>
+      </div>
+
+      <div class="editor__toolbar" :class="{ 'is-visible': !page.cover }">
+        <button class="tool-btn cover-trigger" type="button" @click.stop="openCoverPicker">
+          <AppIcon name="palette" :size="13" /> {{ page.cover ? t('editor.changeCover') : t('editor.addCover') }}
+        </button>
+        <button v-if="!page.icon" class="tool-btn tool-icon" type="button" @click.stop="openIconPicker">
+          <AppIcon name="sparkles" :size="13" /> {{ t('editor.addIcon') }}
+        </button>
+        <button class="tool-btn" type="button" @click="startTag">
+          <AppIcon name="tag" :size="13" /> {{ t('editor.addTag') }}
+        </button>
+        <button class="tool-btn" type="button" @click="openQuickJot()">
+          <AppIcon name="zap" :size="13" /> {{ t('editor.quickJot') }}
+        </button>
+        <button class="tool-btn" type="button" @click="ui.aiOpen = true">
+          <AppIcon name="sparkles" :size="13" /> {{ t('editor.aiAssist') }}
+        </button>
+      </div>
+
+      <div class="block-list" :data-block-count="blocks.length">
+        <BlockRow
+          v-for="(block, index) in blocks"
+          :key="block.id"
+          :block="block"
+          :index="index"
+          :ordinal="ordinalFor(index)"
+          :menu-open="blockMenu.open && blockMenu.index === index"
+          :is-dragging="dragIndex === index"
+          :is-drop-target="dragOver === index && dragIndex !== null && dragIndex !== index"
+          @input="onBlockInput(index, $event)"
+          @keydown="onBlockKeydown($event, $event.target, index)"
+          @props="updateBlockProps(index, $event)"
+          @toggle="onBlockToggle(index)"
+          @add-after="addBlockAfter(index)"
+          @menu="openBlockMenu($event, index)"
+          @drag-start="onDragStart(index)"
+          @drag-over="onDragOver(index)"
+          @drop="onDrop(index)"
+          @drag-end="onDragEnd"
+        />
+        <button class="editor__add" type="button" @click="addBlockAtEnd">
+          <AppIcon name="plus" :size="14" /> {{ t('editor.addBlock') }}
+        </button>
+      </div>
+
+      <div class="editor__footer">
+        <div class="foot-left">
+          <span class="save-hint"><AppIcon name="check-circle" :size="12" /> {{ t('editor.autosave') }}</span>
+          <span class="dot"></span>
+          <span>{{ t('editor.exportReady') }}</span>
+        </div>
+        <div class="foot-right">
+          <span>{{ page.tags?.length ? '#' + page.tags.join(' #') : t('common.noTags') }}</span>
+          <span class="dot"></span>
+          <span>JOTXT v{{ state.meta.version || '1.2.0' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <SlashMenu
+    v-if="slash.open"
+    :commands="filteredCommands"
+    :active-index="slash.index"
+    :position="{ top: slash.top, left: slash.left }"
+    @select="chooseCommand"
+    @hover="slash.index = $event"
+  />
+
+  <div v-if="blockMenu.open" ref="blockMenuEl" class="block-menu" :style="{ top: blockMenu.top + 'px', left: blockMenu.left + 'px' }">
+    <div class="block-menu__label">{{ blocks[blockMenu.index]?.type ? t(BLOCK_LABEL_KEYS[blocks[blockMenu.index].type]) : t('editor.blockMenu') }}</div>
+    <button class="block-menu__item" type="button" @click="duplicateCurrentBlock">
+      <AppIcon name="files" :size="13" /> {{ t('editor.duplicate') }}
+    </button>
+    <button class="block-menu__item" type="button" @click="copyBlock">
+      <AppIcon name="copy" :size="13" /> {{ t('editor.copyText') }}
+    </button>
+    <button class="block-menu__item" type="button" @click="moveCurrent(-1)">
+      <AppIcon name="arrow-up" :size="13" /> {{ t('editor.moveUp') }}
+    </button>
+    <button class="block-menu__item" type="button" @click="moveCurrent(1)">
+      <AppIcon name="arrow-down" :size="13" /> {{ t('editor.moveDown') }}
+    </button>
+    <div class="menu-divider"></div>
+    <button class="block-menu__item block-menu__item--danger" type="button" @click="deleteCurrentBlock">
+      <AppIcon name="trash" :size="13" /> {{ t('editor.deleteBlock') }}
+    </button>
+  </div>
+
+  <div v-if="iconPicker.open" class="icon-pop" :style="{ top: iconPicker.top + 'px', left: iconPicker.left + 'px' }">
+    <div class="icon-pop__head"><span>{{ t('editor.pageIcon') }}</span><button type="button" class="icon-btn" style="width:1.4rem;height:1.4rem" @click="iconPicker.open = false"><AppIcon name="x" :size="12" /></button></div>
+    <div class="icon-grid">
+      <button v-for="emoji in EMOJI_CHOICES" :key="emoji" class="icon-cell" type="button" @click="chooseEmoji(emoji)">{{ emoji }}</button>
+    </div>
+    <div class="icon-pop__custom">
+      <input v-model="emojiDraft" maxlength="4" :placeholder="t('editor.emojiPlaceholder')" :aria-label="t('editor.customIcon')">
+      <button class="btn btn--sm" type="button" @click="chooseEmoji(emojiDraft || '◻')">{{ t('editor.use') }}</button>
+    </div>
+  </div>
+
+  <div v-if="coverPicker.open" class="cover-pop" :style="{ top: coverPicker.top + 'px', left: coverPicker.left + 'px' }">
+    <div class="icon-pop__head"><span>{{ t('editor.cover') }}</span><button type="button" class="icon-btn" style="width:1.4rem;height:1.4rem" @click="coverPicker.open = false"><AppIcon name="x" :size="12" /></button></div>
+    <div class="cover-pop__grid">
+      <button v-for="cover in COVERS" :key="cover" class="cover-pop__item" type="button" @click="chooseCover(cover)">
+        <img :src="cover" alt="">
+      </button>
+    </div>
+    <button class="cover-pop__none" type="button" @click="chooseCover('')">
+      <AppIcon name="x" :size="12" /> {{ t('editor.noCover') }}
+    </button>
+    <label class="cover-pop__upload">
+      <AppIcon name="plus" :size="12" /> {{ uploadingCover ? t('editor.uploadingCover') : t('editor.uploadCover') }}
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden @change="uploadCover">
+    </label>
+  </div>
+
+  <aside v-if="headings.length > 2" class="outline" :aria-label="t('editor.outline')">
+    <div class="outline__label">{{ t('editor.outline') }}</div>
+    <button
+      v-for="heading in headings"
+      :key="heading.id"
+      class="outline__link"
+      :class="{ 'outline__link--h2': heading.type === 'heading2', 'outline__link--h3': heading.type === 'heading3' }"
+      type="button"
+      @click="scrollToBlock(heading.id)"
+    >{{ heading.text }}</button>
+  </aside>
+</div>
+
+<div v-else-if="showSkeleton" class="editor view editor--loading">
+  <div class="editor__inner">
+    <div style="padding-top:2.4rem">
+      <div class="skeleton" style="height:10px;width:180px;margin-bottom:1.6rem"></div>
+      <div class="skeleton" style="height:42px;width:62%;margin-bottom:.8rem"></div>
+      <div class="skeleton" style="height:14px;width:240px;margin-bottom:2.4rem"></div>
+      <div class="skeleton" style="height:16px;width:90%;margin-bottom:.7rem"></div>
+      <div class="skeleton" style="height:16px;width:78%;margin-bottom:.7rem"></div>
+      <div class="skeleton" style="height:16px;width:84%;margin-bottom:2rem"></div>
+      <div class="skeleton" style="height:15px;width:40%;margin-bottom:.7rem"></div>
+      <div class="skeleton" style="height:15px;width:60%;margin-bottom:.7rem"></div>
+    </div>
+  </div>
+</div>
+
+<div v-else-if="missing" class="view" style="overflow-y:auto">
+  <div class="empty-state" style="height:100%;min-height:60vh">
+    <img src="/assets/illustrations/not-found.svg" alt="">
+    <h2>{{ t('editor.missingTitle') }}</h2>
+    <p>{{ state.pageError || t('editor.missingBody') }}</p>
+    <button class="btn" type="button" @click="goHome">
+      <AppIcon name="arrow-left" :size="13" /> {{ t('editor.back') }}
+    </button>
+  </div>
+</div>
+`,
+};

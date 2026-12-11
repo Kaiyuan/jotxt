@@ -1,0 +1,143 @@
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "PingFang TC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK HK", "Noto Sans KR", "Microsoft YaHei", "Microsoft JhengHei", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --charcoal: #171717;
+  --beige: #d9b994;
+  --ivory: #f5f3ef;
+  --gray: #d9d9d9;
+  --silver: #eceae6;
+
+  --bg: #ffffff;
+  --bg-subtle: #f2efe9;
+  --sidebar: #f2efe9;
+  --surface: #ffffff;
+  --surface-subtle: #faf8f4;
+  --surface-hover: #ede9e2;
+  --surface-active: #e5dfd4;
+  --surface-sunken: #efebe4;
+
+  --ink: #1b1a18;
+  --ink-soft: #46413a;
+  --muted: #7a7369;
+  --faint: #a59d91;
+  --line: #e4dfd6;
+  --line-strong: #d2cabd;
+
+  --accent: #d9b994;
+  --accent-strong: #b78b57;
+  --accent-soft: #f3e7d7;
+  --accent-softer: #f8f1e7;
+  --accent-ink: #5b4326;
+
+  --danger: #b4543f;
+  --danger-soft: #f6e4df;
+  --success: #4f7a5b;
+  --success-soft: #e4eee5;
+  --info: #4e6f86;
+
+  --chart-1: #b78b57;
+  --chart-2: #d9b994;
+  --chart-3: #4e6f86;
+  --chart-4: #d2cabd;
+
+  --code-bg: #1d1b18;
+  --code-ink: #f1ece3;
+  --code-line: #33302b;
+
+  --selection: #eadcc7;
+
+  --shadow-xs: 0 1px 2px rgb(23 23 23 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(23 23 23 / 0.07), 0 6px 18px -8px rgb(23 23 23 / 0.12);
+  --shadow-md: 0 2px 6px rgb(23 23 23 / 0.06), 0 18px 44px -18px rgb(23 23 23 / 0.22);
+  --shadow-lg: 0 4px 12px rgb(23 23 23 / 0.08), 0 36px 80px -24px rgb(23 23 23 / 0.3);
+
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-full: 999px;
+
+  --sidebar-w: 282px;
+  --topbar-h: 56px;
+  --editor-w: 748px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 140ms;
+  --base: 190ms;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #131211;
+  --bg-subtle: #171614;
+  --sidebar: #171614;
+  --surface: #1e1c19;
+  --surface-subtle: #23211d;
+  --surface-hover: #2a2722;
+  --surface-active: #342f28;
+  --surface-sunken: #1a1816;
+
+  --ink: #f2eee7;
+  --ink-soft: #d6d0c5;
+  --muted: #9e9588;
+  --faint: #6f675c;
+  --line: #2e2a25;
+  --line-strong: #3d372f;
+
+  --accent: #d9b994;
+  --accent-strong: #e8cdaa;
+  --accent-soft: #2f2720;
+  --accent-softer: #26211c;
+  --accent-ink: #eed8ba;
+
+  --danger: #e08a74;
+  --danger-soft: #35231e;
+  --success: #8fb797;
+  --success-soft: #202c22;
+  --info: #8bacbf;
+
+  --chart-1: #e8cdaa;
+  --chart-2: #d9b994;
+  --chart-3: #8bacbf;
+  --chart-4: #3d372f;
+
+  --code-bg: #0d0c0b;
+  --code-ink: #ece6db;
+  --code-line: #2a2723;
+
+  --selection: #4a3d2e;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.35), 0 6px 18px -8px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -18px rgb(0 0 0 / 0.65);
+  --shadow-lg: 0 4px 12px rgb(0 0 0 / 0.4), 0 36px 80px -24px rgb(0 0 0 / 0.7);
+
+  color-scheme: dark;
+}
+
+html[data-density="wide"] {
+  --editor-w: 920px;
+}
+
+html[data-text="large"] {
+  font-size: 17px;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

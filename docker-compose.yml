@@ -1,0 +1,24 @@
+services:
+  jotxt:
+    build:
+      context: .
+    image: jotxt:local
+    # Defaults are 58680:58680 and ./data:/data; the installer can override them.
+    ports:
+      - "${JOTXT_PORT:-58680}:58680"
+    volumes:
+      - "${JOTXT_DATA_DIR:-./data}:/data"
+    environment:
+      JOTXT_ADDR: ":58680"
+      JOTXT_DATA_DIR: /data
+      JOTXT_DB: /data/jotxt.db
+    # Run as the host user so the bind-mounted ./data directory stays writable
+    # on Linux. Override JOTXT_UID/JOTXT_GID if needed; the installer sets them.
+    user: "${JOTXT_UID:-1000}:${JOTXT_GID:-1000}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:58680/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
