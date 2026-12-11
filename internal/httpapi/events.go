@@ -66,6 +66,11 @@ func (h *eventHub) broadcast(userID, origin string, payload any) {
 
 func (a *API) events(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
+	identity := identityFrom(r)
+	sessionToken := ""
+	if identity != nil {
+		sessionToken = identity.SessionToken
+	}
 	clientID := r.URL.Query().Get("clientId")
 	client := a.hub.subscribe(u.ID, clientID)
 	defer a.hub.unsubscribe(u.ID, client)
@@ -88,6 +93,7 @@ func (a *API) events(w http.ResponseWriter, r *http.Request) {
 
 	ticker := time.NewTicker(20 * time.Second)
 	defer ticker.Stop()
+	beats := 0
 	for {
 		select {
 		case data, ok := <-client.ch:
@@ -99,6 +105,12 @@ func (a *API) events(w http.ResponseWriter, r *http.Request) {
 			}
 			flusher.Flush()
 		case <-ticker.C:
+			beats++
+			if sessionToken != "" && beats%3 == 0 {
+				if _, err := a.Store.UserBySession(sessionToken); err != nil {
+					return
+				}
+			}
 			if _, err := fmt.Fprint(w, ": keepalive\n\n"); err != nil {
 				return
 			}
