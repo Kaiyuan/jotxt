@@ -46,7 +46,9 @@ $RECYCLE.BIN/
 .DS_Store
 .AppleDouble
 .LSOverride
-Icon?
+# Custom folder icon is "Icon" plus a carriage return. Using "Icon?" here
+# would also match every "icons/" directory on case-insensitive checkouts.
+Icon[[:cntrl:]]
 ._*
 .Spotlight-V100
 .Trashes

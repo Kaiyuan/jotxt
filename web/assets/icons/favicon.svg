@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <style>
+    .bg { fill: #171717; }
+    .stroke { fill: #F5F3EF; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #F5F3EF; }
+      .stroke { fill: #171717; }
+    }
+  </style>
+  <rect width="256" height="256" rx="58" class="bg"/>
+  <rect x="47" y="91" width="145" height="48" rx="24" transform="rotate(-48 119 115)" class="stroke"/>
+  <circle cx="179" cy="178" r="23" fill="#D9B994"/>
+</svg>
