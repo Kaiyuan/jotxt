@@ -221,6 +221,7 @@ func TestPublicPageLanguageAndThemeControls(t *testing.T) {
 	for _, want := range []string{
 		`lang="ja"`,
 		`公開ノート`,
+		`class="public-brand" href="/u/alice"`,
 		`id="publicLang"`,
 		`<option value="ja" selected>`,
 		`data-theme-toggle`,

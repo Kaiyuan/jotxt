@@ -16,7 +16,7 @@
 </head>
 <body class="public">
   <header class="public-top">
-    <a class="public-brand" href="/">
+    <a class="public-brand" href="{{if .Username}}/u/{{.Username}}{{else}}/{{end}}">
       <img src="/assets/brand/jotxt-symbol.svg" alt="">
       <span>{{.SiteName}}</span>
     </a>

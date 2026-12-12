@@ -535,3 +535,25 @@ html[data-theme="light"] .theme-moon {
     justify-content: flex-end;
   }
 }
+
+/* Code blocks inherit the block palette; only inline code gets a chip. */
+.pub-code {
+  color: var(--code-ink);
+  background: var(--code-bg);
+  border: 1px solid var(--code-line);
+}
+
+html[data-theme="light"] .pub-code {
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border-color: var(--line);
+}
+
+.pub-code code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+}
