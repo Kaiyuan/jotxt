@@ -6,6 +6,8 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 
 **Project site:** <https://kaiyuan.github.io/jotxt/>
 
+**License:** [GPL-3.0-or-later](LICENSE)
+
 ![JOTXT home](docs/screenshots/home-light.png)
 
 ## Highlights
@@ -345,6 +347,12 @@ The GitHub Pages landing page lives in [`docs/index.html`](docs/index.html). It 
 The landing page is localized through [`docs/assets/site-i18n.js`](docs/assets/site-i18n.js), covering the same five locales as the app: English, Simplified Chinese, Traditional Chinese, Japanese, and Korean. Visitors can switch languages from the top bar; the choice is remembered in `localStorage`, the first visit follows the browser language, and `?lang=zh-CN` (or `zh-TW`, `ja`, `ko`) deep-links to a locale.
 
 To enable it, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then push to `main` or run the workflow manually.
+
+## License
+
+JOTXT is free software licensed under the **GNU General Public License, version 3 or later** (GPL-3.0-or-later). You may redistribute and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+See [`LICENSE`](LICENSE) for the complete license text and [`NOTICE`](NOTICE) for the copyright notice. Third-party dependencies, fonts, and other bundled assets remain under their respective licenses. The browser extension in [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension) is released under the same terms.
 
 ## Browser support
 

@@ -28,7 +28,8 @@ ARG VERSION=0.0.1
 LABEL org.opencontainers.image.title="JOTXT" \
     org.opencontainers.image.description="Self-hosted multi-user notes workspace" \
     org.opencontainers.image.version="${VERSION}" \
-    org.opencontainers.image.source="https://github.com/Kaiyuan/jotxt"
+    org.opencontainers.image.source="https://github.com/Kaiyuan/jotxt" \
+    org.opencontainers.image.licenses="GPL-3.0-or-later"
 
 RUN apk add --no-cache ca-certificates tzdata \
     && addgroup -S -g 10001 jotxt \
