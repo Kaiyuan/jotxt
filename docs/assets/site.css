@@ -197,6 +197,57 @@ html[data-theme="dark"] .theme-toggle .moon {
   display: none;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  height: 2.05rem;
+  margin-left: 0.25rem;
+  padding: 0 0.12rem 0 0.5rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+
+.lang-switch:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border-color: var(--line-strong);
+}
+
+.lang-switch:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.lang-switch svg {
+  flex: none;
+  opacity: 0.72;
+}
+
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  max-width: 6.4rem;
+  padding: 0 1.05rem 0 0.1rem;
+  color: inherit;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238a8580' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 2.3 6 6.2l4.5-3.9'/%3E%3C/svg%3E") no-repeat right center / 0.62rem;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.lang-select option {
+  color: var(--ink);
+  background: var(--surface);
+}
+
 .nav-toggle {
   display: none;
   align-items: center;
@@ -255,6 +306,19 @@ html[data-theme="dark"] .theme-toggle .moon {
 .hero h1 em {
   font-style: normal;
   color: var(--accent-strong);
+}
+
+/* CJK display type: looser tracking than the Latin headline. */
+html[data-lang="zh-CN"] .hero h1,
+html[data-lang="zh-TW"] .hero h1,
+html[data-lang="ja"] .hero h1,
+html[data-lang="ko"] .hero h1 {
+  letter-spacing: -0.025em;
+}
+
+html[data-lang="ko"] .hero h1 {
+  font-size: clamp(2.3rem, 4.9vw, 4.3rem);
+  word-break: keep-all;
 }
 
 .hero__lede {
@@ -969,6 +1033,17 @@ html[data-theme="dark"] .terminal__foot {
   .theme-toggle {
     align-self: flex-start;
     margin-left: 0;
+  }
+
+  .lang-switch {
+    width: 100%;
+    margin-left: 0;
+    padding-right: 0.45rem;
+  }
+
+  .lang-select {
+    flex: 1;
+    max-width: none;
   }
 }
 

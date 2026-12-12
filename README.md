@@ -342,6 +342,8 @@ The visual language, tokens, component rules, responsive behaviour, and asset in
 
 The GitHub Pages landing page lives in [`docs/index.html`](docs/index.html). It uses a self-contained copy of the design tokens, fonts, brand assets, and screenshots so it works under `https://kaiyuan.github.io/jotxt/`. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the `docs/` folder. When the design tokens or preview assets change, refresh `docs/assets/` from `web/` so the site and interface preview stay in sync.
 
+The landing page is localized through [`docs/assets/site-i18n.js`](docs/assets/site-i18n.js), covering the same five locales as the app: English, Simplified Chinese, Traditional Chinese, Japanese, and Korean. Visitors can switch languages from the top bar; the choice is remembered in `localStorage`, the first visit follows the browser language, and `?lang=zh-CN` (or `zh-TW`, `ja`, `ko`) deep-links to a locale.
+
 To enable it, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then push to `main` or run the workflow manually.
 
 ## Browser support
