@@ -462,3 +462,76 @@ body.public {
   color: var(--ink);
   background: var(--surface-subtle);
 }
+
+/* Public theme and language controls. */
+.public-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+.public-lang select {
+  height: 2rem;
+  max-width: 8.5rem;
+  padding: 0 0.45rem;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+
+.public-lang select:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.public-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.public-theme:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.theme-sun,
+.theme-moon {
+  display: block;
+}
+
+html[data-theme="dark"] .theme-sun {
+  display: none;
+}
+
+html[data-theme="light"] .theme-moon {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .public-top {
+    flex-wrap: wrap;
+  }
+
+  .public-brand {
+    max-width: 100%;
+  }
+
+  .public-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

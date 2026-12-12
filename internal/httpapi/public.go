@@ -33,11 +33,23 @@ type publicLabels struct {
 	PoweredBy     string
 	BackToProfile string
 	EmptyNote     string
+	Language      string
+	ThemeLight    string
+	ThemeDark     string
+	Untitled      string
+}
+
+type publicLanguageOption struct {
+	ID       string
+	Label    string
+	Selected bool
 }
 
 type publicView struct {
 	SiteName    string
 	Lang        string
+	LangID      string
+	Languages   []publicLanguageOption
 	Kind        string
 	Username    string
 	Title       string
@@ -49,18 +61,95 @@ type publicView struct {
 	Year        int
 }
 
-func publicLabelsFor(lang string) publicLabels {
+var publicLanguages = []struct {
+	ID       string
+	Label    string
+	HTMLLang string
+}{
+	{"en", "English", "en"},
+	{"zh-CN", "简体中文", "zh-Hans"},
+	{"zh-TW", "繁體中文", "zh-Hant"},
+	{"ja", "日本語", "ja"},
+	{"ko", "한국어", "ko"},
+}
+
+func normalizePublicLang(value string) string {
+	v := strings.ToLower(strings.TrimSpace(value))
 	switch {
-	case strings.HasPrefix(lang, "zh-Hant"):
-		return publicLabels{"公開筆記", "公開筆記", "更新於", "還沒有公開筆記。", "登入", "由 JOTXT 提供", "返回個人頁面", "這則筆記還沒有內容。"}
-	case strings.HasPrefix(lang, "zh"):
-		return publicLabels{"公开笔记", "公开笔记", "更新于", "还没有公开笔记。", "登录", "由 JOTXT 提供", "返回个人主页", "这则笔记还没有内容。"}
-	case strings.HasPrefix(lang, "ja"):
-		return publicLabels{"公開ノート", "公開ノート", "更新", "公開ノートはまだありません。", "ログイン", "JOTXT で公開", "プロフィールに戻る", "このノートはまだ空です。"}
-	case strings.HasPrefix(lang, "ko"):
-		return publicLabels{"공개 노트", "공개 노트", "업데이트", "아직 공개 노트가 없습니다.", "로그인", "JOTXT 제공", "프로필로 돌아가기", "이 노트는 아직 비어 있습니다."}
+	case v == "en" || strings.HasPrefix(v, "en-"):
+		return "en"
+	case v == "zh" || v == "zh-sg" || strings.HasPrefix(v, "zh-cn") || strings.HasPrefix(v, "zh-hans"):
+		return "zh-CN"
+	case strings.HasPrefix(v, "zh-tw"), strings.HasPrefix(v, "zh-hk"),
+		strings.HasPrefix(v, "zh-mo"), strings.HasPrefix(v, "zh-hant"):
+		return "zh-TW"
+	case v == "ja" || strings.HasPrefix(v, "ja-"):
+		return "ja"
+	case v == "ko" || strings.HasPrefix(v, "ko-"):
+		return "ko"
+	}
+	return ""
+}
+
+func publicHTMLLang(lang string) string {
+	for _, item := range publicLanguages {
+		if item.ID == lang {
+			return item.HTMLLang
+		}
+	}
+	return "en"
+}
+
+func publicLanguageOptions(selected string) []publicLanguageOption {
+	out := make([]publicLanguageOption, 0, len(publicLanguages))
+	for _, item := range publicLanguages {
+		out = append(out, publicLanguageOption{ID: item.ID, Label: item.Label, Selected: item.ID == selected})
+	}
+	return out
+}
+
+func publicLabelsFor(lang string) publicLabels {
+	switch lang {
+	case "zh-TW":
+		return publicLabels{
+			PublicNote: "公開筆記", PublicNotes: "公開筆記", Updated: "更新於",
+			NoNotes: "還沒有公開筆記。", SignIn: "登入", PoweredBy: "由 JOTXT 提供",
+			BackToProfile: "返回個人頁面", EmptyNote: "這則筆記還沒有內容。",
+			Language: "語言", ThemeLight: "切換到亮色模式", ThemeDark: "切換到暗色模式",
+			Untitled: "無標題",
+		}
+	case "zh-CN":
+		return publicLabels{
+			PublicNote: "公开笔记", PublicNotes: "公开笔记", Updated: "更新于",
+			NoNotes: "还没有公开笔记。", SignIn: "登录", PoweredBy: "由 JOTXT 提供",
+			BackToProfile: "返回个人主页", EmptyNote: "这则笔记还没有内容。",
+			Language: "语言", ThemeLight: "切换到亮色模式", ThemeDark: "切换到暗色模式",
+			Untitled: "无标题",
+		}
+	case "ja":
+		return publicLabels{
+			PublicNote: "公開ノート", PublicNotes: "公開ノート", Updated: "更新",
+			NoNotes: "公開ノートはまだありません。", SignIn: "ログイン", PoweredBy: "JOTXT で公開",
+			BackToProfile: "プロフィールに戻る", EmptyNote: "このノートはまだ空です。",
+			Language: "言語", ThemeLight: "ライトモードに切り替え", ThemeDark: "ダークモードに切り替え",
+			Untitled: "無題",
+		}
+	case "ko":
+		return publicLabels{
+			PublicNote: "공개 노트", PublicNotes: "공개 노트", Updated: "업데이트",
+			NoNotes: "아직 공개 노트가 없습니다.", SignIn: "로그인", PoweredBy: "JOTXT 제공",
+			BackToProfile: "프로필로 돌아가기", EmptyNote: "이 노트는 아직 비어 있습니다.",
+			Language: "언어", ThemeLight: "라이트 모드로 전환", ThemeDark: "다크 모드로 전환",
+			Untitled: "제목 없음",
+		}
 	default:
-		return publicLabels{"Public note", "Public notes", "Updated", "No public notes yet.", "Sign in", "Powered by JOTXT", "Back to profile", "This note is empty."}
+		return publicLabels{
+			PublicNote: "Public note", PublicNotes: "Public notes", Updated: "Updated",
+			NoNotes: "No public notes yet.", SignIn: "Sign in", PoweredBy: "Powered by JOTXT",
+			BackToProfile: "Back to profile", EmptyNote: "This note is empty.",
+			Language: "Language", ThemeLight: "Switch to light mode", ThemeDark: "Switch to dark mode",
+			Untitled: "Untitled",
+		}
 	}
 }
 
@@ -82,6 +171,35 @@ func detectLang(r *http.Request) string {
 		}
 	}
 	return "en"
+}
+
+func detectPublicLang(r *http.Request) string {
+	if lang := normalizePublicLang(r.URL.Query().Get("lang")); lang != "" {
+		return lang
+	}
+	if cookie, err := r.Cookie("jotxt_lang"); err == nil {
+		if lang := normalizePublicLang(cookie.Value); lang != "" {
+			return lang
+		}
+	}
+	if lang := normalizePublicLang(detectLang(r)); lang != "" {
+		return lang
+	}
+	return "en"
+}
+
+func setPublicLangCookie(w http.ResponseWriter, r *http.Request) {
+	lang := normalizePublicLang(r.URL.Query().Get("lang"))
+	if lang == "" {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     "jotxt_lang",
+		Value:    lang,
+		Path:     "/",
+		MaxAge:   31536000,
+		SameSite: http.SameSiteLaxMode,
+	})
 }
 
 func publicDate(t time.Time) string {
@@ -170,12 +288,16 @@ func (a *API) publicProfile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not load public notes", http.StatusInternalServerError)
 		return
 	}
-	lang := detectLang(r)
+	lang := detectPublicLang(r)
+	setPublicLangCookie(w, r)
+	labels := publicLabelsFor(lang)
 	view := publicView{
-		SiteName: site.SiteName, Lang: lang, Kind: "profile", Username: u.Username,
-		Title:       "Public notes · @" + u.Username,
+		SiteName: site.SiteName, Lang: publicHTMLLang(lang), LangID: lang,
+		Languages: publicLanguageOptions(lang),
+		Kind:      "profile", Username: u.Username,
+		Title:       labels.PublicNotes + " · @" + u.Username,
 		Description: "Public notes by @" + u.Username + " on " + site.SiteName,
-		Pages:       publicCards(u.Username, pages), Labels: publicLabelsFor(lang), Year: time.Now().Year(),
+		Pages:       publicCards(u.Username, pages), Labels: labels, Year: time.Now().Year(),
 	}
 	a.renderPublic(w, view)
 }
@@ -197,10 +319,12 @@ func (a *API) publicNote(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	lang := detectLang(r)
+	lang := detectPublicLang(r)
+	setPublicLangCookie(w, r)
+	labels := publicLabelsFor(lang)
 	content := renderPublicBlocks(page.Blocks)
 	if strings.TrimSpace(string(content)) == "" {
-		content = template.HTML(`<p class="pub-empty">` + html.EscapeString(publicLabelsFor(lang).EmptyNote) + `</p>`)
+		content = template.HTML(`<p class="pub-empty">` + html.EscapeString(labels.EmptyNote) + `</p>`)
 	}
 	description := page.Preview
 	if description == "" {
@@ -208,22 +332,28 @@ func (a *API) publicNote(w http.ResponseWriter, r *http.Request) {
 	}
 	title := strings.TrimSpace(page.Title)
 	if title == "" {
-		title = "Untitled"
+		title = labels.Untitled
 	}
 	view := publicView{
-		SiteName: site.SiteName, Lang: lang, Kind: "note", Username: u.Username,
+		SiteName: site.SiteName, Lang: publicHTMLLang(lang), LangID: lang,
+		Languages: publicLanguageOptions(lang),
+		Kind:      "note", Username: u.Username,
 		Title: title, Description: description, Updated: publicDate(page.UpdatedAt),
-		Content: content, Labels: publicLabelsFor(lang), Year: time.Now().Year(),
+		Content: content, Labels: labels, Year: time.Now().Year(),
 	}
 	a.renderPublic(w, view)
 }
 
 func (a *API) renderPublic(w http.ResponseWriter, view publicView) {
 	if view.Title == "" {
+		view.Title = view.Labels.PublicNote
+	}
+	if view.Title == "" {
 		view.Title = "Public note"
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=60")
+	w.Header().Set("Vary", "Accept-Language, Cookie")
 	if err := a.publicTemplate.ExecuteTemplate(w, "public.html", view); err != nil {
 		if a.Log != nil {
 			a.Log.Printf("render public page: %v", err)

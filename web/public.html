@@ -6,8 +6,9 @@
   <title>{{.Title}} · {{.SiteName}}</title>
   <meta name="description" content="{{.Description}}">
   <meta name="robots" content="index,follow">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <script src="/js/public.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/public.css">
@@ -19,7 +20,34 @@
       <img src="/assets/brand/jotxt-symbol.svg" alt="">
       <span>{{.SiteName}}</span>
     </a>
-    <a class="public-signin" href="/login">{{.Labels.SignIn}}</a>
+    <div class="public-actions">
+      <label class="public-lang">
+        <span class="sr-only">{{.Labels.Language}}</span>
+        <select id="publicLang" aria-label="{{.Labels.Language}}">
+          {{range .Languages}}
+            <option value="{{.ID}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{end}}
+        </select>
+      </label>
+      <button
+        class="public-theme"
+        type="button"
+        data-theme-toggle
+        data-label-light="{{.Labels.ThemeLight}}"
+        data-label-dark="{{.Labels.ThemeDark}}"
+        aria-label="{{.Labels.ThemeLight}}"
+        title="{{.Labels.ThemeLight}}"
+      >
+        <svg class="theme-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/>
+        </svg>
+      </button>
+      <a class="public-signin" href="/login">{{.Labels.SignIn}}</a>
+    </div>
   </header>
 
   <main class="public-main">
@@ -32,7 +60,7 @@
             <a class="public-card" href="{{.URL}}">
               <span class="public-card__icon">{{if .Icon}}{{.Icon}}{{else}}◻{{end}}</span>
               <span class="public-card__body">
-                <span class="public-card__title">{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</span>
+                <span class="public-card__title">{{if .Title}}{{.Title}}{{else}}{{$.Labels.Untitled}}{{end}}</span>
                 {{if .Preview}}<span class="public-card__preview">{{.Preview}}</span>{{end}}
                 <span class="public-card__meta">{{$.Labels.Updated}} {{.Updated}}</span>
               </span>
