@@ -171,6 +171,7 @@
       "footer.dockerHub": "Docker Hub",
       "footer.extension": "Browser extension",
       "footer.license": "License",
+      "footer.privacy": "Privacy",
       "footer.copyright": "JOTXT · Self-hosted notes",
       "footer.bottomRight": "No analytics · No third-party trackers"
     },
@@ -324,6 +325,7 @@
       "footer.dockerHub": "Docker Hub",
       "footer.extension": "浏览器扩展",
       "footer.license": "许可证",
+      "footer.privacy": "隐私权政策",
       "footer.copyright": "JOTXT · 自托管笔记",
       "footer.bottomRight": "无分析 · 无第三方追踪器"
     },
@@ -477,6 +479,7 @@
       "footer.dockerHub": "Docker Hub",
       "footer.extension": "瀏覽器擴充功能",
       "footer.license": "授權條款",
+      "footer.privacy": "隱私權政策",
       "footer.copyright": "JOTXT · 自託管筆記",
       "footer.bottomRight": "無分析 · 無第三方追蹤器"
     },
@@ -630,6 +633,7 @@
       "footer.dockerHub": "Docker Hub",
       "footer.extension": "ブラウザ拡張機能",
       "footer.license": "ライセンス",
+      "footer.privacy": "プライバシーポリシー",
       "footer.copyright": "JOTXT · セルフホスト型ノート",
       "footer.bottomRight": "分析なし · 第三者トラッカーなし"
     },
@@ -783,6 +787,7 @@
       "footer.dockerHub": "Docker Hub",
       "footer.extension": "브라우저 확장",
       "footer.license": "라이선스",
+      "footer.privacy": "개인정보 처리방침",
       "footer.copyright": "JOTXT · 셀프 호스팅 노트",
       "footer.bottomRight": "분석 없음 · 제3자 트래커 없음"
     }

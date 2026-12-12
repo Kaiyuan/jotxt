@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JOTXT Web Clipper — Privacy Policy</title>
+  <meta name="description" content="Privacy policy for the JOTXT Web Clipper browser extension.">
+  <link rel="canonical" href="https://kaiyuan.github.io/jotxt/privacy.html">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" id="theme-color" content="#F5F3EF">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var key = "jotxt-site-theme";
+        var stored = localStorage.getItem(key);
+        var theme = stored === "dark" || stored === "light"
+          ? stored
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById("theme-color");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#F5F3EF");
+      } catch (err) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .legal {
+      max-width: 46rem;
+      padding: 3.2rem 0 4.5rem;
+    }
+    .legal__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.6rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .legal__back:hover { color: var(--ink); }
+    .legal h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+    .legal__meta {
+      margin: 0 0 2.4rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .legal h2 {
+      margin: 2.3rem 0 0.6rem;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+    }
+    .legal h3 {
+      margin: 1.5rem 0 0.4rem;
+      font-size: 0.9rem;
+    }
+    .legal p,
+    .legal li {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--ink-soft, var(--ink));
+    }
+    .legal ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+      list-style: disc outside;
+    }
+    .legal li { margin: 0.3rem 0; list-style: disc outside; }
+    .legal code {
+      font-size: 0.8rem;
+      padding: 0.1em 0.35em;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+    .legal__lang {
+      margin-top: 3.5rem;
+      padding-top: 2.4rem;
+      border-top: 1px solid var(--line);
+    }
+    .legal a { color: var(--accent-strong, var(--ink)); }
+  </style>
+</head>
+<body class="site">
+  <header class="site-nav">
+    <div class="shell site-nav__inner">
+      <a class="site-brand" href="./" aria-label="JOTXT home">
+        <span class="site-brand__icon">
+          <img class="only-light" src="assets/icons/jotxt-icon-charcoal-120.png" alt="" width="120" height="120">
+          <img class="only-dark" src="assets/icons/jotxt-icon-ivory-120.png" alt="" width="120" height="120">
+        </span>
+        <span class="site-brand__copy">
+          <strong>JOTXT</strong>
+          <span>Just jot it down</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main class="shell legal" id="main">
+    <a class="legal__back" href="./">← JOTXT</a>
+    <h1>JOTXT Web Clipper — Privacy Policy</h1>
+    <p class="legal__meta">Last updated: 12 December 2026 · Applies to the “JOTXT Web Clipper” browser extension.</p>
+
+    <h2>1. What this extension does</h2>
+    <p>
+      JOTXT Web Clipper saves the page you are reading, or the text you selected, into a
+      JOTXT workspace that you configure and host yourself. It converts the page into note
+      blocks and can copy referenced images and video into that workspace.
+    </p>
+
+    <h2>2. Data the extension reads</h2>
+    <p>Only when you explicitly invoke the extension (toolbar popup or context menu), it reads:</p>
+    <ul>
+      <li>The URL and title of the active tab.</li>
+      <li>The readable article text or your selected text.</li>
+      <li>Page structure such as headings, lists, quotes, code, tables, and dividers.</li>
+      <li>URLs of images and video referenced by the page, so they can be downloaded when possible.</li>
+      <li>Comma-separated tags and a folder you choose in the popup.</li>
+    </ul>
+    <p>The extension does not read other tabs, your browsing history, cookies, passwords, or form data.</p>
+
+    <h2>3. Settings stored on your device</h2>
+    <p>
+      The service URL, an optional local username label, your JOTXT API key, interface
+      language, default tags, and default folder are stored in <code>chrome.storage.local</code>.
+      This data stays in your browser profile. It is not synced by the extension and is not
+      sent to the developer.
+    </p>
+
+    <h2>4. Where captured data goes</h2>
+    <p>
+      Captured page content and media are sent only to the JOTXT server URL that you enter in
+      the extension settings. JOTXT is self-hosted: the developer does not operate a receiving
+      server and does not receive your clips, API key, or settings. The extension has no
+      analytics, advertising, tracking, or telemetry.
+    </p>
+    <p>
+      To copy an image or video into your workspace, the extension may request that file from
+      the site that hosts it. That site can see the request in the same way it would see a
+      normal browser request. Files that cannot be downloaded are left as links.
+    </p>
+
+    <h2>5. Permissions and why they are needed</h2>
+    <ul>
+      <li><strong>activeTab</strong> — lets the extension read the active tab only after you click its toolbar button or use its context menu.</li>
+      <li><strong>scripting</strong> — injects the page extractor into that tab to read the article structure and media URLs.</li>
+      <li><strong>storage</strong> — saves your server URL, API key, language, tags, and folder locally.</li>
+      <li><strong>contextMenus</strong> — adds “Save page to JOTXT” and “Save selection to JOTXT” to the right-click menu.</li>
+      <li><strong>notifications</strong> — reports background capture success or failure when no popup is open.</li>
+      <li><strong>Website access (host permissions)</strong> — JOTXT can run on any domain and you can clip any page you choose, so the extension must read that page and download its media at your request.</li>
+    </ul>
+
+    <h2>6. Sharing, sale, and retention</h2>
+    <p>
+      We do not sell, rent, or share your data with third parties. We do not use it for
+      advertising, creditworthiness, or any purpose unrelated to clipping into your own
+      workspace. Data stays on your device and on the JOTXT server you control until you
+      delete it. Removing the extension or clearing its storage deletes the local settings;
+      clips stored on your JOTXT server are removed from that server by you.
+    </p>
+
+    <h2>7. Remote code and security</h2>
+    <p>
+      The extension does not download or execute remote code. All JavaScript is packaged in
+      the extension. We recommend serving JOTXT over HTTPS. API keys can be revoked at any
+      time in JOTXT under Settings → API.
+    </p>
+
+    <h2>8. Children</h2>
+    <p>The extension is not directed to children under 13 and does not knowingly collect their data.</p>
+
+    <h2>9. Changes and contact</h2>
+    <p>
+      We may update this policy when the extension changes; the date above will change too.
+      Questions or requests: open an issue at
+      <a href="https://github.com/Kaiyuan/jotxt-extension/issues" target="_blank" rel="noopener noreferrer">github.com/Kaiyuan/jotxt-extension</a>.
+    </p>
+
+    <section class="legal__lang" lang="zh-Hant">
+      <h1>JOTXT 網頁剪藏工具 — 隱私權政策</h1>
+      <p class="legal__meta">最後更新：2026 年 12 月 12 日 · 適用於「JOTXT Web Clipper」瀏覽器擴充功能。</p>
+
+      <h2>1. 功能用途</h2>
+      <p>JOTXT Web Clipper 會將你正在閱讀的網頁或選取文字，儲存到你自行架設並設定的 JOTXT 工作區，並轉換為筆記區塊；若能力允許，也會一併下載頁面引用的圖片與影片。</p>
+
+      <h2>2. 擴充功能讀取的資料</h2>
+      <p>只有在你主動使用擴充功能（工具列彈出視窗或右鍵選單）時，才會讀取：</p>
+      <ul>
+        <li>目前分頁的網址與標題。</li>
+        <li>可讀取的正文文字或你選取的文字。</li>
+        <li>頁面結構，例如標題、清單、引用、程式碼、表格與分隔線。</li>
+        <li>頁面引用之圖片與影片的網址，以便在可行時下載。</li>
+        <li>你在彈出視窗中輸入的標籤與選擇的資料夾。</li>
+      </ul>
+      <p>擴充功能不會讀取其他分頁、瀏覽紀錄、Cookie、密碼或表單資料。</p>
+
+      <h2>3. 儲存在你裝置上的設定</h2>
+      <p>JOTXT 伺服器網址、選填的本機使用者名稱標籤、JOTXT API 金鑰、介面語言、預設標籤與預設資料夾會存放在 <code>chrome.storage.local</code>。這些資料留在你的瀏覽器設定檔中，不會由擴充功能同步，也不會傳送給開發者。</p>
+
+      <h2>4. 剪藏資料的傳送目的地</h2>
+      <p>剪藏的頁面內容與媒體只會傳送到你在擴充功能設定中填寫的 JOTXT 伺服器網址。JOTXT 為自架服務：開發者不營運接收伺服器，也不會收到你的剪藏內容、API 金鑰或設定。擴充功能沒有分析、廣告、追蹤或遙測功能。</p>
+      <p>為了將圖片或影片複製到你的工作區，擴充功能可能會向原始網站要求該檔案；該網站會看到這個請求，就像一般瀏覽器請求一樣。無法下載的檔案會保留為連結。</p>
+
+      <h2>5. 權限與用途</h2>
+      <ul>
+        <li><strong>activeTab</strong> — 只有在你點擊工具列按鈕或使用右鍵選單後，才讀取目前分頁。</li>
+        <li><strong>scripting</strong> — 將內容擷取程式注入該分頁，讀取文章結構與媒體網址。</li>
+        <li><strong>storage</strong> — 在本機保存伺服器網址、API 金鑰、語言、標籤與資料夾。</li>
+        <li><strong>contextMenus</strong> — 在右鍵選單加入「儲存頁面至 JOTXT」與「儲存選取範圍至 JOTXT」。</li>
+        <li><strong>notifications</strong> — 在沒有彈出視窗時，回報背景剪藏成功或失敗。</li>
+        <li><strong>網站存取權限</strong> — JOTXT 可安裝在任何網域，你也可以剪藏任何網頁，因此擴充功能需要在你要求時讀取該頁面並下載其中的媒體。</li>
+      </ul>
+
+      <h2>6. 分享、販售與保存</h2>
+      <p>我們不會販售、出租或與第三方分享你的資料，也不會將資料用於廣告、信用評估或與剪藏到你自己的工作區無關的用途。資料保存在你的裝置與你控制的 JOTXT 伺服器，直到你自行刪除。移除擴充功能或清除其儲存空間會刪除本機設定；JOTXT 伺服器上的筆記由你自行刪除。</p>
+
+      <h2>7. 遠端程式碼與安全性</h2>
+      <p>擴充功能不會下載或執行遠端程式碼，所有 JavaScript 都打包在擴充功能內。建議以 HTTPS 提供 JOTXT。你可隨時在 JOTXT 的「設定 → API」中撤銷 API 金鑰。</p>
+
+      <h2>8. 兒童</h2>
+      <p>本擴充功能並非針對 13 歲以下兒童，且不會刻意收集其資料。</p>
+
+      <h2>9. 變更與聯絡方式</h2>
+      <p>擴充功能變更時，我們可能更新本政策，並同步修改上方日期。如有問題或請求，請在 <a href="https://github.com/Kaiyuan/jotxt-extension/issues" target="_blank" rel="noopener noreferrer">github.com/Kaiyuan/jotxt-extension</a> 開啟 issue。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer__inner">
+      <div class="footer__bottom" style="border:0;margin:0;padding:0">
+        <span>© <span id="year">2026</span> JOTXT · Self-hosted notes</span>
+        <span><a href="./">JOTXT</a> · <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Browser extension</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>
