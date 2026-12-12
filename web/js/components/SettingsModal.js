@@ -216,6 +216,10 @@ export default {
               <div class="shortcut-row"><span>{{ t('settings.md.todo') }}</span><span class="shortcut-row__keys"><kbd class="kbd">[ ]</kbd><kbd class="kbd">{{ t('settings.space') }}</kbd></span></div>
               <div class="shortcut-row"><span>{{ t('settings.md.quote') }}</span><span class="shortcut-row__keys"><kbd class="kbd">&gt;</kbd><kbd class="kbd">{{ t('settings.space') }}</kbd></span></div>
               <div class="shortcut-row"><span>{{ t('settings.md.code') }}</span><span class="shortcut-row__keys"><kbd class="kbd">\`\`\`</kbd><kbd class="kbd">{{ t('settings.space') }}</kbd></span></div>
+              <div class="shortcut-row"><span>{{ t('settings.md.inline') }}</span><span class="shortcut-row__keys"><kbd class="kbd">**</kbd><kbd class="kbd">*</kbd><kbd class="kbd">~~</kbd><kbd class="kbd">\`</kbd></span></div>
+              <div class="shortcut-row"><span>{{ t('settings.md.link') }}</span><span class="shortcut-row__keys"><kbd class="kbd">[text](url)</kbd></span></div>
+              <div class="shortcut-row"><span>{{ t('settings.md.table') }}</span><span class="shortcut-row__keys"><kbd class="kbd">/table</kbd></span></div>
+              <div class="shortcut-row"><span>{{ t('settings.md.shortcuts') }}</span><span class="shortcut-row__keys"><kbd class="kbd">⌘B</kbd><kbd class="kbd">⌘I</kbd><kbd class="kbd">⌘E</kbd><kbd class="kbd">⌘K</kbd></span></div>
             </div>
           </div>
         </template>

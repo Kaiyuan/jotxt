@@ -81,7 +81,7 @@ Imports are validated before anything is stored:
   properties are capped at 256 KB.
 - Only known block types are accepted: `text`, `heading1`, `heading2`,
   `heading3`, `bullet`, `numbered`, `todo`, `quote`, `callout`, `code`,
-  `divider`, `webclip`, `image`, and `video`.
+  `divider`, `webclip`, `image`, `video`, and `table`.
 - Image and video sources must be this server's `/media/` or `/assets/` paths,
   or a plain http(s) URL. Invalid sources degrade to a text block.
 - Cover paths use the same safe-cover check as pages.

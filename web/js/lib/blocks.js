@@ -100,6 +100,15 @@ export const SLASH_COMMANDS = [
     aliases: "line hr horizontal rule divider 分割线 分隔線 区切り 구분선",
     key: "/divider",
   },
+  {
+    type: "table",
+    nameKey: "blocks.table",
+    descKey: "blocks.tableDesc",
+    icon: "table",
+    sectionKey: "blocks.section.advanced",
+    aliases: "table grid 表格 表格 表 테이블 テーブル",
+    key: "/table",
+  },
 ];
 
 export const MARKDOWN_PREFIXES = {
@@ -142,6 +151,7 @@ export const BLOCK_LABEL_KEYS = {
   callout: "blocks.callout",
   code: "blocks.code",
   divider: "blocks.divider",
+  table: "blocks.table",
   webclip: "clip.badge",
 };
 
@@ -157,6 +167,7 @@ export const BLOCK_ICONS = {
   callout: "message-square",
   code: "code",
   divider: "minus",
+  table: "table",
   webclip: "link",
 };
 

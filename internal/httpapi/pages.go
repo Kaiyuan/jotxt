@@ -250,13 +250,13 @@ func (a *API) appendBlock(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text := strings.TrimSpace(req.Text)
-	if text == "" {
-		a.fail(w, http.StatusBadRequest, "text is required")
-		return
-	}
-	typ := req.Type
+	typ := strings.TrimSpace(req.Type)
 	if typ == "" {
 		typ, text = inferBlock(text)
+	}
+	if text == "" && typ != "divider" && typ != "image" && typ != "video" {
+		a.fail(w, http.StatusBadRequest, "text is required")
+		return
 	}
 	block, err := a.Store.AppendBlock(userFrom(r).ID, r.PathValue("id"), store.Block{
 		Type: typ, Text: text, Checked: req.Checked, Props: req.Props,

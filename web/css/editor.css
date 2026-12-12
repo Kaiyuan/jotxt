@@ -1417,3 +1417,117 @@ html[data-theme="dark"] .callout {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* Inline Markdown rendered inside block inputs. */
+.block-input strong,
+.block-input b {
+  font-weight: 660;
+}
+
+.block-input em,
+.block-input i {
+  font-style: italic;
+}
+
+.block-input del,
+.block-input s {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.block-input a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: text;
+}
+
+.block-input code {
+  padding: 0.06em 0.34em;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.block-input img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+/* Markdown table block. */
+.md-table-block {
+  width: 100%;
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.md-table th,
+.md-table td {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-table th {
+  font-weight: 650;
+  background: var(--surface-subtle);
+}
+
+.md-table-source {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.6rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  resize: vertical;
+}
+
+.md-table-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.md-table-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+
+.md-table-edit:hover {
+  color: var(--ink);
+}
+
+.md-table-fallback {
+  margin: 0;
+  padding: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}

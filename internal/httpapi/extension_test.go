@@ -132,3 +132,16 @@ func TestExtensionMediaUploadAndStructuredCapture(t *testing.T) {
 		t.Fatalf("source line missing: %v", source)
 	}
 }
+
+func TestAppendDividerBlockAllowsEmptyText(t *testing.T) {
+	admin, _ := setupAPI(t)
+	status, page := admin.json(http.MethodPost, "/api/pages", map[string]any{"title": "Divider page"})
+	if status != http.StatusCreated {
+		t.Fatalf("create page: %d %v", status, page)
+	}
+	id, _ := page["id"].(string)
+	status, block := admin.json(http.MethodPost, "/api/pages/"+id+"/blocks", map[string]any{"type": "divider"})
+	if status != http.StatusCreated || block["type"] != "divider" {
+		t.Fatalf("append divider: %d %v", status, block)
+	}
+}

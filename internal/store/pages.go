@@ -609,6 +609,10 @@ func RenderMarkdown(p *PageDetail) string {
 			sb.WriteString("```" + lang + "\n" + b.Text + "\n```\n\n")
 		case "divider":
 			sb.WriteString("---\n\n")
+		case "table":
+			if strings.TrimSpace(b.Text) != "" {
+				sb.WriteString(strings.TrimSpace(b.Text) + "\n\n")
+			}
 		case "image":
 			src, _ := b.Props["src"].(string)
 			alt, _ := b.Props["alt"].(string)

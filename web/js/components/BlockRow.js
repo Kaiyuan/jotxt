@@ -2,6 +2,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import AppIcon from "./Icon.js";
 import WebClip from "./WebClip.js";
 import { placeholderFor } from "../lib/blocks.js";
+import { renderInline, htmlToMarkdown, matchInlineMarkdownAtEnd, renderMarkdownTable, safeLink } from "../lib/markdown.js";
 import { insertTextAtCaret } from "../lib/caret.js";
 import { copyText } from "../lib/clipboard.js";
 import { t } from "../lib/i18n.js";
@@ -20,11 +21,14 @@ export default {
   },
   emits: [
     "update", "input", "keydown", "toggle", "props", "add-after",
-    "menu", "drag-start", "drag-over", "drop", "drag-end",
+    "menu", "drag-start", "drag-over", "drop", "drag-end", "paste-blocks",
   ],
   setup(props, { emit }) {
     const inputEl = ref(null);
     const titleEl = ref(null);
+    const tableInputEl = ref(null);
+    const tableEditing = ref(false);
+    const tableDraft = ref("");
 
     const placeholder = computed(() => placeholderFor(props.block.type, props.index));
     const isChecked = computed(() => Boolean(props.block.checked));
@@ -33,6 +37,9 @@ export default {
     const mediaSrc = computed(() => props.block.props?.src || "");
     const mediaPoster = computed(() => props.block.props?.poster || "");
     const mediaAlt = computed(() => props.block.props?.alt || props.block.text || "");
+    const tableHtml = computed(() =>
+      props.block.type === "table" ? renderMarkdownTable(props.block.text) : ""
+    );
 
     const rowClass = computed(() => ({
       [`block-row--${props.block.type}`]: true,
@@ -44,9 +51,13 @@ export default {
 
     function applyText() {
       if (!inputEl.value) return;
-      if (inputEl.value.textContent !== props.block.text) {
-        inputEl.value.textContent = props.block.text;
+      const value = props.block.text || "";
+      if (props.block.type === "code") {
+        if (inputEl.value.textContent !== value) inputEl.value.textContent = value;
+        return;
       }
+      const html = renderInline(value);
+      if (inputEl.value.innerHTML !== html) inputEl.value.innerHTML = html;
     }
 
     onMounted(() => {
@@ -69,12 +80,23 @@ export default {
       }
     );
 
+    watch(
+      () => props.block.type,
+      async () => {
+        await nextTick();
+        applyText();
+      }
+    );
+
     watch(calloutTitle, (value) => {
       if (titleEl.value && document.activeElement !== titleEl.value) titleEl.value.textContent = value;
     });
 
     function readText() {
-      return (inputEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+      if (props.block.type === "code") {
+        return (inputEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+      }
+      return htmlToMarkdown(inputEl.value);
     }
 
     function onInput() {
@@ -83,8 +105,149 @@ export default {
       emit("input", { text, el: inputEl.value });
     }
 
+    function onBlur() {
+      if (props.block.type === "code") return;
+      window.setTimeout(() => {
+        if (document.activeElement !== inputEl.value) applyText();
+      }, 0);
+    }
+
+    function onClick(event) {
+      if (event.target.closest?.("a")) event.preventDefault();
+    }
+
     function onKeydown(event) {
+      if (applyInlineCommand(event)) return;
+      if (maybeInlineRule(event)) return;
       emit("keydown", event, inputEl.value);
+    }
+
+    function applyInlineCommand(event) {
+      if (props.block.type === "code") return false;
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
+      const key = String(event.key || "").toLowerCase();
+      if (key === "b") {
+        event.preventDefault();
+        wrapSelection("strong");
+        return true;
+      }
+      if (key === "i") {
+        event.preventDefault();
+        wrapSelection("em");
+        return true;
+      }
+      if (key === "x" && event.shiftKey) {
+        event.preventDefault();
+        wrapSelection("del");
+        return true;
+      }
+      if (key === "e") {
+        event.preventDefault();
+        wrapSelection("code");
+        return true;
+      }
+      if (key === "k") {
+        event.preventDefault();
+        const url = window.prompt(t("editor.linkPrompt"), "https://");
+        if (url) wrapSelection("a", url);
+        return true;
+      }
+      return false;
+    }
+
+    function wrapSelection(tagName, href = "") {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      if (range.collapsed) return;
+      const wrapper = document.createElement(tagName);
+      if (tagName === "a") {
+        const safe = safeLink(href);
+        if (!safe) return;
+        wrapper.setAttribute("href", safe);
+      }
+      const fragment = range.extractContents();
+      wrapper.appendChild(fragment);
+      range.insertNode(wrapper);
+      const after = document.createRange();
+      after.setStartAfter(wrapper);
+      after.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(after);
+      onInput();
+    }
+
+    function maybeInlineRule(event) {
+      if (event.key !== " " || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) {
+        return false;
+      }
+      if (props.block.type === "code") return false;
+      const el = inputEl.value;
+      if (!el) return false;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return false;
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.startContainer)) return false;
+      const node = range.startContainer;
+      if (node.nodeType !== Node.TEXT_NODE) return false;
+      const offset = range.startOffset;
+      const before = (node.nodeValue || "").slice(0, offset);
+      const pattern = matchInlineMarkdownAtEnd(before);
+      if (!pattern) return false;
+
+      event.preventDefault();
+      const start = offset - pattern.length;
+      const patternNode = node.splitText(start);
+      const remainder = patternNode.splitText(pattern.length);
+      const holder = document.createElement("span");
+      holder.innerHTML = renderInline(pattern);
+      const fragment = document.createDocumentFragment();
+      let last = null;
+      while (holder.firstChild) {
+        last = holder.firstChild;
+        fragment.appendChild(last);
+      }
+      patternNode.parentNode.replaceChild(fragment, patternNode);
+
+      const caret = document.createRange();
+      if (remainder) {
+        caret.setStart(remainder, 0);
+      } else if (last) {
+        caret.setStartAfter(last);
+      } else {
+        caret.setStart(node, start);
+      }
+      caret.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(caret);
+      insertTextAtCaret(" ");
+      onInput();
+      return true;
+    }
+
+    function startTableEdit() {
+      tableDraft.value = props.block.text || "";
+      tableEditing.value = true;
+      nextTick(() => tableInputEl.value?.focus());
+    }
+
+    function saveTable() {
+      tableEditing.value = false;
+      emit("input", { text: tableDraft.value, el: null });
+    }
+
+    function cancelTable() {
+      tableEditing.value = false;
+    }
+
+    function onTableKeydown(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        saveTable();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        cancelTable();
+      }
     }
 
     function onPaste(event) {
@@ -93,9 +256,14 @@ export default {
       if (!text) return;
       if (props.block.type === "code") {
         insertTextAtCaret(text);
-      } else {
-        insertTextAtCaret(text.replace(/\n+/g, " "));
+        onInput();
+        return;
       }
+      if (text.includes("\n")) {
+        emit("paste-blocks", text);
+        return;
+      }
+      insertTextAtCaret(text);
       onInput();
     }
 
@@ -135,10 +303,20 @@ export default {
       mediaSrc,
       mediaPoster,
       mediaAlt,
+      tableHtml,
+      tableEditing,
+      tableDraft,
+      tableInputEl,
       rowClass,
       onInput,
       onKeydown,
       onPaste,
+      onBlur,
+      onClick,
+      startTableEdit,
+      saveTable,
+      cancelTable,
+      onTableKeydown,
       onTitleInput,
       onTitleKeydown,
       copyCode,
@@ -185,6 +363,8 @@ export default {
         @input="onInput"
         @keydown="onKeydown"
         @paste="onPaste"
+        @blur="onBlur"
+        @click="onClick"
       ></div>
     </template>
 
@@ -200,6 +380,8 @@ export default {
         @input="onInput"
         @keydown="onKeydown"
         @paste="onPaste"
+        @blur="onBlur"
+        @click="onClick"
       ></div>
     </template>
 
@@ -217,6 +399,8 @@ export default {
         @input="onInput"
         @keydown="onKeydown"
         @paste="onPaste"
+        @blur="onBlur"
+        @click="onClick"
       ></div>
     </template>
 
@@ -231,6 +415,8 @@ export default {
         @input="onInput"
         @keydown="onKeydown"
         @paste="onPaste"
+        @blur="onBlur"
+        @click="onClick"
       ></div>
     </template>
 
@@ -258,6 +444,8 @@ export default {
             @input="onInput"
             @keydown="onKeydown"
             @paste="onPaste"
+            @blur="onBlur"
+            @click="onClick"
           ></div>
         </div>
       </div>
@@ -282,6 +470,8 @@ export default {
           @input="onInput"
           @keydown="onKeydown"
           @paste="onPaste"
+          @blur="onBlur"
+          @click="onClick"
         ></div></pre>
       </div>
     </template>
@@ -289,6 +479,32 @@ export default {
     <template v-else-if="block.type === 'divider'">
       <div class="block-content" style="flex:1">
         <div class="divider-line" aria-hidden="true"></div>
+      </div>
+    </template>
+
+    <template v-else-if="block.type === 'table'">
+      <div class="md-table-block">
+        <div v-if="tableEditing" class="md-table-editor">
+          <textarea
+            ref="tableInputEl"
+            v-model="tableDraft"
+            class="md-table-source"
+            spellcheck="false"
+            :aria-label="t('blocks.editTable')"
+            @keydown="onTableKeydown"
+          ></textarea>
+          <div class="md-table-actions">
+            <button class="btn btn--sm" type="button" @click="saveTable">{{ t('blocks.saveTable') }}</button>
+            <button class="btn btn--ghost btn--sm" type="button" @click="cancelTable">{{ t('blocks.cancelTable') }}</button>
+          </div>
+        </div>
+        <div v-else class="md-table-view">
+          <div v-if="tableHtml" class="md-table-wrap" v-html="tableHtml"></div>
+          <pre v-else class="md-table-fallback">{{ block.text }}</pre>
+          <button class="md-table-edit" type="button" @click.stop="startTableEdit">
+            <AppIcon name="edit-3" :size="11" /> {{ t('blocks.editTable') }}
+          </button>
+        </div>
       </div>
     </template>
 
@@ -322,6 +538,8 @@ export default {
         @input="onInput"
         @keydown="onKeydown"
         @paste="onPaste"
+        @blur="onBlur"
+        @click="onClick"
       ></div>
     </template>
   </div>

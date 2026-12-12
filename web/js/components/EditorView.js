@@ -13,6 +13,7 @@ import SlashMenu from "./SlashMenu.js";
 import { router, navigate } from "../lib/router.js";
 import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
+import { parseMarkdownBlocks, splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
 import { t } from "../lib/i18n.js";
 import {
   state,
@@ -275,6 +276,9 @@ export default {
       updateBlockText(index, "");
       syncActiveBlockText(index, "");
       setBlockType(index, cmd.type);
+      if (cmd.type === "table") {
+        updateBlockText(index, TABLE_SKELETON);
+      }
       if (cmd.type === "divider") {
         const id = addBlock(index + 1, { type: "text" });
         focusBlock(id, "start");
@@ -338,7 +342,7 @@ export default {
         const merged = before + current.text;
         updateBlockText(index - 1, merged);
         removeBlock(index);
-        focusBlock(previous.id, before.length);
+        focusBlock(previous.id, "end");
         return;
       }
 
@@ -369,7 +373,7 @@ export default {
         focusBlock(block.id, "start");
         return;
       }
-      const { before, after } = splitAtCaret(el);
+      const { before, after } = block.type === "code" ? splitAtCaret(el) : splitMarkdownAtCaret(el);
       if (before !== block.text) updateBlockText(index, before);
       let nextType = "text";
       if (["bullet", "numbered", "todo"].includes(block.type)) nextType = block.type;
@@ -395,6 +399,36 @@ export default {
 
     function onBlockToggle(index) {
       toggleBlockChecked(index);
+    }
+
+    function onBlockPaste(index, text) {
+      const parsed = parseMarkdownBlocks(text);
+      if (!parsed.length) return;
+      const current = state.blocks[index];
+      const replaceCurrent = Boolean(
+        current && !current.text && !["divider", "image", "video", "webclip"].includes(current.type)
+      );
+      let insertAt = index;
+      let start = 0;
+      if (replaceCurrent) {
+        const first = parsed[0];
+        setBlockType(index, first.type);
+        updateBlockText(index, first.text);
+        if (first.props && Object.keys(first.props).length) updateBlockProps(index, first.props);
+        if (first.checked) toggleBlockChecked(index);
+        insertAt = index + 1;
+        start = 1;
+      }
+      for (let i = start; i < parsed.length; i += 1) {
+        const item = parsed[i];
+        addBlock(insertAt, { type: item.type, text: item.text });
+        if (item.props && Object.keys(item.props).length) updateBlockProps(insertAt, item.props);
+        if (item.checked) toggleBlockChecked(insertAt);
+        insertAt += 1;
+      }
+      const focusIndex = replaceCurrent ? index : index + 1;
+      const target = state.blocks[focusIndex];
+      if (target) focusBlock(target.id, "end");
     }
 
     /* ---------------------------------------------------------------- menus */
@@ -615,6 +649,7 @@ export default {
       addBlockAtEnd,
       addBlockAfter,
       onBlockToggle,
+      onBlockPaste,
       updateBlockProps,
       openBlockMenu,
       copyBlock,
@@ -743,6 +778,7 @@ export default {
           :is-drop-target="dragOver === index && dragIndex !== null && dragIndex !== index"
           @input="onBlockInput(index, $event)"
           @keydown="onBlockKeydown($event, $event.target, index)"
+          @paste-blocks="onBlockPaste(index, $event)"
           @props="updateBlockProps(index, $event)"
           @toggle="onBlockToggle(index)"
           @add-after="addBlockAfter(index)"

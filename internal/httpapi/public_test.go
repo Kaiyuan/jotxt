@@ -114,3 +114,24 @@ func TestRenderPublicMediaBlocks(t *testing.T) {
 		t.Fatalf("unsafe image caption should remain as text: %s", out)
 	}
 }
+
+func TestRenderPublicInlineAndTable(t *testing.T) {
+	blocks := []store.Block{
+		{Type: "text", Text: "Hello **bold**, *italic*, `code`, and [JOTXT](https://example.com)."},
+		{Type: "table", Text: "| Name | **Value** |\n| :--- | ---: |\n| one | `code` |"},
+	}
+	out := string(renderPublicBlocks(blocks))
+	for _, want := range []string{
+		"<strong>bold</strong>",
+		"<em>italic</em>",
+		"<code>code</code>",
+		`<a href="https://example.com"`,
+		`<table class="pub-table">`,
+		`<th style="text-align:left">Name</th>`,
+		`<th style="text-align:right"><strong>Value</strong></th>`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("public render missing %q:\n%s", want, out)
+		}
+	}
+}

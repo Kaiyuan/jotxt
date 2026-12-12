@@ -34,6 +34,7 @@ const PATHS = {
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>',
   quote: '<path d="M9 11H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2-1 3.5-3 4"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2-1 3.5-3 4"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
   "list-ordered": '<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 4v3M3 7h2M3 10.5h2L3 13h2M3 16h2v3"/>',
   todo: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 2.5 2.5L16 9"/>',
   "heading-1": '<path d="M4 6v12M12 6v12M4 12h8"/><path d="M17 10.5 19 9v9"/>',

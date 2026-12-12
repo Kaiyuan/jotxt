@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"jotxt/internal/htmlsanitize"
+	"jotxt/internal/markdown"
 	"jotxt/internal/store"
 )
 
@@ -271,8 +272,7 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 	var b strings.Builder
 	number := 0
 	for _, block := range blocks {
-		text := html.EscapeString(block.Text)
-		text = strings.ReplaceAll(text, "\n", "<br>")
+		text := markdown.RenderInline(block.Text)
 		switch block.Type {
 		case "heading1":
 			b.WriteString(`<h2 class="pub-h1">` + text + `</h2>`)
@@ -351,6 +351,13 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 		case "divider":
 			number = 0
 			b.WriteString(`<hr class="pub-divider">`)
+		case "table":
+			number = 0
+			if table := markdown.RenderTable(block.Text); table != "" {
+				b.WriteString(table)
+			} else if strings.TrimSpace(block.Text) != "" {
+				b.WriteString(`<p class="pub-text">` + text + `</p>`)
+			}
 		case "image":
 			number = 0
 			src := safePublicMedia(propString(block.Props, "src"))

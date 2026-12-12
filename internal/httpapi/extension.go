@@ -50,7 +50,7 @@ var captureBlockTypes = map[string]bool{
 	"text": true, "heading1": true, "heading2": true, "heading3": true,
 	"bullet": true, "numbered": true, "todo": true, "quote": true,
 	"callout": true, "code": true, "divider": true, "webclip": true,
-	"image": true, "video": true,
+	"image": true, "video": true, "table": true,
 }
 
 func normalizeCaptureBlocks(blocks []store.Block) []store.Block {

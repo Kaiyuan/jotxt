@@ -2,6 +2,7 @@ import { computed, ref } from "vue";
 import AppIcon from "./Icon.js";
 import { state, ui, openSettings, appendBlockRemote, runAIChat, saveNow, toast } from "../store.js";
 import { t } from "../lib/i18n.js";
+import { parseMarkdownBlocks } from "../lib/markdown.js";
 import { copyText } from "../lib/clipboard.js";
 
 const PRESETS = [
@@ -80,16 +81,24 @@ export default {
       if (!result.value || !state.page?.id) return;
       try {
         await saveNow();
-        const paragraphs = result.value.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-        for (const text of paragraphs) {
-          const block = await appendBlockRemote(state.page.id, { type: "text", text });
+        const parsed = parseMarkdownBlocks(result.value);
+        if (!parsed.length) {
+          parsed.push({ type: "text", text: result.value.trim(), checked: false, props: {} });
+        }
+        for (const item of parsed) {
+          const block = await appendBlockRemote(state.page.id, {
+            type: item.type,
+            text: item.text,
+            checked: item.checked,
+            props: item.props,
+          });
           state.blocks.push({
             id: block.id,
             pageId: state.page.id,
-            type: block.type || "text",
-            text: block.text,
-            checked: false,
-            props: block.props || {},
+            type: block.type || item.type || "text",
+            text: block.text ?? item.text,
+            checked: block.checked ?? item.checked ?? false,
+            props: block.props || item.props || {},
             _order: state.blocks.length,
           });
         }
