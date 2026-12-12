@@ -111,7 +111,8 @@ data/
 ├── jotxt.db-wal    write-ahead log while running
 ├── jotxt.db-shm    shared-memory index while running
 ├── secret.key      generated encryption key for stored secrets (0600)
-└── files/          uploaded attachments and binary assets
+├── files/          uploaded attachments and binary assets
+└── plugins/        optional browser plugins, one folder per plugin
 ```
 
 - **`jotxt.db`** holds pages, blocks, tags, users, API keys, and settings.
@@ -121,6 +122,10 @@ data/
   Back it up, do not commit it, and keep it private.
 - **`files/`** holds content stored outside SQLite (uploads). Back it up together
   with the database; the two must stay consistent.
+- **`plugins/`** is created automatically. Each subfolder is a plugin with a
+  `plugin.json` manifest. Plugins are browser code, not server code; see
+  [`PLUGINS.md`](PLUGINS.md). Administrators can disable them without deleting
+  the folders.
 
 The runtime user needs read/write access to the whole directory. With Compose, set
 `JOTXT_UID`/`JOTXT_GID` to the host user (the installer does this) or change the

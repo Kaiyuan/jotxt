@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, onMounted, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import AppIcon from "./components/Icon.js";
 import AppSidebar from "./components/Sidebar.js";
 import AppTopbar from "./components/Topbar.js";
@@ -15,6 +15,7 @@ import ToastStack from "./components/ToastStack.js";
 import ConfirmModal from "./components/ConfirmModal.js";
 import NewPageModal from "./components/NewPageModal.js";
 import { router, syncRoute, navigate } from "./lib/router.js";
+import { loadPlugins } from "./lib/plugins.js";
 import { t, locale } from "./lib/i18n.js";
 import {
   state,
@@ -157,6 +158,8 @@ export default {
       lastKey = `${router.state.name}:${router.state.id}`;
       applyTitle();
       installRealtime();
+      await nextTick();
+      loadPlugins();
       const params = new URLSearchParams(location.search);
       if (params.get("jot") === "1") {
         openQuickJot();

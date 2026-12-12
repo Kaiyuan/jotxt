@@ -15,12 +15,13 @@ import (
 )
 
 var (
-	ErrNotFound       = errors.New("not found")
-	ErrFolderNotFound = errors.New("folder not found")
-	ErrConflict       = errors.New("conflict")
-	ErrForbidden      = errors.New("forbidden")
-	ErrQuota          = errors.New("quota exceeded")
-	ErrDisabled       = errors.New("account disabled")
+	ErrNotFound        = errors.New("not found")
+	ErrFolderNotFound  = errors.New("folder not found")
+	ErrConflict        = errors.New("conflict")
+	ErrForbidden       = errors.New("forbidden")
+	ErrQuota           = errors.New("quota exceeded")
+	ErrDisabled        = errors.New("account disabled")
+	ErrInvalidTemplate = errors.New("invalid template")
 )
 
 type Page struct {
@@ -469,8 +470,12 @@ func normTags(tags []string) []string {
 
 func clip(value string, max int) string {
 	value = strings.TrimSpace(value)
-	if max > 0 && len(value) > max {
-		return value[:max]
+	if max <= 0 {
+		return value
+	}
+	runes := []rune(value)
+	if len(runes) > max {
+		return string(runes[:max])
 	}
 	return value
 }

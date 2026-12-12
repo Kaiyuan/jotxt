@@ -1379,6 +1379,95 @@ html[data-theme="dark"] .new-page:hover {
   transform: translateX(0);
 }
 
+.template-card__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.template-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.42rem;
+  font-size: 0.6rem;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.template-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-subtle);
+}
+
+.template-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 550;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.template-card__action:hover {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.template-card__action--danger:hover {
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.plugin-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plugin-slot:empty {
+  display: none;
+}
+
+.plugin-button {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .page-head__actions {
+    width: 100%;
+  }
+}
+
 .trash-list {
   display: flex;
   flex-direction: column;

@@ -17,6 +17,8 @@ export default {
     const invites = ref([]);
     const adminPages = ref([]);
     const presets = ref([]);
+    const plugins = ref([]);
+    const pluginDir = ref("");
     const userQuery = ref("");
     const pageQuery = ref("");
     const publicOnly = ref(false);
@@ -38,6 +40,7 @@ export default {
       { id: "invites", label: t("admin.tab.invites"), icon: "link" },
       { id: "email", label: t("admin.tab.email"), icon: "message-square" },
       { id: "ai", label: t("admin.tab.ai"), icon: "sparkles" },
+      { id: "plugins", label: t("admin.tab.plugins"), icon: "zap" },
       { id: "data", label: t("admin.tab.data"), icon: "database" },
     ]);
     const selectedPreset = computed(() => presets.value.find((p) => p.id === site.defaultAiProvider));
@@ -105,6 +108,26 @@ export default {
         presets.value = res.presets || [];
       } catch (err) {
         /* presets are optional */
+      }
+    }
+
+    async function loadPlugins() {
+      try {
+        const res = await api.adminPlugins();
+        plugins.value = res.plugins || [];
+        pluginDir.value = res.dir || "";
+      } catch (err) {
+        toast(err.message, { type: "error" });
+      }
+    }
+
+    async function togglePlugin(plugin) {
+      try {
+        const res = await api.adminSetPlugin(plugin.id, !plugin.enabled);
+        Object.assign(plugin, res.plugin);
+        toast(plugin.enabled ? t("admin.plugins.enabledToast") : t("admin.plugins.disabledToast"));
+      } catch (err) {
+        toast(err.message, { type: "error" });
       }
     }
 
@@ -300,6 +323,7 @@ export default {
       else if (tab.value === "invites") await loadInvites();
       else if (tab.value === "email") await loadSettings();
       else if (tab.value === "ai") { await loadSettings(); await loadPresets(); }
+      else if (tab.value === "plugins") await loadPlugins();
       else if (tab.value === "data") { await loadOverview(); await loadPages(); }
     }
 
@@ -319,6 +343,8 @@ export default {
       invites,
       adminPages,
       presets,
+      plugins,
+      pluginDir,
       userQuery,
       pageQuery,
       publicOnly,
@@ -343,6 +369,8 @@ export default {
       loadInvites,
       loadSettings,
       loadPages,
+      loadPlugins,
+      togglePlugin,
       saveAccess,
       saveEmail,
       saveAI,
@@ -536,7 +564,44 @@ export default {
       </div>
     </template>
 
-    <template v-else>
+    <template v-else-if="tab === 'plugins'">
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <h2>{{ t('admin.plugins.title') }}</h2>
+          <button class="btn btn--sm" type="button" @click="loadPlugins"><AppIcon name="refresh" :size="12" /> {{ t('admin.common.refresh') }}</button>
+        </div>
+        <p class="settings-note">{{ t('admin.plugins.desc') }}</p>
+        <p class="admin-hint admin-code">{{ pluginDir || t('admin.plugins.noDir') }}</p>
+        <div v-if="plugins.length" class="admin-plugin-list">
+          <div v-for="plugin in plugins" :key="plugin.id" class="admin-plugin" :class="{ 'is-disabled': !plugin.enabled }">
+            <div class="admin-plugin__icon">
+              <img v-if="plugin.icon && plugin.error === ''" :src="plugin.baseUrl + plugin.icon" alt="" @error="$event.target.style.display='none'">
+              <AppIcon v-else name="zap" :size="16" />
+            </div>
+            <div class="admin-plugin__copy">
+              <div class="admin-plugin__title">
+                {{ plugin.name }}
+                <span class="admin-plugin__version">v{{ plugin.version }}</span>
+                <span v-if="plugin.error" class="admin-plugin__badge admin-plugin__badge--error">{{ t('admin.plugins.invalid') }}</span>
+                <span v-else class="admin-plugin__badge" :class="{ 'admin-plugin__badge--off': !plugin.enabled }">{{ plugin.enabled ? t('admin.plugins.on') : t('admin.plugins.off') }}</span>
+              </div>
+              <p class="admin-plugin__desc">{{ plugin.description || t('admin.plugins.noDescription') }}</p>
+              <p v-if="plugin.error" class="admin-plugin__error">{{ plugin.error }}</p>
+              <p v-else class="admin-plugin__meta">
+                <code>{{ plugin.id }}</code>
+                <span v-if="plugin.author">{{ plugin.author }}</span>
+                <span v-if="plugin.permissions && plugin.permissions.length">{{ plugin.permissions.join(' · ') }}</span>
+              </p>
+            </div>
+            <button v-if="!plugin.error" class="switch" :class="{ 'is-on': plugin.enabled }" type="button" role="switch" :aria-checked="plugin.enabled" :aria-label="plugin.enabled ? t('admin.plugins.disable') : t('admin.plugins.enable')" @click="togglePlugin(plugin)"></button>
+          </div>
+        </div>
+        <p v-else class="admin-empty">{{ t('admin.plugins.empty') }}</p>
+      </div>
+      <p class="admin-hint">{{ t('admin.plugins.hint') }}</p>
+    </template>
+
+    <template v-else-if="tab === 'data'">
       <div class="admin-card">
         <div class="admin-card__head"><h2>{{ t('admin.data.title') }}</h2></div>
         <p class="settings-note">{{ t('admin.data.desc') }}</p>

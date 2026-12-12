@@ -11,6 +11,8 @@ services:
       - "${JOTXT_PORT:-58680}:58680"
     volumes:
       - "${JOTXT_DATA_DIR:-./data}:/data"
+    # Plugins live in ${JOTXT_DATA_DIR:-./data}/plugins/<id>/ and are picked up
+    # without rebuilding the image or restarting the container.
     environment:
       JOTXT_ADDR: ":58680"
       JOTXT_DATA_DIR: /data

@@ -11,11 +11,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
+	"jotxt/internal/pluginhost"
 	"jotxt/internal/ratelimit"
 	"jotxt/internal/secure"
 	"jotxt/internal/store"
@@ -34,6 +37,7 @@ type API struct {
 	Log            *log.Logger
 	DataDir        string
 	FilesDir       string
+	Plugins        *pluginhost.Host
 	TrustProxy     bool
 	AllowPrivateAI bool
 
@@ -81,12 +85,17 @@ func New(st *store.Store, web fs.FS, logger *log.Logger, dataDir, filesDir strin
 	if err != nil {
 		return nil, fmt.Errorf("parse public template: %w", err)
 	}
+	pluginsDir := filepath.Join(dataDir, "plugins")
+	if err := os.MkdirAll(pluginsDir, 0o750); err != nil {
+		return nil, fmt.Errorf("create plugins directory: %w", err)
+	}
 	return &API{
 		Store:          st,
 		Web:            web,
 		Log:            logger,
 		DataDir:        dataDir,
 		FilesDir:       filesDir,
+		Plugins:        pluginhost.New(pluginsDir),
 		TrustProxy:     trustProxy,
 		publicTemplate: tpl,
 		loginLimiter:   ratelimit.New(20, 20),
@@ -136,7 +145,12 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("POST /api/pages/{id}/blocks", a.appendBlock)
 	mux.HandleFunc("GET /api/pages/{id}/export", a.exportMarkdown)
 	mux.HandleFunc("GET /api/templates", a.listTemplates)
+	mux.HandleFunc("POST /api/templates/import", a.importTemplate)
+	mux.HandleFunc("GET /api/templates/{id}/export", a.exportTemplate)
+	mux.HandleFunc("DELETE /api/templates/{id}", a.deleteTemplate)
 	mux.HandleFunc("GET /api/search", a.search)
+
+	mux.HandleFunc("GET /api/plugins", a.listPlugins)
 
 	mux.HandleFunc("GET /api/ai/presets", a.aiPresets)
 	mux.HandleFunc("POST /api/ai/chat", a.aiChat)
@@ -158,6 +172,8 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/pages", a.adminListPages)
 	mux.HandleFunc("DELETE /api/admin/pages/{id}", a.adminDeletePage)
 	mux.HandleFunc("GET /api/admin/audit", a.adminAudit)
+	mux.HandleFunc("GET /api/admin/plugins", a.adminListPlugins)
+	mux.HandleFunc("PATCH /api/admin/plugins/{id}", a.adminSetPlugin)
 
 	mux.HandleFunc("GET /api/public/{username}", a.publicProfileAPI)
 	mux.HandleFunc("GET /api/public/{username}/{slug}", a.publicNoteAPI)
@@ -171,6 +187,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /setup", a.serveAuth)
 	mux.HandleFunc("GET /u/{username}", a.publicProfile)
 	mux.HandleFunc("GET /u/{username}/{slug}", a.publicNote)
+	mux.HandleFunc("GET /plugins/{id}/{path...}", a.pluginAsset)
 	mux.Handle("GET /media/", a.media())
 	mux.Handle("/", a.static())
 	return a.middleware(mux)

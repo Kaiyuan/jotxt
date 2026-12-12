@@ -290,8 +290,105 @@ export async function createFromTemplate(template, { folderId = "", title = "" }
   }
 }
 
-export function openNewPage(folderId = "") {
-  ui.paletteOpen = false;
+export async function refreshTemplates() {
+  try {
+    const res = await api.templates();
+    state.templates = res.templates || [];
+  } catch (err) {
+    toast(err.message, { type: "error" });
+  }
+}
+
+export async function setPageTemplate(id, isTemplate) {
+  if (!id) return null;
+  try {
+    const updated = await api.patchPage(id, { isTemplate });
+    if (state.page?.id === id) Object.assign(state.page, updated);
+    if (isTemplate) {
+      state.pages = state.pages.filter((page) => page.id !== id);
+    } else if (!state.pages.some((page) => page.id === id)) {
+      state.pages = [updated, ...state.pages];
+    }
+    await refreshTemplates();
+    toast(isTemplate ? t("toast.templateSaved") : t("toast.templateRemoved"));
+    return updated;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return null;
+  }
+}
+
+export async function createTemplate() {
+  try {
+    const page = await api.createPage({
+      title: t("templates.newTitle"),
+      icon: "◻",
+      cover: "/assets/covers/cover-dawn.svg",
+    });
+    const tpl = await api.patchPage(page.id, { isTemplate: true });
+    state.pages = state.pages.filter((item) => item.id !== tpl.id);
+    await refreshTemplates();
+    navigate(pagePath(tpl.id));
+    state.page = tpl;
+    state.blocks = (tpl.blocks || []).map(normalizeBlock);
+    if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
+    ui.focusTitle = true;
+    toast(t("toast.templateCreated"));
+    return tpl;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return null;
+  }
+}
+
+export async function importTemplateDocument(doc) {
+  const page = await api.importTemplate(doc);
+  state.templates = [page, ...state.templates.filter((item) => item.id !== page.id)];
+  toast(t("toast.templateImported", { title: page.title || t("common.untitled") }));
+  return page;
+}
+
+export async function importTemplateFile(file) {
+  if (!file) return null;
+  if (file.size > 8 << 20) {
+    toast(t("templates.importTooLarge"), { type: "error" });
+    return null;
+  }
+  try {
+    const doc = JSON.parse(await file.text());
+    return await importTemplateDocument(doc);
+  } catch (err) {
+    toast(err.status ? err.message : t("templates.importFailed"), { type: "error" });
+    return null;
+  }
+}
+
+export async function exportTemplate(tpl) {
+  if (!tpl?.id) return;
+  try {
+    const doc = await api.exportTemplate(tpl.id);
+    const title = (tpl.title || "template").replace(/[\\/:*?"<>|]/g, "-");
+    downloadText(`${title}.jotxt-template.json`, JSON.stringify(doc, null, 2), "application/json;charset=utf-8");
+    toast(t("toast.templateExported"));
+  } catch (err) {
+    toast(err.message || t("toast.templateExportFailed"), { type: "error" });
+  }
+}
+
+export async function deleteUserTemplate(tpl) {
+  if (!tpl?.id) return false;
+  try {
+    await api.deleteTemplate(tpl.id);
+    state.templates = state.templates.filter((item) => item.id !== tpl.id);
+    toast(t("toast.templateDeleted"));
+    return true;
+  } catch (err) {
+    toast(err.message, { type: "error" });
+    return false;
+  }
+}
+
+export function openNewPage(folderId = "") {  ui.paletteOpen = false;
   ui.quickJotOpen = false;
   ui.settingsOpen = false;
   ui.aiOpen = false;

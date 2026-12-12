@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"sort"
+	"strings"
 
 	"jotxt/internal/secure"
 )
@@ -113,4 +115,50 @@ func (s *Store) SetSetting(key, value string) error {
 	_, err := s.db.Exec(`INSERT INTO settings (key,value) VALUES (?,?)
 		ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, value)
 	return err
+}
+
+const pluginsDisabledSetting = "plugins_disabled"
+
+// DisabledPlugins returns the set of plugin ids an administrator has turned off.
+func (s *Store) DisabledPlugins() map[string]bool {
+	out := map[string]bool{}
+	raw := s.GetSetting(pluginsDisabledSetting)
+	if strings.TrimSpace(raw) == "" {
+		return out
+	}
+	var ids []string
+	if err := json.Unmarshal([]byte(raw), &ids); err != nil {
+		return out
+	}
+	for _, id := range ids {
+		if id = strings.TrimSpace(id); id != "" {
+			out[id] = true
+		}
+	}
+	return out
+}
+
+// SetPluginEnabled records whether a discovered plugin is enabled. The default
+// for a newly installed plugin is enabled; only disabled ids are stored.
+func (s *Store) SetPluginEnabled(id string, enabled bool) error {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return ErrNotFound
+	}
+	disabled := s.DisabledPlugins()
+	if enabled {
+		delete(disabled, id)
+	} else {
+		disabled[id] = true
+	}
+	ids := make([]string, 0, len(disabled))
+	for item := range disabled {
+		ids = append(ids, item)
+	}
+	sort.Strings(ids)
+	b, err := json.Marshal(ids)
+	if err != nil {
+		return err
+	}
+	return s.SetSetting(pluginsDisabledSetting, string(b))
 }

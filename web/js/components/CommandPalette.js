@@ -4,6 +4,7 @@ import { navigate, pagePath, router } from "../lib/router.js";
 import { formatRelative, highlight, truncate, escapeHTML, plural } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
 import { templateMeta } from "../lib/templates.js";
+import { pluginState } from "../lib/plugins.js";
 import {
   state,
   ui,
@@ -102,18 +103,42 @@ export default {
         }));
     });
 
+    const pluginItems = computed(() => {
+      const q = query.value.trim().toLowerCase();
+      return (pluginState.commands || [])
+        .filter((command) => !q || `${command.title} ${command.description}`.toLowerCase().includes(q))
+        .map((command) => ({
+          id: command.id,
+          type: "plugin",
+          title: command.title,
+          desc: command.description,
+          icon: command.icon || "zap",
+          iconType: "svg",
+          keys: command.keys,
+          run: async () => {
+            try {
+              await command.run({ user: state.user, page: state.page, apiVersion: 1 });
+            } catch (err) {
+              console.error(`JOTXT plugin command ${command.id} failed`, err);
+            }
+          },
+        }));
+    });
+
     const sections = computed(() => {
       const q = query.value.trim();
       if (!q) {
         return [
           { name: t("palette.recent"), items: recentItems.value },
           { name: t("palette.actions"), items: actionItems.value },
+          { name: t("palette.plugins"), items: pluginItems.value },
           { name: t("palette.templates"), items: templateItems.value },
         ].filter((s) => s.items.length);
       }
       return [
         { name: t("palette.pages"), items: searchItems.value },
         { name: t("palette.actions"), items: actionItems.value },
+        { name: t("palette.plugins"), items: pluginItems.value },
         { name: t("palette.templates"), items: templateItems.value.filter((tpl) => tpl.title.toLowerCase().includes(q.toLowerCase())) },
       ].filter((s) => s.items.length);
     });

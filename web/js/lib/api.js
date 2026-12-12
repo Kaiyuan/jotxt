@@ -19,7 +19,7 @@ function cookie(name) {
   return match ? decodeURIComponent(match[1]) : "";
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const method = options.method || "GET";
   const opts = {
     credentials: "same-origin",
@@ -87,6 +87,10 @@ export const api = {
   saveBlocks: (id, blocks) => request(`/pages/${encodeURIComponent(id)}/blocks`, { method: "PUT", body: { blocks } }),
   appendBlock: (id, block) => request(`/pages/${encodeURIComponent(id)}/blocks`, { method: "POST", body: block }),
   templates: () => request("/templates"),
+  importTemplate: (doc) => request("/templates/import", { method: "POST", body: doc }),
+  exportTemplate: (id) => request(`/templates/${encodeURIComponent(id)}/export`),
+  deleteTemplate: (id) => request(`/templates/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  plugins: () => request("/plugins"),
   search: (q) => request(`/search?q=${encodeURIComponent(q)}`),
   health: () => request("/health"),
   exportUrl: (id) => `${BASE}/pages/${encodeURIComponent(id)}/export`,
@@ -138,4 +142,6 @@ export const api = {
   adminPages: (params = "") => request("/admin/pages" + params),
   adminDeletePage: (id) => request(`/admin/pages/${encodeURIComponent(id)}`, { method: "DELETE" }),
   adminAudit: (limit = 50) => request(`/admin/audit?limit=${limit}`),
+  adminPlugins: () => request("/admin/plugins"),
+  adminSetPlugin: (id, enabled) => request(`/admin/plugins/${encodeURIComponent(id)}`, { method: "PATCH", body: { enabled } }),
 };

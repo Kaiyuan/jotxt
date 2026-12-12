@@ -18,6 +18,8 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Private by default, public by choice.** Each note can be published under its owner's URL, e.g. `/u/alice/reading-notes`. The site root always shows the sign-in page to visitors, never a public feed.
 - **Folders and live sync.** Organize pages into folders in the sidebar or from the page menu; the browser clipper can save directly into a folder. Open tabs refresh as soon as another device saves, using Server-Sent Events.
 - **Templates and a picker for every new note.** Sixteen start points cover meetings, journals, weekly and monthly reviews, article and lecture notes, 1:1s, decisions, brainstorms, trips, habits, research, and incident postmortems. Every “new note” action opens a searchable picker with a folder choice; existing databases receive newly added templates once without overwriting edited ones.
+- **Your own templates, portable across servers.** Turn any page into a private template from the page menu, or create one from the template gallery. Templates can be exported as JSON and imported into another JOTXT installation, with validation and sanitization on the way in.
+- **Plugins in the data folder.** Drop a folder into `data/plugins/<id>/` with a `plugin.json` manifest and a browser ES module. Plugins can add command-palette entries, mount controls into the top bar, listen for app events, read and write pages through the API, and register template packs. Administrators can review and enable or disable each plugin from `/admin`.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
 - **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips keep the source page's typography, colors, lists, tables, code, and images in a sanitized HTML snapshot.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
@@ -57,7 +59,7 @@ mkdir -p data
 JOTXT_UID="$(id -u)" JOTXT_GID="$(id -g)" docker compose up -d --build
 ```
 
-Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the database, generated `secret.key`, and uploaded files stay there.
+Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the database, generated `secret.key`, uploaded files, and installed plugins (`/data/plugins`) stay there.
 
 The Dockerfile is compatible with Synology Container Manager and older Docker engines. Go modules default to `GOPROXY=https://goproxy.cn,direct`; override with `GOPROXY=https://proxy.golang.org,direct docker compose up -d --build` if preferred.
 
@@ -259,7 +261,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/bootstrap` | User, site flags, pages, templates, trash, metadata |
-| `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages or global templates |
+| `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages, trash, or visible templates |
 | `GET/POST` | `/api/folders` | List or create folders |
 | `PATCH/DELETE` | `/api/folders/{id}` | Rename or delete a folder (pages move to Unfiled) |
 | `POST` | `/api/pages` | Create a page or copy a template; `title` overrides the template title |
@@ -272,6 +274,10 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `PUT` | `/api/pages/{id}/blocks` | Replace the block list |
 | `POST` | `/api/pages/{id}/blocks` | Append a block |
 | `GET` | `/api/pages/{id}/export` | Download Markdown |
+| `GET` | `/api/templates` | List built-in and private user templates |
+| `POST` | `/api/templates/import` | Import an exported template document |
+| `GET` | `/api/templates/{id}/export` | Download a portable template document |
+| `DELETE` | `/api/templates/{id}` | Delete a template owned by the user |
 | `GET` | `/api/search?q=…` | Search the user's titles and blocks |
 
 ### Public, admin, and extension
@@ -297,6 +303,10 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `GET` | `/api/admin/pages` | Search all pages |
 | `DELETE` | `/api/admin/pages/{id}` | Delete any page |
 | `GET` | `/api/admin/audit` | Audit log |
+| `GET` | `/api/admin/plugins` | List discovered plugins with validation errors |
+| `PATCH` | `/api/admin/plugins/{id}` | Enable or disable a plugin |
+| `GET` | `/api/plugins` | List enabled plugins for the browser loader |
+| `GET` | `/plugins/{id}/{path}` | Serve a file from an enabled plugin folder |
 | `GET` | `/api/extension/v1/me` | Validate an API key |
 | `GET` | `/api/extension/v1/folders` | List folders for the clipper |
 | `POST` | `/api/extension/v1/capture` | Save a page or selection from the extension |
@@ -315,6 +325,8 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 - Public pages escape all note content; public HTML is server-rendered with `html/template`.
 - AI provider URLs default to public addresses only. Private/loopback targets require the administrator to enable private AI endpoints, which widens SSRF exposure.
 - Security headers include CSP, `X-Content-Type-Options`, `Referrer-Policy`, frame protection, and HSTS when served over TLS.
+- Plugins are browser code served from the origin of the JOTXT instance. They run with the signed-in user's permissions and can call the same API, so only install plugins you trust. Go code is never loaded from the data folder; the server only discovers manifests and serves static files. Disabled plugins are hidden from the loader and their assets return 404.
+- Template imports are limited to known block types and size limits; Web Clip markup is sanitized on import, and only the owner of a template can export or delete it. Built-in templates are read-only.
 - Serve over HTTPS for any non-local deployment. Run behind a reverse proxy and set `JOTXT_TRUST_PROXY=true` only when the proxy is the sole entry point.
 - Back up `data/` regularly and keep `secret.key` private.
 
@@ -339,6 +351,11 @@ For future releases, update the default application version file and the extensi
 ## Design
 
 The visual language, tokens, component rules, responsive behaviour, and asset inventory are documented in [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md). Open [`docs/ui-preview.html`](docs/ui-preview.html) for a hands-on inventory, including the multilingual showcase. The preview is a design reference and is not embedded in the binary.
+
+## Extending JOTXT
+
+- **[Plugins](docs/PLUGINS.md)** — add commands, top-bar controls, event listeners, and API-backed actions with a folder under `data/plugins/<id>/`. The server only reads `plugin.json` and serves static files; plugin modules run in the browser with the signed-in user's session.
+- **[Templates](docs/TEMPLATES.md)** — create private templates from any page or the gallery, then export and import portable `.jotxt-template.json` documents between JOTXT installations.
 
 ## Project site
 

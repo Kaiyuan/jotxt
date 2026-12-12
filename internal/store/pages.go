@@ -55,6 +55,10 @@ func (s *Store) ListPages(ownerID string, trashed bool, templates bool) ([]Page,
 	switch {
 	case templates:
 		q += ` WHERE is_template = 1 AND trashed_at IS NULL`
+		if ownerID != "" {
+			q += ` AND (owner_id IS NULL OR owner_id = ?)`
+			args = append(args, ownerID)
+		}
 	case trashed:
 		q += ` WHERE owner_id = ? AND trashed_at IS NOT NULL`
 		args = append(args, ownerID)
@@ -226,6 +230,15 @@ func (s *Store) PatchPage(ownerID, id string, p PagePatch) (*PageDetail, error) 
 	}
 	if p.Pinned != nil {
 		cur.Pinned = *p.Pinned
+	}
+	if p.IsTemplate != nil {
+		cur.IsTemplate = *p.IsTemplate
+		if cur.IsTemplate {
+			// Templates are private starting points, never public notes.
+			cur.IsPublic = false
+			cur.PublicSlug = ""
+			cur.Pinned = false
+		}
 	}
 	if p.PublicSlug != nil && strings.TrimSpace(*p.PublicSlug) != "" {
 		slug := secure.Slugify(*p.PublicSlug, 80)
@@ -438,7 +451,7 @@ func (s *Store) DuplicatePage(ownerID, id string) (*PageDetail, error) {
 }
 
 func (s *Store) CreateFromTemplate(ownerID, templateID, folderID, title string) (*PageDetail, error) {
-	tpl, err := s.GetPageAny(templateID)
+	tpl, err := s.GetTemplateForUser(ownerID, templateID)
 	if err != nil {
 		return nil, err
 	}

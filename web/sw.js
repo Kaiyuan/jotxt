@@ -1,7 +1,7 @@
 /* JOTXT service worker: installable PWA plus an offline shell. */
 "use strict";
 
-const CACHE_NAME = "jotxt-static-v2";
+const CACHE_NAME = "jotxt-static-v3";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
@@ -30,6 +30,7 @@ const PRECACHE = [
   "/js/lib/blocks.js",
   "/js/lib/caret.js",
   "/js/lib/clipboard.js",
+  "/js/lib/plugins.js",
   "/js/components/Icon.js",
   "/js/components/Sidebar.js",
   "/js/components/Topbar.js",

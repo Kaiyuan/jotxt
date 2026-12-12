@@ -16,7 +16,7 @@ func (a *API) bootstrap(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	templates, err := a.Store.ListPages("", false, true)
+	templates, err := a.Store.ListPages(u.ID, false, true)
 	if err != nil {
 		a.internal(w, err)
 		return
@@ -57,11 +57,7 @@ func (a *API) listPages(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
 	trashed := r.URL.Query().Get("trashed") == "1"
 	templates := r.URL.Query().Get("templates") == "1"
-	owner := u.ID
-	if templates {
-		owner = ""
-	}
-	pages, err := a.Store.ListPages(owner, trashed, templates)
+	pages, err := a.Store.ListPages(u.ID, trashed, templates)
 	if err != nil {
 		a.internal(w, err)
 		return
@@ -328,7 +324,7 @@ func sanitizeFilename(s string) string {
 }
 
 func (a *API) listTemplates(w http.ResponseWriter, r *http.Request) {
-	templates, err := a.Store.ListPages("", false, true)
+	templates, err := a.Store.ListPages(userFrom(r).ID, false, true)
 	if err != nil {
 		a.internal(w, err)
 		return

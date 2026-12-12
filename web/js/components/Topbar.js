@@ -24,6 +24,8 @@ import {
   setPagePublic,
   publicPageURL,
   movePageToFolder,
+  setPageTemplate,
+  exportTemplate,
   toast,
 } from "../store.js";
 
@@ -53,6 +55,10 @@ export default {
     });
 
     const isPage = computed(() => Boolean(state.page?.id));
+    const isTemplate = computed(() => Boolean(state.page?.isTemplate));
+    const isOwnTemplate = computed(
+      () => isTemplate.value && state.page?.ownerId && state.page.ownerId === state.user?.id
+    );
     const pinned = computed(() => Boolean(state.page?.pinned));
     const isPublic = computed(() => Boolean(state.page?.isPublic));
     const publicLink = computed(() => publicPageURL(state.page));
@@ -146,6 +152,21 @@ export default {
       }
     }
 
+    function saveAsTemplate() {
+      closeMenu();
+      if (state.page) setPageTemplate(state.page.id, true);
+    }
+
+    function removeTemplate() {
+      closeMenu();
+      if (state.page) setPageTemplate(state.page.id, false);
+    }
+
+    function exportCurrentTemplate() {
+      closeMenu();
+      if (state.page) exportTemplate(state.page);
+    }
+
     return {
       state,
       ui,
@@ -155,6 +176,8 @@ export default {
       rootRef,
       routeLabel,
       isPage,
+      isTemplate,
+      isOwnTemplate,
       pinned,
       isPublic,
       publicLink,
@@ -176,6 +199,9 @@ export default {
       togglePublicCurrent,
       copyPublicLink,
       changeFolder,
+      saveAsTemplate,
+      removeTemplate,
+      exportCurrentTemplate,
       openSettings,
       navigate,
       newPage,
@@ -203,6 +229,7 @@ export default {
   </div>
 
   <div class="topbar__right" ref="rootRef">
+    <div class="plugin-slot" data-plugin-slot="topbar"></div>
     <template v-if="isPage">
       <span class="save-state" :class="{ 'save-state--saving': state.saveState === 'saving', 'save-state--error': state.saveState === 'error' }" :title="state.lastSavedAt ? t('topbar.lastSaved', { time: formatTime(state.lastSavedAt) }) : ''">
         <AppIcon :name="saveIcon" :class="{ spin: state.saveState === 'saving' }" :size="13" />
@@ -240,6 +267,15 @@ export default {
           </button>
           <button class="menu-item" type="button" @click="exportCurrent">
             <AppIcon name="download" :size="14" /> {{ t('topbar.export') }}
+          </button>
+          <button v-if="!isTemplate" class="menu-item" type="button" @click="saveAsTemplate">
+            <AppIcon name="layout-template" :size="14" /> {{ t('topbar.saveAsTemplate') }}
+          </button>
+          <button v-else-if="isOwnTemplate" class="menu-item" type="button" @click="removeTemplate">
+            <AppIcon name="layout-template" :size="14" /> {{ t('topbar.removeTemplate') }}
+          </button>
+          <button v-if="isTemplate" class="menu-item" type="button" @click="exportCurrentTemplate">
+            <AppIcon name="download" :size="14" /> {{ t('topbar.exportTemplate') }}
           </button>
           <button class="menu-item" type="button" @click="togglePublicCurrent">
             <AppIcon name="eye" :size="14" /> {{ isPublic ? t('topbar.makePrivate') : t('topbar.makePublic') }}
