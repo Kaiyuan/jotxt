@@ -181,6 +181,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/extension/v1/me", a.extensionMe)
 	mux.HandleFunc("GET /api/extension/v1/folders", a.extensionFolders)
 	mux.HandleFunc("POST /api/extension/v1/capture", a.extensionCapture)
+	mux.HandleFunc("POST /api/extension/v1/media", a.extensionMedia)
 	mux.HandleFunc("OPTIONS /api/extension/{rest...}", a.extensionPreflight)
 
 	mux.HandleFunc("GET /login", a.serveAuth)
@@ -212,7 +213,7 @@ func (a *API) middleware(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy",
 			"default-src 'self'; img-src 'self' data: blob: https: http:; style-src 'self' 'unsafe-inline'; "+
 				"script-src 'self' 'sha256-OY4O1DpNeSBwlgOlRqqZqEmZVXdEUI18zd/VBoP+lPY=' 'unsafe-eval'; font-src 'self'; connect-src 'self'; "+
-				"media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
+				"media-src 'self' https: http:; object-src 'none'; base-uri 'self'; form-action 'self'")
 
 		if strings.HasPrefix(r.URL.Path, "/api/extension/") {
 			a.setCORS(w)

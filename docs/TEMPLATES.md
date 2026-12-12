@@ -81,7 +81,9 @@ Imports are validated before anything is stored:
   properties are capped at 256 KB.
 - Only known block types are accepted: `text`, `heading1`, `heading2`,
   `heading3`, `bullet`, `numbered`, `todo`, `quote`, `callout`, `code`,
-  `divider`, and `webclip`.
+  `divider`, `webclip`, `image`, and `video`.
+- Image and video sources must be this server's `/media/` or `/assets/` paths,
+  or a plain http(s) URL. Invalid sources degrade to a text block.
 - Cover paths use the same safe-cover check as pages.
 - Web Clip HTML is sanitized again on import.
 - Missing titles and icons receive safe defaults.
@@ -96,4 +98,7 @@ from a built-in or another account.
   with other cover values fall back to no cover.
 - Web Clip blocks keep their sanitized inline HTML. Remote images may still be
   requested from the original host when the note is viewed.
+- Image and video blocks keep their URLs. Files copied into the exporting
+  server's `/media/` folder are not embedded in the template document, so point
+  them at shared assets or re-upload them after importing on another server.
 - AI settings, API keys, folders, and page history are not part of a template.

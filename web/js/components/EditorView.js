@@ -80,6 +80,37 @@ export default {
         .filter((b) => ["heading1", "heading2", "heading3"].includes(b.type) && b.text.trim())
         .map((b) => ({ id: b.id, type: b.type, text: b.text.trim() }))
     );
+
+    // Cover choices come from media already stored in the page. External images
+    // inside a Web Clip cannot become covers because the server only accepts
+    // files it manages.
+    const pageImages = ref([]);
+
+    function collectPageImages() {
+      const out = [];
+      const add = (value) => {
+        const url = typeof value === "string" ? value.trim() : "";
+        if (!url || out.includes(url)) return;
+        if (!url.startsWith("/media/") && !url.startsWith("/assets/")) return;
+        out.push(url);
+      };
+      for (const block of state.blocks) {
+        if (block.type === "image") {
+          add(block.props?.src);
+        } else if (block.type === "video") {
+          add(block.props?.poster);
+        } else if (block.type === "webclip" && block.props?.html) {
+          try {
+            const doc = new DOMParser().parseFromString(block.props.html, "text/html");
+            doc.querySelectorAll("img").forEach((img) => add(img.getAttribute("src")));
+            doc.querySelectorAll("video[poster]").forEach((video) => add(video.getAttribute("poster")));
+          } catch (err) {
+            /* ignore malformed clips */
+          }
+        }
+      }
+      return out.slice(0, 12);
+    }
     const filteredCommands = computed(() => filterCommands(slash.query));
 
     function ordinalFor(index) {
@@ -447,9 +478,10 @@ export default {
 
     function openCoverPicker(event) {
       const rect = event.currentTarget.getBoundingClientRect();
+      pageImages.value = collectPageImages();
       coverPicker.open = !coverPicker.open;
       coverPicker.left = Math.max(8, Math.min(rect.left - 120, window.innerWidth - 300));
-      coverPicker.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 230));
+      coverPicker.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 340));
     }
 
     function chooseCover(cover) {
@@ -568,6 +600,7 @@ export default {
       coverPicker,
       filteredCommands,
       COVERS,
+      pageImages,
       EMOJI_CHOICES,
       BLOCK_LABEL_KEYS,
       ordinalFor,
@@ -786,6 +819,13 @@ export default {
         <img :src="cover" alt="">
       </button>
     </div>
+    <div class="cover-pop__label">{{ t('editor.coverFromPage') }}</div>
+    <div v-if="pageImages.length" class="cover-pop__grid cover-pop__grid--page">
+      <button v-for="image in pageImages" :key="image" class="cover-pop__item" type="button" @click="chooseCover(image)">
+        <img :src="image" alt="">
+      </button>
+    </div>
+    <p v-else class="cover-pop__empty">{{ t('editor.coverNoImages') }}</p>
     <button class="cover-pop__none" type="button" @click="chooseCover('')">
       <AppIcon name="x" :size="12" /> {{ t('editor.noCover') }}
     </button>

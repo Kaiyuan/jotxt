@@ -32,16 +32,53 @@ func (a *API) extensionFolders(w http.ResponseWriter, r *http.Request) {
 }
 
 type captureRequest struct {
-	URL        string   `json:"url"`
-	Title      string   `json:"title"`
-	Selection  string   `json:"selection"`
-	Text       string   `json:"text"`
-	HTML       string   `json:"html"`
-	Mode       string   `json:"mode"`
-	Background string   `json:"background"`
-	Color      string   `json:"color"`
-	Tags       []string `json:"tags"`
-	FolderID   string   `json:"folderId"`
+	URL        string        `json:"url"`
+	Title      string        `json:"title"`
+	Selection  string        `json:"selection"`
+	Text       string        `json:"text"`
+	HTML       string        `json:"html"`
+	Mode       string        `json:"mode"`
+	Background string        `json:"background"`
+	Color      string        `json:"color"`
+	Tags       []string      `json:"tags"`
+	FolderID   string        `json:"folderId"`
+	Blocks     []store.Block `json:"blocks"`
+}
+
+// captureBlockTypes is the subset of editor blocks the extension may submit.
+var captureBlockTypes = map[string]bool{
+	"text": true, "heading1": true, "heading2": true, "heading3": true,
+	"bullet": true, "numbered": true, "todo": true, "quote": true,
+	"callout": true, "code": true, "divider": true, "webclip": true,
+	"image": true, "video": true,
+}
+
+func normalizeCaptureBlocks(blocks []store.Block) []store.Block {
+	out := make([]store.Block, 0, len(blocks))
+	for _, block := range blocks {
+		block.ID = ""
+		block.PageID = ""
+		typ := strings.TrimSpace(block.Type)
+		if typ == "" {
+			typ = "text"
+		}
+		if !captureBlockTypes[typ] {
+			typ = "text"
+		}
+		block.Type = typ
+		block.Text = truncateText(block.Text, 8000)
+		if typ != "image" && typ != "video" && typ != "divider" && strings.TrimSpace(block.Text) == "" {
+			continue
+		}
+		if (typ == "image" || typ == "video") && strings.TrimSpace(propString(block.Props, "src")) == "" {
+			continue
+		}
+		out = append(out, block)
+		if len(out) >= 400 {
+			break
+		}
+	}
+	return out
 }
 
 func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
@@ -96,8 +133,12 @@ func (a *API) extensionCapture(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	blocks := []store.Block{}
-	if html != "" {
+	blocks := normalizeCaptureBlocks(req.Blocks)
+	if len(blocks) > 0 {
+		if req.URL != "" {
+			blocks = append(blocks, store.Block{Type: "text", Text: "Source: " + req.URL})
+		}
+	} else if html != "" {
 		props := map[string]any{
 			"html":        html,
 			"sourceUrl":   req.URL,

@@ -21,11 +21,11 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Your own templates, portable across servers.** Turn any page into a private template from the page menu, or create one from the template gallery. Templates can be exported as JSON and imported into another JOTXT installation, with validation and sanitization on the way in.
 - **Plugins in the data folder.** Drop a folder into `data/plugins/<id>/` with a `plugin.json` manifest and a browser ES module. Plugins can add command-palette entries, mount controls into the top bar, listen for app events, read and write pages through the API, and register template packs. Administrators can review and enable or disable each plugin from `/admin`.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
-- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips keep the source page's typography, colors, lists, tables, code, and images in a sanitized HTML snapshot.
+- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
-- **Block editor.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, Markdown shortcuts, slash commands, drag-and-drop, and undo/redo.
+- **Block editor.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images and video, Markdown shortcuts, slash commands, drag-and-drop, and undo/redo. Any image already in the note can be chosen as the cover from the cover picker.
 
 ## Screenshots
 
@@ -163,7 +163,7 @@ Administrators can set a default provider, model, system key, monthly quota, and
 1. Open **Settings → API** and generate a key. It is shown once.
 2. Install `../jotxt-extension/` in Chrome/Edge via **Load unpacked**.
 3. In extension options, set the service URL (for example `https://notes.example.com`) and paste the API key.
-4. Use the toolbar popup or the right-click menu to clip the current page or selection. **Keep page styling** is on by default; editing the text in the popup turns it off so the saved text and snapshot stay consistent.
+4. Use the toolbar popup or the right-click menu to clip the current page or selection. **Convert to note blocks** is on by default: headings, lists, quotes, code, dividers, images, and video become native blocks, and images/video are downloaded into the data folder when the source allows it. Editing the text in the popup switches the clip to plain text.
 
 API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the account API. Keys are stored hashed and can be revoked at any time.
 
@@ -310,6 +310,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `GET` | `/api/extension/v1/me` | Validate an API key |
 | `GET` | `/api/extension/v1/folders` | List folders for the clipper |
 | `POST` | `/api/extension/v1/capture` | Save a page or selection from the extension |
+| `POST` | `/api/extension/v1/media` | Store an image or video downloaded by the extension |
 | `GET` | `/api/health` | Liveness check |
 
 ## Security notes
@@ -319,7 +320,8 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 - State-changing browser requests require a double-submit CSRF token and same-origin `Origin`.
 - API keys are random, stored hashed, shown once, revocable, and limited to the extension API.
 - Web-clip HTML is sanitized on storage and again when a public page is rendered. Scripts, event handlers, forms, iframes, SVG, unsafe URLs, fixed positioning, and URL-loading CSS are removed. Styles are kept inline, so clips do not inject global CSS into JOTXT.
-- Clipped pages may reference remote images. The image host can see requests when the note is viewed; `img-src` allows those images and adds `referrerpolicy="no-referrer"` to image tags.
+- Clipped pages may reference remote images when a file cannot be downloaded. The image host can see requests when the note is viewed; `img-src` allows those images and adds `referrerpolicy="no-referrer"` to image tags.
+- Extension media is content-sniffed and limited to common image and video types; files are written under the signed-in user's folder in `data/files`. Image and video block sources are validated on storage, and unsafe URLs degrade to a text block.
 - Login attempts are rate-limited per IP and locked with exponential backoff per account; general APIs and extension capture have separate limits.
 - SMTP passwords and AI API keys are encrypted with AES-256-GCM using `data/secret.key` or `JOTXT_SECRET`.
 - Public pages escape all note content; public HTML is server-rendered with `html/template`.

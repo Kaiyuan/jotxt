@@ -236,6 +236,37 @@ func propString(props map[string]any, key string) string {
 	return value
 }
 
+func propInt(props map[string]any, key string) int {
+	switch value := props[key].(type) {
+	case float64:
+		return int(value)
+	case int:
+		return value
+	case int64:
+		return int(value)
+	default:
+		return 0
+	}
+}
+
+func safePublicMedia(value string) string {
+	value = strings.TrimSpace(value)
+	if value == "" || strings.Contains(value, "..") {
+		return ""
+	}
+	if strings.HasPrefix(value, "/media/") || strings.HasPrefix(value, "/assets/") {
+		return value
+	}
+	parsed, err := url.Parse(value)
+	if err != nil || parsed.Host == "" {
+		return ""
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return ""
+	}
+	return value
+}
+
 func renderPublicBlocks(blocks []store.Block) template.HTML {
 	var b strings.Builder
 	number := 0
@@ -320,6 +351,48 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 		case "divider":
 			number = 0
 			b.WriteString(`<hr class="pub-divider">`)
+		case "image":
+			number = 0
+			src := safePublicMedia(propString(block.Props, "src"))
+			if src == "" {
+				if strings.TrimSpace(block.Text) != "" {
+					b.WriteString(`<p class="pub-text">` + text + `</p>`)
+				}
+				break
+			}
+			alt := propString(block.Props, "alt")
+			b.WriteString(`<figure class="pub-media"><img src="` + html.EscapeString(src) +
+				`" alt="` + html.EscapeString(alt) + `" loading="lazy" decoding="async"`)
+			if width := propInt(block.Props, "width"); width > 0 {
+				b.WriteString(` width="` + fmt.Sprintf("%d", width) + `"`)
+			}
+			if height := propInt(block.Props, "height"); height > 0 {
+				b.WriteString(` height="` + fmt.Sprintf("%d", height) + `"`)
+			}
+			b.WriteString(`>`)
+			if strings.TrimSpace(block.Text) != "" {
+				b.WriteString(`<figcaption>` + text + `</figcaption>`)
+			}
+			b.WriteString(`</figure>`)
+		case "video":
+			number = 0
+			src := safePublicMedia(propString(block.Props, "src"))
+			if src == "" {
+				if strings.TrimSpace(block.Text) != "" {
+					b.WriteString(`<p class="pub-text">` + text + `</p>`)
+				}
+				break
+			}
+			b.WriteString(`<figure class="pub-media"><video controls preload="metadata" src="` +
+				html.EscapeString(src) + `"`)
+			if poster := safePublicMedia(propString(block.Props, "poster")); poster != "" {
+				b.WriteString(` poster="` + html.EscapeString(poster) + `"`)
+			}
+			b.WriteString(`></video>`)
+			if strings.TrimSpace(block.Text) != "" {
+				b.WriteString(`<figcaption>` + text + `</figcaption>`)
+			}
+			b.WriteString(`</figure>`)
 		default:
 			number = 0
 			if strings.TrimSpace(block.Text) != "" {

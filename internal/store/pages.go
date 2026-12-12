@@ -326,6 +326,7 @@ func (s *Store) SaveBlocks(ownerID, pageID string, blocks []Block) error {
 		return err
 	}
 	sanitizeWebClips(blocks)
+	sanitizeMediaBlocks(blocks)
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -365,6 +366,7 @@ func (s *Store) AppendBlock(ownerID, pageID string, b Block) (*Block, error) {
 	}
 	sanitized := []Block{b}
 	sanitizeWebClips(sanitized)
+	sanitizeMediaBlocks(sanitized)
 	b = sanitized[0]
 	if b.ID == "" {
 		b.ID = newID("blk")
@@ -607,6 +609,23 @@ func RenderMarkdown(p *PageDetail) string {
 			sb.WriteString("```" + lang + "\n" + b.Text + "\n```\n\n")
 		case "divider":
 			sb.WriteString("---\n\n")
+		case "image":
+			src, _ := b.Props["src"].(string)
+			alt, _ := b.Props["alt"].(string)
+			if src != "" {
+				sb.WriteString("![" + alt + "](" + src + ")\n\n")
+			}
+			if strings.TrimSpace(b.Text) != "" {
+				sb.WriteString(b.Text + "\n\n")
+			}
+		case "video":
+			src, _ := b.Props["src"].(string)
+			if src != "" {
+				sb.WriteString("[Video](" + src + ")\n\n")
+			}
+			if strings.TrimSpace(b.Text) != "" {
+				sb.WriteString(b.Text + "\n\n")
+			}
 		case "webclip":
 			source, _ := b.Props["sourceUrl"].(string)
 			title, _ := b.Props["sourceTitle"].(string)

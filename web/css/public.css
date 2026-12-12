@@ -372,3 +372,29 @@ body.public {
   color: var(--ink);
   text-decoration: underline;
 }
+
+/* images and video saved from clipped pages */
+.pub-media {
+  margin: 1.7rem 0;
+  padding: 0;
+}
+
+.pub-media img,
+.pub-media video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+}
+
+.pub-media video {
+  width: 100%;
+}
+
+.pub-media figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}

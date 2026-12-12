@@ -49,6 +49,7 @@ var templateBlockTypes = map[string]bool{
 	"text": true, "heading1": true, "heading2": true, "heading3": true,
 	"bullet": true, "numbered": true, "todo": true, "quote": true,
 	"callout": true, "code": true, "divider": true, "webclip": true,
+	"image": true, "video": true,
 }
 
 // GetTemplateForUser returns a template visible to ownerID: either a built-in
@@ -145,6 +146,7 @@ func (s *Store) ImportTemplate(ownerID string, doc TemplateDocument) (*PageDetai
 		})
 	}
 	sanitizeWebClips(blocks)
+	sanitizeMediaBlocks(blocks)
 
 	tags := normTags(in.Tags)
 	tagsJSON, _ := json.Marshal(tags)

@@ -86,3 +86,31 @@ func TestPublicTemplateEscapesTitle(t *testing.T) {
 		t.Fatal("expected escaped title")
 	}
 }
+
+func TestRenderPublicMediaBlocks(t *testing.T) {
+	blocks := []store.Block{
+		{Type: "image", Text: "A shot", Props: map[string]any{
+			"src": "/media/u/photo.png", "alt": `quoted " alt`, "width": float64(640), "height": float64(480),
+		}},
+		{Type: "video", Text: "A clip", Props: map[string]any{
+			"src": "https://example.com/movie.mp4", "poster": "/media/u/poster.jpg",
+		}},
+		{Type: "image", Text: "Unsafe", Props: map[string]any{"src": "javascript:alert(1)"}},
+	}
+	out := string(renderPublicBlocks(blocks))
+	if !strings.Contains(out, `<img src="/media/u/photo.png" alt="quoted &#34; alt" loading="lazy"`) {
+		t.Fatalf("image markup missing or not escaped: %s", out)
+	}
+	if !strings.Contains(out, `width="640"`) || !strings.Contains(out, `height="480"`) {
+		t.Fatalf("image dimensions missing: %s", out)
+	}
+	if !strings.Contains(out, `<video controls preload="metadata" src="https://example.com/movie.mp4" poster="/media/u/poster.jpg">`) {
+		t.Fatalf("video markup missing: %s", out)
+	}
+	if strings.Contains(out, "javascript:") {
+		t.Fatalf("unsafe media URL was rendered: %s", out)
+	}
+	if !strings.Contains(out, "Unsafe") {
+		t.Fatalf("unsafe image caption should remain as text: %s", out)
+	}
+}

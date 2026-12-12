@@ -30,6 +30,9 @@ export default {
     const isChecked = computed(() => Boolean(props.block.checked));
     const language = computed(() => props.block.props?.language || "text");
     const calloutTitle = computed(() => props.block.props?.title || t("blocks.note"));
+    const mediaSrc = computed(() => props.block.props?.src || "");
+    const mediaPoster = computed(() => props.block.props?.poster || "");
+    const mediaAlt = computed(() => props.block.props?.alt || props.block.text || "");
 
     const rowClass = computed(() => ({
       [`block-row--${props.block.type}`]: true,
@@ -129,6 +132,9 @@ export default {
       isChecked,
       language,
       calloutTitle,
+      mediaSrc,
+      mediaPoster,
+      mediaAlt,
       rowClass,
       onInput,
       onKeydown,
@@ -288,6 +294,20 @@ export default {
 
     <template v-else-if="block.type === 'webclip'">
       <WebClip :block="block" />
+    </template>
+
+    <template v-else-if="block.type === 'image'">
+      <figure v-if="mediaSrc" class="media-block">
+        <img :src="mediaSrc" :alt="mediaAlt" loading="lazy" decoding="async">
+        <figcaption v-if="block.text">{{ block.text }}</figcaption>
+      </figure>
+    </template>
+
+    <template v-else-if="block.type === 'video'">
+      <figure v-if="mediaSrc" class="media-block">
+        <video :src="mediaSrc" :poster="mediaPoster || undefined" controls preload="metadata"></video>
+        <figcaption v-if="block.text">{{ block.text }}</figcaption>
+      </figure>
     </template>
 
     <template v-else>
