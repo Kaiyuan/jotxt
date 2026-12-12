@@ -101,6 +101,7 @@ export default {
       createFromTemplate,
       templateTitle,
       openQuickJot,
+      navigate,
       t,
     };
   },
