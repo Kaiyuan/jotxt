@@ -30,6 +30,15 @@ func TestTemplateExportImportAndOwnership(t *testing.T) {
 	if _, err := s.PatchPage(alice.ID, page.ID, PagePatch{IsTemplate: ptrBool(true)}); err != nil {
 		t.Fatal(err)
 	}
+	// A template must stay private even when a combined patch also sets the
+	// public or pinned flags.
+	patched, err := s.PatchPage(alice.ID, page.ID, PagePatch{IsPublic: ptrBool(true), Pinned: ptrBool(true)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if patched.IsPublic || patched.Pinned || patched.PublicSlug != "" {
+		t.Fatalf("template became public or pinned: %#v", patched.Page)
+	}
 
 	doc, err := s.ExportTemplate(alice.ID, page.ID)
 	if err != nil {

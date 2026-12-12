@@ -262,6 +262,12 @@ func (s *Store) PatchPage(ownerID, id string, p PagePatch) (*PageDetail, error) 
 			cur.PublicSlug = slug
 		}
 	}
+	if cur.IsTemplate {
+		// Enforce this last so a combined patch cannot make a template public.
+		cur.IsPublic = false
+		cur.PublicSlug = ""
+		cur.Pinned = false
+	}
 	trashedAt := cur.TrashedAt
 	if p.Trashed != nil {
 		if *p.Trashed {
