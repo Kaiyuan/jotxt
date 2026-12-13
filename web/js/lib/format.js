@@ -66,6 +66,23 @@ export function greeting(date = new Date()) {
   return t("home.greeting.evening");
 }
 
+export function formatBytes(value) {
+  const bytes = Math.max(0, Number(value) || 0);
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = bytes / 1024;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  try {
+    return `${new Intl.NumberFormat(currentIntl(), { maximumFractionDigits: 1 }).format(size)} ${units[index]}`;
+  } catch (err) {
+    return `${size.toFixed(1)} ${units[index]}`;
+  }
+}
+
 export function countWords(texts) {
   let count = 0;
   let segmenter = null;

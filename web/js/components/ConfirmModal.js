@@ -21,6 +21,10 @@ export default {
       </button>
     </div>
     <div class="confirm__body">{{ state.confirm.message }}</div>
+    <label v-if="state.confirm.checkbox" class="confirm__option">
+      <input v-model="state.confirm.checkbox.checked" type="checkbox">
+      <span>{{ state.confirm.checkbox.label }}</span>
+    </label>
     <div class="confirm__actions">
       <button class="btn btn--sm" type="button" @click="resolveConfirm(false)">{{ t('confirm.cancel') }}</button>
       <button class="btn btn--sm" :class="state.confirm.danger ? 'btn--danger' : 'btn--primary'" type="button" @click="resolveConfirm(true)">

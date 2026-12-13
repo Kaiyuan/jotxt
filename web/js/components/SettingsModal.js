@@ -6,6 +6,7 @@ import { t, LOCALES } from "../lib/i18n.js";
 import SettingsAccount from "./SettingsAccount.js";
 import SettingsAI from "./SettingsAI.js";
 import SettingsAPI from "./SettingsAPI.js";
+import SettingsFiles from "./SettingsFiles.js";
 
 const SHORTCUTS = [
   { key: "settings.shortcut.search", keys: ["⌘", "K"] },
@@ -21,7 +22,7 @@ const SHORTCUTS = [
 
 export default {
   name: "SettingsModal",
-  components: { AppIcon, SettingsAccount, SettingsAI, SettingsAPI },
+  components: { AppIcon, SettingsAccount, SettingsAI, SettingsAPI, SettingsFiles },
   setup() {
     const tab = ref(ui.settingsTab || "appearance");
     const refreshing = ref(false);
@@ -93,6 +94,9 @@ export default {
         </button>
         <button class="settings-tab" :class="{ 'is-active': tab === 'api' }" type="button" @click="tab = 'api'">
           <AppIcon name="key" :size="14" /> {{ t('settings.tab.api') }}
+        </button>
+        <button class="settings-tab" :class="{ 'is-active': tab === 'files' }" type="button" @click="tab = 'files'">
+          <AppIcon name="hard-drive" :size="14" /> {{ t('settings.tab.files') }}
         </button>
         <button class="settings-tab" :class="{ 'is-active': tab === 'shortcuts' }" type="button" @click="tab = 'shortcuts'">
           <AppIcon name="keyboard" :size="14" /> {{ t('settings.tab.shortcuts') }}
@@ -229,6 +233,10 @@ export default {
 
         <template v-else-if="tab === 'api'">
           <SettingsAPI />
+        </template>
+
+        <template v-else-if="tab === 'files'">
+          <SettingsFiles />
         </template>
 
         <template v-else-if="tab === 'shortcuts'">

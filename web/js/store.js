@@ -133,14 +133,22 @@ export function dismissToast() {
   state.toast = null;
 }
 
-export function askConfirm({ title, message, confirmLabel = t("common.delete"), danger = true, onConfirm }) {
-  state.confirm = { title, message, confirmLabel, danger, onConfirm };
+export function askConfirm({ title, message, confirmLabel = t("common.delete"), danger = true, checkbox = null, onConfirm }) {
+  state.confirm = {
+    title,
+    message,
+    confirmLabel,
+    danger,
+    checkbox: checkbox ? { label: checkbox.label, checked: Boolean(checkbox.checked ?? true) } : null,
+    onConfirm,
+  };
 }
 
 export function resolveConfirm(ok) {
   const pending = state.confirm;
   state.confirm = null;
-  if (ok && pending?.onConfirm) pending.onConfirm();
+  if (!ok || !pending?.onConfirm) return;
+  pending.onConfirm({ checked: Boolean(pending.checkbox?.checked) });
 }
 
 /* ---------------------------------------------------------------- preferences */
@@ -800,11 +808,16 @@ export function deleteForever(id) {
     title: t("confirm.deleteTitle"),
     message: t("confirm.deleteMessage", { title: page?.title || t("common.untitled") }),
     confirmLabel: t("confirm.deleteLabel"),
-    onConfirm: async () => {
+    checkbox: { label: t("confirm.deleteFiles"), checked: true },
+    onConfirm: async ({ checked }) => {
       try {
-        await api.deletePage(id);
+        const result = await api.deletePage(id, { files: checked });
         state.trash = state.trash.filter((p) => p.id !== id);
-        toast(t("toast.deleted"));
+        if (checked && result?.deletedFiles) {
+          toast(t("toast.deletedFiles", { n: result.deletedFiles }));
+        } else {
+          toast(t("toast.deleted"));
+        }
       } catch (err) {
         toast(err.message, { type: "error" });
       }

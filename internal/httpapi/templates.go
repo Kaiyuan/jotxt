@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"jotxt/internal/store"
@@ -62,7 +63,8 @@ func (a *API) exportTemplate(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) deleteTemplate(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
-	err := a.Store.DeleteTemplate(u.ID, r.PathValue("id"))
+	id := r.PathValue("id")
+	detail, err := a.Store.GetPage(u.ID, id)
 	if errors.Is(err, store.ErrNotFound) {
 		a.fail(w, http.StatusNotFound, "template not found")
 		return
@@ -71,7 +73,24 @@ func (a *API) deleteTemplate(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	a.audit(r, u, "template.delete", r.PathValue("id"), "")
+	candidates := pageMediaNames(detail, u.ID)
+	err = a.Store.DeleteTemplate(u.ID, id)
+	if errors.Is(err, store.ErrNotFound) {
+		a.fail(w, http.StatusNotFound, "template not found")
+		return
+	}
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
+	deletedFiles := 0
+	if len(candidates) > 0 {
+		deletedFiles, _, err = a.deleteUnreferencedMedia(u.ID, candidates)
+		if err != nil && a.Log != nil {
+			a.Log.Printf("clean media after deleting template %s: %v", id, err)
+		}
+	}
+	a.audit(r, u, "template.delete", id, strconv.Itoa(deletedFiles)+" files")
 	a.notify(r, u.ID, map[string]any{"type": "lists"})
-	a.json(w, http.StatusOK, map[string]any{"ok": true})
+	a.json(w, http.StatusOK, map[string]any{"ok": true, "deletedFiles": deletedFiles})
 }

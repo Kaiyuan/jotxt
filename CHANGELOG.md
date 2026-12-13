@@ -45,6 +45,19 @@ when a release spans the two repositories.
   filtered views. The public profile API accepts the same filters and returns
   the folder/tag taxonomy.
 
+### Files and storage
+
+- Permanently deleting a note now offers a **Also delete images and files used
+  only by this note** option, checked by default. Shared files are kept, and
+  the server verifies references before removing anything.
+- Moving a note to Trash still keeps its files so it can be restored. Purging
+  Trash and administrator page deletion clean up files that no remaining note
+  references.
+- Added **Settings → Files** with every stored image and attachment, its size,
+  and the note (or Trash/template) that uses it. Files used by no note are
+  marked unused and can be deleted in one confirmed action. Deletion is
+  permanent and cannot be undone.
+
 ### Account portability
 
 - Settings → Account now exports every owned note as a ZIP of portable Markdown

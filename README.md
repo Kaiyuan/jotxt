@@ -164,6 +164,13 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 - Visitors never see a public feed on `/`; the root shows the sign-in page unless already authenticated.
 - Administrators can disable public notes globally in **Admin → Users → Access**. Existing public URLs then return 404.
 
+### File storage
+
+- Settings → Files lists every image and attachment stored for the account, with the note that uses it and its size.
+- Permanently deleting a note asks whether to also delete its images and files. Files shared with another note are always kept.
+- Files that no note uses can be removed with one click; the confirmation warns that deleted files cannot be recovered.
+- Moving a note to Trash keeps its files so the note can still be restored. Emptying the Trash removes files that are no longer referenced.
+
 ### AI
 
 1. Open **Settings → AI**.
@@ -265,6 +272,8 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `PATCH` | `/api/me` | Update email |
 | `POST` | `/api/me/password` | Change password and rotate the session |
 | `GET/PUT` | `/api/me/preferences` | Read or replace the account-wide interface preferences |
+| `GET` | `/api/me/files` | List stored files with their note references and unused status |
+| `POST` | `/api/me/files/cleanup` | Permanently delete files not referenced by any note |
 | `GET/POST` | `/api/me/api-keys` | List or create API keys |
 | `DELETE` | `/api/me/api-keys/{id}` | Revoke an API key |
 | `GET/PUT` | `/api/me/ai` | Read or save the user's AI configuration |
@@ -285,7 +294,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `PATCH` | `/api/pages/{id}` | Update title, icon, cover, tags, pin, trash, public state |
 | `DELETE` | `/api/pages/{id}` | Move to Trash |
 | `POST` | `/api/pages/{id}/restore` | Restore from Trash |
-| `DELETE` | `/api/pages/{id}/permanent` | Delete permanently |
+| `DELETE` | `/api/pages/{id}/permanent` | Delete permanently; `?files=1` also removes files used only by that note |
 | `POST` | `/api/pages/{id}/duplicate` | Copy a page and its blocks |
 | `PUT` | `/api/pages/{id}/blocks` | Replace the block list |
 | `POST` | `/api/pages/{id}/blocks` | Append a block |

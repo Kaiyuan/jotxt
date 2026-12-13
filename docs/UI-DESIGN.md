@@ -235,7 +235,7 @@ Hovering a block reveals the gutter. The drag handle opens a menu for duplicate,
 - **Command palette:** 41rem, search field, grouped results, keyboard hints, footer legend. Results show page/block context and highlighted matches.
 - **Slash menu:** anchored under the caret, grouped by “Basic blocks” and “Blocks”, filters by aliases.
 - **Quick jot:** 37rem overlay with destination picker, `Enter` to save as a block, `⌘Enter` to create a new page.
-- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys.
+- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys; Files lists stored media, its note references, unused files, and one-click cleanup.
 - **Confirm modal:** destructive actions use a quiet danger tone rather than a red panel.
 - **Toasts:** bottom-centre charcoal pill with icon; success/error variants; auto-dismiss.
 

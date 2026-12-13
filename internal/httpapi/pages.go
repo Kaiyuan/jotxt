@@ -190,7 +190,9 @@ func (a *API) restorePage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) deletePage(w http.ResponseWriter, r *http.Request) {
-	err := a.Store.DeletePage(userFrom(r).ID, r.PathValue("id"))
+	u := userFrom(r)
+	id := r.PathValue("id")
+	detail, err := a.Store.GetPage(u.ID, id)
 	if errors.Is(err, store.ErrNotFound) {
 		a.fail(w, http.StatusNotFound, "page not found")
 		return
@@ -199,9 +201,25 @@ func (a *API) deletePage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	a.notify(r, userFrom(r).ID, map[string]any{"type": "page.removed", "pageId": r.PathValue("id")})
-	a.notify(r, userFrom(r).ID, map[string]any{"type": "lists"})
-	a.json(w, http.StatusOK, map[string]any{"ok": true})
+	candidates := pageMediaNames(detail, u.ID)
+	if err := a.Store.DeletePage(u.ID, id); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			a.fail(w, http.StatusNotFound, "page not found")
+			return
+		}
+		a.internal(w, err)
+		return
+	}
+	deletedFiles := 0
+	if r.URL.Query().Get("files") == "1" {
+		deletedFiles, _, err = a.deleteUnreferencedMedia(u.ID, candidates)
+		if err != nil && a.Log != nil {
+			a.Log.Printf("clean media after deleting page %s: %v", id, err)
+		}
+	}
+	a.notify(r, u.ID, map[string]any{"type": "page.removed", "pageId": id})
+	a.notify(r, u.ID, map[string]any{"type": "lists"})
+	a.json(w, http.StatusOK, map[string]any{"ok": true, "deletedFiles": deletedFiles})
 }
 
 func (a *API) duplicatePage(w http.ResponseWriter, r *http.Request) {

@@ -93,6 +93,8 @@ export const api = {
   changePassword: (payload) => request("/me/password", { method: "POST", body: payload }),
   getPreferences: () => request("/me/preferences"),
   savePreferences: (preferences) => request("/me/preferences", { method: "PUT", body: preferences }),
+  files: () => request("/me/files"),
+  cleanupFiles: () => request("/me/files/cleanup", { method: "POST" }),
   exportNotesUrl: () => `${BASE}/me/export`,
   importNotes: (file) => postFile("/me/import", file),
 
@@ -107,7 +109,7 @@ export const api = {
   patchPage: (id, payload) => request(`/pages/${encodeURIComponent(id)}`, { method: "PATCH", body: payload }),
   trashPage: (id) => request(`/pages/${encodeURIComponent(id)}`, { method: "DELETE" }),
   restorePage: (id) => request(`/pages/${encodeURIComponent(id)}/restore`, { method: "POST" }),
-  deletePage: (id) => request(`/pages/${encodeURIComponent(id)}/permanent`, { method: "DELETE" }),
+  deletePage: (id, { files = false } = {}) => request(`/pages/${encodeURIComponent(id)}/permanent${files ? "?files=1" : ""}`, { method: "DELETE" }),
   duplicatePage: (id) => request(`/pages/${encodeURIComponent(id)}/duplicate`, { method: "POST" }),
   saveBlocks: (id, blocks) => request(`/pages/${encodeURIComponent(id)}/blocks`, { method: "PUT", body: { blocks } }),
   appendBlock: (id, block) => request(`/pages/${encodeURIComponent(id)}/blocks`, { method: "POST", body: block }),

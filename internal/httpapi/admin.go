@@ -411,13 +411,60 @@ func (a *API) adminPurgeTrash(w http.ResponseWriter, r *http.Request) {
 	if actor == nil {
 		return
 	}
+	candidates, err := a.trashedMediaCandidates()
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
 	n, err := a.Store.PurgeTrash("")
 	if err != nil {
 		a.internal(w, err)
 		return
 	}
-	a.audit(r, actor, "admin.trash.purge", "", strconv.Itoa(n)+" pages")
-	a.json(w, http.StatusOK, map[string]any{"ok": true, "deleted": n})
+	deletedFiles := 0
+	for ownerID, names := range candidates {
+		deleted, _, err := a.deleteUnreferencedMedia(ownerID, names)
+		if err != nil {
+			if a.Log != nil {
+				a.Log.Printf("clean media after purging trash for %s: %v", ownerID, err)
+			}
+			continue
+		}
+		deletedFiles += deleted
+	}
+	a.audit(r, actor, "admin.trash.purge", "", strconv.Itoa(n)+" pages, "+strconv.Itoa(deletedFiles)+" files")
+	a.json(w, http.StatusOK, map[string]any{"ok": true, "deleted": n, "deletedFiles": deletedFiles})
+}
+
+func (a *API) trashedMediaCandidates() (map[string]map[string]bool, error) {
+	users, err := a.Store.ListUsers("")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]map[string]bool{}
+	for _, user := range users {
+		pages, err := a.Store.ListPages(user.ID, true, false)
+		if err != nil {
+			return nil, err
+		}
+		for _, page := range pages {
+			detail, err := a.Store.GetPage(user.ID, page.ID)
+			if err != nil {
+				return nil, err
+			}
+			names := pageMediaNames(detail, user.ID)
+			if len(names) == 0 {
+				continue
+			}
+			if out[user.ID] == nil {
+				out[user.ID] = map[string]bool{}
+			}
+			for name := range names {
+				out[user.ID][name] = true
+			}
+		}
+	}
+	return out, nil
 }
 
 func (a *API) adminListPages(w http.ResponseWriter, r *http.Request) {
@@ -438,7 +485,19 @@ func (a *API) adminDeletePage(w http.ResponseWriter, r *http.Request) {
 	if actor == nil {
 		return
 	}
-	if err := a.Store.DeletePageAny(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	detail, err := a.Store.GetPageAny(id)
+	if errors.Is(err, store.ErrNotFound) {
+		a.fail(w, http.StatusNotFound, "page not found")
+		return
+	}
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
+	ownerID := detail.OwnerID
+	candidates := pageMediaNames(detail, ownerID)
+	if err := a.Store.DeletePageAny(id); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			a.fail(w, http.StatusNotFound, "page not found")
 			return
@@ -446,8 +505,15 @@ func (a *API) adminDeletePage(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	a.audit(r, actor, "admin.page.delete", r.PathValue("id"), "")
-	a.json(w, http.StatusOK, map[string]any{"ok": true})
+	deletedFiles := 0
+	if ownerID != "" {
+		deletedFiles, _, err = a.deleteUnreferencedMedia(ownerID, candidates)
+		if err != nil && a.Log != nil {
+			a.Log.Printf("clean media after admin deleting page %s: %v", id, err)
+		}
+	}
+	a.audit(r, actor, "admin.page.delete", id, strconv.Itoa(deletedFiles)+" files")
+	a.json(w, http.StatusOK, map[string]any{"ok": true, "deletedFiles": deletedFiles})
 }
 
 func (a *API) adminAudit(w http.ResponseWriter, r *http.Request) {
