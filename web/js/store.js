@@ -67,7 +67,7 @@ export const state = reactive({
   searchLoading: false,
   preferences: {
     theme: prefs.theme || "system",
-    tone: prefs.tone === "cool" ? "cool" : "warm",
+    tone: prefs.tone === "cool" || prefs.tone === "gray" ? prefs.tone : "warm",
     density: prefs.density || "comfortable",
     text: prefs.text || "default",
     reduceMotion: prefs.reduceMotion || false,
@@ -142,7 +142,7 @@ export function applyPreferences() {
   const root = document.documentElement;
   state.preferences.locale = setLocale(state.preferences.locale).id;
   root.dataset.theme = computedState.resolvedTheme.value;
-  root.dataset.tone = state.preferences.tone === "cool" ? "cool" : "warm";
+  root.dataset.tone = state.preferences.tone === "cool" || state.preferences.tone === "gray" ? state.preferences.tone : "warm";
   root.dataset.density = state.preferences.density;
   root.dataset.text = state.preferences.text;
   root.dataset.motion = state.preferences.reduceMotion ? "reduced" : "full";

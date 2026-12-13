@@ -148,8 +148,8 @@ export default {
                 <button
                   type="button"
                   class="palette-option palette-option--warm"
-                  :class="{ 'is-active': prefs.tone !== 'cool' }"
-                  :aria-pressed="prefs.tone !== 'cool'"
+                  :class="{ 'is-active': prefs.tone !== 'cool' && prefs.tone !== 'gray' }"
+                  :aria-pressed="prefs.tone !== 'cool' && prefs.tone !== 'gray'"
                   @click="set('tone', 'warm')"
                 >
                   <AppIcon name="flame" :size="12" /> {{ t('settings.warm') }}
@@ -162,6 +162,15 @@ export default {
                   @click="set('tone', 'cool')"
                 >
                   <AppIcon name="snowflake" :size="12" /> {{ t('settings.cool') }}
+                </button>
+                <button
+                  type="button"
+                  class="palette-option palette-option--gray"
+                  :class="{ 'is-active': prefs.tone === 'gray' }"
+                  :aria-pressed="prefs.tone === 'gray'"
+                  @click="set('tone', 'gray')"
+                >
+                  <AppIcon name="contrast" :size="12" /> {{ t('settings.gray') }}
                 </button>
               </div>
             </div>

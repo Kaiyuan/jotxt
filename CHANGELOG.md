@@ -9,9 +9,17 @@ when a release spans the two repositories.
 ### Appearance
 
 - Added an optional cool palette alongside the original warm one. Settings →
-  Appearance → Color palette switches between warm paper/sand and cool
-  slate/mist, with matching light, dark, OLED mobile, and auth-screen tokens.
-  The choice is stored on the device like the theme and text-size preferences.
+  Appearance → Color palette lets users choose a palette, with matching light,
+  dark, OLED mobile, and auth-screen tokens. The choice is stored on the device
+  like the theme and text-size preferences.
+- Added a graphite grayscale palette with neutral accent, chart, and syntax
+  colours, alongside the warm and cool options. All three cover light, dark,
+  OLED mobile, and auth screens.
+- Code blocks now have a language picker with live syntax highlighting in the
+  editor and on public notes. Supported formats include JavaScript,
+  TypeScript, Python, Go, Java, C, C++, C#, JSON, YAML, HTML, CSS, SQL, Shell,
+  and Markdown, plus plain text. Comments, strings, numbers, keywords, types,
+  functions, tags, attributes, and variables use distinct palette-aware colours.
 
 ## 0.0.2 — 2026-12-13
 

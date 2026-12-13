@@ -12,7 +12,7 @@ JOTXT should feel like a sheet of paper that happens to be software.
 
 1. **Quiet by default.** The interface recedes; the writing is the loudest thing on screen.
 2. **Fast to capture.** A thought should be one keystroke or one click away.
-3. **Warm by default, not cute.** Charcoal, ivory, and a single beige accent, with an optional slate-and-mist cool palette. No gradients, no glassmorphism, no decorative chrome.
+3. **Warm by default, not cute.** Charcoal, ivory, and a single beige accent, with optional slate-and-mist cool and graphite grayscale palettes. No gradients, no glassmorphism, no decorative chrome.
 4. **Structured, not rigid.** Blocks provide rhythm without turning notes into a form to fill out.
 5. **Boring infrastructure, considered surface.** The Go backend stays invisible; every visible detail is deliberate.
 
@@ -82,7 +82,7 @@ Desktop dark mode defaults to warm charcoal. Accent colours are lightened just e
 
 ### 2.1.1 Cool palette
 
-Settings → Appearance → Color palette offers **Warm** (the default) and **Cool**. The preference is stored on the device and switches the `data-tone` attribute on `<html>`; both palettes share the same spacing, type, and semantic roles, so components do not need per-tone variants.
+Settings → Appearance → Color palette offers **Warm** (the default), **Cool**, and **Grayscale**. The preference is stored on the device and switches the `data-tone` attribute on `<html>`; all palettes share the same spacing, type, and semantic roles, so components do not need per-tone variants.
 
 | Token | Cool light | Cool dark |
 | --- | --- | --- |
@@ -99,6 +99,8 @@ Settings → Appearance → Color palette offers **Warm** (the default) and **Co
 | `--chart-3` | `#6FA392` | `#83B7A5` |
 
 Cool dark uses blue-black rather than the warm charcoal of the default palette. On phones and tablets it keeps the OLED-first rule: true-black canvas, blue-tinted near-black surfaces, and softly muted text.
+
+**Grayscale** replaces the accent with graphite and silver steps. Light mode uses a `#FFFFFF` canvas, `#F1F1F1` sidebar, and `#5F5F5F` accent-strong; dark mode uses `#141414` / `#1F1F1F` surfaces with `#E0E0E0` accents. Charts become neutral luminance steps. Danger keeps a muted clay red so destructive actions stay recognisable.
 
 On phones and tablets (`max-width: 960px` or a coarse pointer), the default dark mode switches to an OLED-first palette: `--bg` and `--sidebar` are true black (`#000000`), surfaces sit at `#0B0B0B`–`#222222`, and text uses soft greys (`#E6E6E6`, `#C9C9C9`, `#9A9A9A`, `#7A7A7A`) instead of pure white. Primary buttons, the boot screen, and the mobile auth brand panel avoid large bright areas so unlit OLED pixels stay off and low-light use stays comfortable.
 
@@ -223,7 +225,7 @@ The title is auto-focused on a brand-new blank page, so capture starts immediate
 | Numbered list | Tabular numerals, hanging indent |
 | Quote | 2px beige left rule, soft ink, generous padding |
 | Callout | `--accent-soft` panel, rounded 12px, emoji/icon + optional title |
-| Code | Dark charcoal panel, language label, copy button, horizontal scroll |
+| Code | Dark charcoal panel, language picker, live syntax highlighting, copy button, wrapped lines |
 | Divider | 1px hairline with vertical breathing room |
 
 Hovering a block reveals the gutter. The drag handle opens a menu for duplicate, copy, delete, and move up/down. `/` opens the command menu anchored to the caret.

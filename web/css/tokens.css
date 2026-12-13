@@ -55,6 +55,22 @@
 
   --selection: #eadcc7;
 
+  /* Syntax colours for dark code cards. Light public pages override these
+     inside .pub-code so highlighted tokens stay readable on paper. */
+  --code-key: #e8cdaa;
+  --code-str: #a9c7a4;
+  --code-num: #ddab83;
+  --code-com: #8b8478;
+  --code-fn: #9ec3d8;
+  --code-type: #d2b8dc;
+  --code-op: #c6bcae;
+  --code-punc: #8d867b;
+  --code-tag: #e2a488;
+  --code-attr: #d9c48f;
+  --code-bool: #ddab83;
+  --code-meta: #b9a6c9;
+  --code-var: #c7b299;
+
   --shadow-xs: 0 1px 2px rgb(23 23 23 / 0.05);
   --shadow-sm: 0 1px 3px rgb(23 23 23 / 0.07), 0 6px 18px -8px rgb(23 23 23 / 0.12);
   --shadow-md: 0 2px 6px rgb(23 23 23 / 0.06), 0 18px 44px -18px rgb(23 23 23 / 0.22);
@@ -231,6 +247,20 @@ html[data-density="wide"] {
 
   --selection: #d7e7f4;
 
+  --code-key: #b3d2e8;
+  --code-str: #9fcbb5;
+  --code-num: #e2b48f;
+  --code-com: #71879a;
+  --code-fn: #d6e8f5;
+  --code-type: #c8b9e6;
+  --code-op: #b9cbd9;
+  --code-punc: #8398a8;
+  --code-tag: #8fb6d4;
+  --code-attr: #d6c58f;
+  --code-bool: #e2b48f;
+  --code-meta: #b7a8d6;
+  --code-var: #a9c6da;
+
   color-scheme: light;
 }
 
@@ -354,9 +384,198 @@ html[data-theme="dark"][data-tone="cool"] {
   }
 }
 
+/* Grayscale palette: graphite, ash, and silver. Accent and chart roles become
+   neutral steps; danger keeps a muted clay red so destructive actions remain
+   recognisable. */
+:root[data-tone="gray"] {
+  --charcoal: #1a1a1a;
+  --beige: #b8b8b8;
+  --ivory: #f7f7f7;
+  --gray: #d8d8d8;
+  --silver: #ececec;
+
+  --bg: #ffffff;
+  --bg-subtle: #f1f1f1;
+  --sidebar: #f1f1f1;
+  --surface: #ffffff;
+  --surface-subtle: #f8f8f8;
+  --surface-hover: #eaeaea;
+  --surface-active: #e0e0e0;
+  --surface-sunken: #ededed;
+
+  --ink: #1b1b1b;
+  --ink-soft: #464646;
+  --muted: #737373;
+  --faint: #a3a3a3;
+  --line: #e2e2e2;
+  --line-strong: #cfcfcf;
+
+  --accent: #b8b8b8;
+  --accent-strong: #5f5f5f;
+  --accent-soft: #ededed;
+  --accent-softer: #f5f5f5;
+  --accent-ink: #333333;
+
+  --danger: #9c4f4f;
+  --danger-soft: #f2e6e6;
+  --success: #5a6f5f;
+  --success-soft: #e9eeea;
+  --info: #5f6f7a;
+
+  --chart-1: #5f5f5f;
+  --chart-2: #b8b8b8;
+  --chart-3: #8a8a8a;
+  --chart-4: #cfcfcf;
+
+  --code-bg: #1c1c1c;
+  --code-ink: #f0f0f0;
+  --code-line: #333333;
+
+  --selection: #e0e0e0;
+
+  --code-key: #ffffff;
+  --code-str: #b0b0b0;
+  --code-num: #e0e0e0;
+  --code-com: #8a8a8a;
+  --code-fn: #ffffff;
+  --code-type: #a0a0a0;
+  --code-op: #c4c4c4;
+  --code-punc: #8a8a8a;
+  --code-tag: #e8e8e8;
+  --code-attr: #c0c0c0;
+  --code-bool: #e0e0e0;
+  --code-meta: #a0a0a0;
+  --code-var: #b8b8b8;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"][data-tone="gray"] {
+  --charcoal: #111111;
+  --beige: #bdbdbd;
+  --ivory: #f2f2f2;
+  --gray: #3a3a3a;
+  --silver: #303030;
+
+  --bg: #141414;
+  --bg-subtle: #181818;
+  --sidebar: #181818;
+  --surface: #1f1f1f;
+  --surface-subtle: #242424;
+  --surface-hover: #2b2b2b;
+  --surface-active: #353535;
+  --surface-sunken: #1b1b1b;
+
+  --ink: #f2f2f2;
+  --ink-soft: #d5d5d5;
+  --muted: #9f9f9f;
+  --faint: #707070;
+  --line: #2e2e2e;
+  --line-strong: #3e3e3e;
+
+  --accent: #bdbdbd;
+  --accent-strong: #e0e0e0;
+  --accent-soft: #303030;
+  --accent-softer: #262626;
+  --accent-ink: #ededed;
+
+  --danger: #dd8e8e;
+  --danger-soft: #332222;
+  --success: #a6b8a9;
+  --success-soft: #232b24;
+  --info: #b0b8be;
+
+  --chart-1: #e0e0e0;
+  --chart-2: #bdbdbd;
+  --chart-3: #9a9a9a;
+  --chart-4: #3e3e3e;
+
+  --code-bg: #0c0c0c;
+  --code-ink: #ededed;
+  --code-line: #2a2a2a;
+
+  --selection: #454545;
+
+  color-scheme: dark;
+}
+
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"][data-tone="gray"] {
+    --bg: #000000;
+    --bg-subtle: #050505;
+    --sidebar: #000000;
+    --surface: #0b0b0b;
+    --surface-subtle: #111111;
+    --surface-hover: #191919;
+    --surface-active: #232323;
+    --surface-sunken: #050505;
+
+    --ink: #e8e8e8;
+    --ink-soft: #c9c9c9;
+    --muted: #9a9a9a;
+    --faint: #7a7a7a;
+    --line: #202020;
+    --line-strong: #333333;
+
+    --accent: #bdbdbd;
+    --accent-strong: #e0e0e0;
+    --accent-soft: #1f1f1f;
+    --accent-softer: #141414;
+    --accent-ink: #ededed;
+
+    --danger: #dd8e8e;
+    --danger-soft: #241717;
+    --success: #a6b8a9;
+    --success-soft: #141a16;
+    --info: #b0b8be;
+
+    --chart-1: #e0e0e0;
+    --chart-2: #bdbdbd;
+    --chart-3: #9a9a9a;
+    --chart-4: #333333;
+
+    --code-bg: #050505;
+    --code-ink: #e0e0e0;
+    --code-line: #222222;
+
+    --selection: #3a3a3a;
+
+    color-scheme: dark;
+  }
+}
+
 html[data-text="large"] {
   font-size: 17px;
 }
+
+/* Shared syntax token colours. Editor code cards and public code blocks both
+   use these classes; public light pages remap the variables in public.css. */
+.code-highlight .tok-key,
+.pub-code .tok-key { color: var(--code-key); }
+.code-highlight .tok-str,
+.pub-code .tok-str { color: var(--code-str); }
+.code-highlight .tok-num,
+.pub-code .tok-num { color: var(--code-num); }
+.code-highlight .tok-com,
+.pub-code .tok-com { color: var(--code-com); }
+.code-highlight .tok-fn,
+.pub-code .tok-fn { color: var(--code-fn); }
+.code-highlight .tok-type,
+.pub-code .tok-type { color: var(--code-type); }
+.code-highlight .tok-op,
+.pub-code .tok-op { color: var(--code-op); }
+.code-highlight .tok-punc,
+.pub-code .tok-punc { color: var(--code-punc); }
+.code-highlight .tok-tag,
+.pub-code .tok-tag { color: var(--code-tag); }
+.code-highlight .tok-attr,
+.pub-code .tok-attr { color: var(--code-attr); }
+.code-highlight .tok-bool,
+.pub-code .tok-bool { color: var(--code-bool); }
+.code-highlight .tok-meta,
+.pub-code .tok-meta { color: var(--code-meta); }
+.code-highlight .tok-var,
+.pub-code .tok-var { color: var(--code-var); }
 
 html[data-motion="reduced"] *,
 html[data-motion="reduced"] *::before,

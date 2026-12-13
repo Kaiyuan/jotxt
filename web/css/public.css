@@ -547,6 +547,21 @@ html[data-theme="light"] .pub-code {
   color: var(--ink);
   background: var(--surface-subtle);
   border-color: var(--line);
+
+  /* Darker syntax colours keep contrast on the light paper surface. */
+  --code-key: #8a5a1f;
+  --code-str: #3f6b3a;
+  --code-num: #9a4f2b;
+  --code-com: #6f6960;
+  --code-fn: #2f647f;
+  --code-type: #704a80;
+  --code-op: #6b5f4f;
+  --code-punc: #7a7369;
+  --code-tag: #a34d2f;
+  --code-attr: #806315;
+  --code-bool: #9a4f2b;
+  --code-meta: #6b4f80;
+  --code-var: #6d5636;
 }
 
 .pub-code code {

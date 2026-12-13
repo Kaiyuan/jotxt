@@ -445,3 +445,30 @@ html[data-tone="cool"] .auth-brand::after {
 html[data-tone="cool"] .auth-brand__features li > span:first-child {
   border-color: rgba(157, 193, 220, 0.28);
 }
+
+html[data-tone="cool"] .auth-brand {
+  color: #eef4f9;
+}
+
+html[data-tone="cool"] .auth-brand__foot {
+  color: rgba(238, 244, 249, 0.42);
+}
+
+html[data-tone="gray"] .auth-brand {
+  background:
+    radial-gradient(36rem 24rem at 88% 8%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    #171717;
+  color: #f2f2f2;
+}
+
+html[data-tone="gray"] .auth-brand::after {
+  border-color: rgba(184, 184, 184, 0.24);
+}
+
+html[data-tone="gray"] .auth-brand__features li > span:first-child {
+  border-color: rgba(184, 184, 184, 0.28);
+}
+
+html[data-tone="gray"] .auth-brand__foot {
+  color: rgba(242, 242, 242, 0.42);
+}

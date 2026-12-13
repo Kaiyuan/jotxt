@@ -7,7 +7,7 @@
       : theme;
     var root = document.documentElement;
     root.dataset.theme = resolved;
-    root.dataset.tone = prefs.tone === "cool" ? "cool" : "warm";
+    root.dataset.tone = prefs.tone === "cool" || prefs.tone === "gray" ? prefs.tone : "warm";
     root.dataset.density = prefs.density || "comfortable";
     root.dataset.text = prefs.text || "default";
     root.dataset.motion = prefs.reduceMotion ? "reduced" : "full";

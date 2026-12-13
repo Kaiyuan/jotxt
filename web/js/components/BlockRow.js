@@ -3,6 +3,7 @@ import AppIcon from "./Icon.js";
 import WebClip from "./WebClip.js";
 import { placeholderFor } from "../lib/blocks.js";
 import { renderInline, htmlToMarkdown, matchInlineMarkdownAtEnd, renderMarkdownTable, safeLink } from "../lib/markdown.js";
+import { CODE_LANGUAGES, highlightCode } from "../lib/highlight.js";
 import { insertTextAtCaret } from "../lib/caret.js";
 import { copyText } from "../lib/clipboard.js";
 import { t } from "../lib/i18n.js";
@@ -33,6 +34,17 @@ export default {
     const placeholder = computed(() => placeholderFor(props.block.type, props.index));
     const isChecked = computed(() => Boolean(props.block.checked));
     const language = computed(() => props.block.props?.language || "text");
+    const highlightedCode = computed(() => highlightCode(props.block.text || "", language.value));
+    const languageOptions = computed(() => {
+      const list = CODE_LANGUAGES.map((item) =>
+        item.id === "text" ? { ...item, label: t("blocks.plainText") } : item
+      );
+      const current = String(language.value || "").trim();
+      if (current && !list.some((item) => item.id === current)) {
+        list.push({ id: current, label: current });
+      }
+      return list;
+    });
     const calloutTitle = computed(() => props.block.props?.title || t("blocks.note"));
     const mediaSrc = computed(() => props.block.props?.src || "");
     const mediaPoster = computed(() => props.block.props?.poster || "");
@@ -286,6 +298,10 @@ export default {
       toast(ok ? t("toast.snippetCopied") : t("toast.snippetCopyFailed"), { type: ok ? "success" : "error", timeout: 1600 });
     }
 
+    function changeLanguage(event) {
+      emit("props", { language: event.target.value });
+    }
+
     function onDragStart(event) {
       event.dataTransfer.effectAllowed = "move";
       try {
@@ -302,6 +318,8 @@ export default {
       placeholder,
       isChecked,
       language,
+      highlightedCode,
+      languageOptions,
       calloutTitle,
       mediaSrc,
       mediaPoster,
@@ -323,6 +341,7 @@ export default {
       onTitleInput,
       onTitleKeydown,
       copyCode,
+      changeLanguage,
       onDragStart,
       emit,
       t,
@@ -458,24 +477,37 @@ export default {
       <div class="code-card">
         <div class="code-card__head">
           <span class="code-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="code-card__lang">{{ language }}</span>
+          <label class="code-card__lang-picker">
+            <select
+              class="code-card__lang"
+              :value="language"
+              :aria-label="t('blocks.codeLanguage')"
+              @change="changeLanguage"
+            >
+              <option v-for="item in languageOptions" :key="item.id" :value="item.id">{{ item.label }}</option>
+            </select>
+            <AppIcon name="chevron-down" :size="10" />
+          </label>
           <button class="code-card__copy" type="button" @click="copyCode">
             <AppIcon name="copy" :size="11" /> {{ t('blocks.copy') }}
           </button>
         </div>
-        <pre><div
-          ref="inputEl"
-          class="block-input code-input"
-          contenteditable="true"
-          spellcheck="false"
-          role="textbox"
-          :aria-label="t('blocks.codeAria')"
-          @input="onInput"
-          @keydown="onKeydown"
-          @paste="onPaste"
-          @blur="onBlur"
-          @click="onClick"
-        ></div></pre>
+        <div class="code-card__body">
+          <pre class="code-highlight" aria-hidden="true"><code v-html="highlightedCode"></code></pre>
+          <pre class="code-edit"><div
+            ref="inputEl"
+            class="block-input code-input"
+            contenteditable="true"
+            spellcheck="false"
+            role="textbox"
+            :aria-label="t('blocks.codeAria')"
+            @input="onInput"
+            @keydown="onKeydown"
+            @paste="onPaste"
+            @blur="onBlur"
+            @click="onClick"
+          ></div></pre>
+        </div>
       </div>
     </template>
 
