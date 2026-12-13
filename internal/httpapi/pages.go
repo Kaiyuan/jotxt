@@ -37,13 +37,20 @@ func (a *API) bootstrap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	usage, _ := a.Store.AIUsage(u.ID)
+	prefs, prefsConfigured, err := a.Store.GetPreferences(u.ID)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
 	a.json(w, http.StatusOK, map[string]any{
-		"pages":     pages,
-		"templates": templates,
-		"trash":     trash,
-		"folders":   folders,
-		"meta":      a.Store.MetaFor(u.ID),
-		"user":      u,
+		"pages":                 pages,
+		"templates":             templates,
+		"trash":                 trash,
+		"folders":               folders,
+		"meta":                  a.Store.MetaFor(u.ID),
+		"user":                  u,
+		"preferences":           prefs,
+		"preferencesConfigured": prefsConfigured,
 		"site": map[string]any{
 			"siteName":            site.SiteName,
 			"registrationEnabled": site.RegistrationEnabled,

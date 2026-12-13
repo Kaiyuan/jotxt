@@ -277,6 +277,11 @@ CREATE TABLE IF NOT EXISTS settings (
 	key   TEXT PRIMARY KEY,
 	value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_preferences (
+	user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+	value      TEXT NOT NULL DEFAULT '{}',
+	updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS invites (
 	id         TEXT PRIMARY KEY,
 	code_hash  TEXT NOT NULL UNIQUE,

@@ -25,10 +25,10 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Plugins in the data folder.** Drop a folder into `data/plugins/<id>/` with a `plugin.json` manifest and a browser ES module. Plugins can add command-palette entries, mount controls into the top bar, listen for app events, read and write pages through the API, and register template packs. Administrators can review and enable or disable each plugin from `/admin`.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
 - **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
-- **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
+- **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten, and the language choice follows the account across devices.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
-- **Warm, cool, or grayscale, light or dark.** Settings → Appearance offers the original warm paper palette (charcoal, ivory, sand), a cool slate-and-mist palette with an ice-blue accent, and a graphite grayscale palette. All three work in light, dark, system, desktop, and OLED mobile modes; the choice is stored on the device.
+- **Warm, cool, or grayscale, light or dark.** Settings → Appearance offers the original warm paper palette (charcoal, ivory, sand), a cool slate-and-mist palette with an ice-blue accent, and a graphite grayscale palette. All three work in light, dark, system, desktop, and OLED mobile modes; the choice is saved to your account and synced across devices.
 - **Block editor with Markdown.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images, video, and tables, with slash commands, drag-and-drop, and undo/redo. Inline Markdown works while typing: **bold**, *italic*, ~~strikethrough~~, `inline code`, and [links](https://example.com). Code blocks have a language picker with live syntax highlighting for JavaScript, TypeScript, Python, Go, Java, C/C++/C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown. Paste a Markdown document or a whole HTML article and JOTXT splits headings, paragraphs, lists, tasks, quotes, code fences, tables, and media into separate blocks. Any image already in the note can be chosen as the cover from the cover picker.
 
 ## Markdown support
@@ -261,9 +261,10 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `POST` | `/api/auth/login` | Sign in |
 | `POST` | `/api/auth/register` | Register with an invitation or open registration |
 | `POST` | `/api/auth/logout` | End the session |
-| `GET` | `/api/me` | Current user and AI usage |
+| `GET` | `/api/me` | Current user, AI usage, and interface preferences |
 | `PATCH` | `/api/me` | Update email |
 | `POST` | `/api/me/password` | Change password and rotate the session |
+| `GET/PUT` | `/api/me/preferences` | Read or replace the account-wide interface preferences |
 | `GET/POST` | `/api/me/api-keys` | List or create API keys |
 | `DELETE` | `/api/me/api-keys/{id}` | Revoke an API key |
 | `GET/PUT` | `/api/me/ai` | Read or save the user's AI configuration |
@@ -275,7 +276,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/bootstrap` | User, site flags, pages, templates, trash, metadata |
+| `GET` | `/api/bootstrap` | User, preferences, site flags, pages, templates, trash, metadata |
 | `GET` | `/api/pages?trashed=1&templates=1` | List the user's pages, trash, or visible templates |
 | `GET/POST` | `/api/folders` | List or create folders |
 | `PATCH/DELETE` | `/api/folders/{id}` | Rename or delete a folder (pages move to Unfiled) |

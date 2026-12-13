@@ -29,6 +29,12 @@ function normalizeBlock(block, index = 0) {
 }
 
 const PREFS_KEY = "jotxt.preferences";
+const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale"];
+let preferencesSynced = false;
+let suppressPreferenceSave = false;
+let preferenceSaveQueue = Promise.resolve();
+let preferenceSavesPending = 0;
+let preferenceEpoch = 0;
 
 function readPrefs() {
   try {
@@ -153,9 +159,89 @@ export function applyPreferences() {
   }
 }
 
+function preferencePayload() {
+  return {
+    theme: state.preferences.theme,
+    tone: state.preferences.tone,
+    density: state.preferences.density,
+    text: state.preferences.text,
+    reduceMotion: Boolean(state.preferences.reduceMotion),
+    sidebarCollapsed: Boolean(state.preferences.sidebarCollapsed),
+    locale: state.preferences.locale,
+  };
+}
+
+function savePreferencesToServer() {
+  if (suppressPreferenceSave || !state.user) return;
+  const payload = preferencePayload();
+  preferenceEpoch += 1;
+  preferenceSavesPending += 1;
+  preferenceSaveQueue = preferenceSaveQueue
+    .catch(() => {})
+    .then(() => api.savePreferences(payload))
+    .catch(() => {})
+    .finally(() => {
+      preferenceSavesPending = Math.max(0, preferenceSavesPending - 1);
+    });
+}
+
+function applyRemotePreferences(prefs) {
+  if (!prefs || typeof prefs !== "object") return;
+  const allowed = {
+    theme: ["light", "dark", "system"],
+    tone: ["warm", "cool", "gray"],
+    density: ["comfortable", "wide"],
+    text: ["default", "large"],
+    locale: ["", "en", "zh-CN", "zh-TW", "ja", "ko"],
+  };
+  suppressPreferenceSave = true;
+  try {
+    for (const key of PREFERENCE_KEYS) {
+      if (key === "reduceMotion" || key === "sidebarCollapsed") {
+        if (typeof prefs[key] === "boolean") state.preferences[key] = prefs[key];
+        continue;
+      }
+      if (allowed[key] && allowed[key].includes(prefs[key])) {
+        state.preferences[key] = prefs[key];
+      }
+    }
+    applyPreferences();
+    preferencesSynced = true;
+  } finally {
+    suppressPreferenceSave = false;
+  }
+}
+
+function syncPreferencesFromBootstrap(data) {
+  if (!data || !data.preferences) return;
+  if (preferenceSavesPending > 0) return;
+  if (data.preferencesConfigured) {
+    applyRemotePreferences(data.preferences);
+    return;
+  }
+  if (preferencesSynced) return;
+  // Existing installations may already have local preferences. Seed the
+  // account from this device the first time it sees an unconfigured profile.
+  preferencesSynced = true;
+  savePreferencesToServer();
+}
+
+async function refreshPreferencesFromServer() {
+  const epoch = preferenceEpoch;
+  try {
+    const data = await api.getPreferences();
+    if (epoch === preferenceEpoch && preferenceSavesPending === 0 && data?.configured) {
+      applyRemotePreferences(data.preferences);
+    }
+  } catch (err) {
+    /* keep the current preferences if the refresh fails */
+  }
+}
+
 export function setPreference(key, value) {
   state.preferences[key] = value;
   applyPreferences();
+  savePreferencesToServer();
 }
 
 export function cycleTheme() {
@@ -195,6 +281,7 @@ export async function loadBootstrap() {
     state.site = data.site || state.site;
     state.aiUsage = data.aiUsage || state.aiUsage;
     state.dailyId = state.pages.find((p) => /daily jots/i.test(p.title))?.id || state.pages[0]?.id || "";
+    syncPreferencesFromBootstrap(data);
     state.ready = true;
     if (router.state.name === "page" && router.state.id) {
       await openPage(router.state.id, { force: true });
@@ -906,6 +993,10 @@ async function refreshPageFromRemote(pageId) {
 export function installRealtime() {
   if (eventSource || typeof EventSource === "undefined") return;
   eventSource = new EventSource(`/api/events?clientId=${encodeURIComponent(clientId)}`);
+  eventSource.addEventListener("open", () => {
+    // Catch up on settings changed while this tab was disconnected.
+    refreshPreferencesFromServer();
+  });
   eventSource.addEventListener("update", async (event) => {
     let message;
     try {
@@ -926,6 +1017,12 @@ export function installRealtime() {
       await refreshLists();
     } else if (message.type === "lists") {
       await refreshLists();
+    } else if (message.type === "preferences") {
+      if (message.preferences && preferenceSavesPending === 0) {
+        applyRemotePreferences(message.preferences);
+      } else if (!message.preferences) {
+        await refreshPreferencesFromServer();
+      }
     }
   });
 }

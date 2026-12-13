@@ -245,11 +245,18 @@ func (a *API) logout(w http.ResponseWriter, r *http.Request) {
 func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
 	usage, _ := a.Store.AIUsage(u.ID)
+	prefs, prefsConfigured, err := a.Store.GetPreferences(u.ID)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
 	a.json(w, http.StatusOK, map[string]any{
-		"user":    u,
-		"aiUsage": usage,
-		"isAdmin": u.IsAdmin(),
-		"version": version.Version,
+		"user":                  u,
+		"aiUsage":               usage,
+		"preferences":           prefs,
+		"preferencesConfigured": prefsConfigured,
+		"isAdmin":               u.IsAdmin(),
+		"version":               version.Version,
 	})
 }
 

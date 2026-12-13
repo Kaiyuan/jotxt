@@ -82,7 +82,7 @@ Desktop dark mode defaults to warm charcoal. Accent colours are lightened just e
 
 ### 2.1.1 Cool palette
 
-Settings → Appearance → Color palette offers **Warm** (the default), **Cool**, and **Grayscale**. The preference is stored on the device and switches the `data-tone` attribute on `<html>`; all palettes share the same spacing, type, and semantic roles, so components do not need per-tone variants.
+Settings → Appearance → Color palette offers **Warm** (the default), **Cool**, and **Grayscale**. The preference is stored per account and switches the `data-tone` attribute on `<html>`; all palettes share the same spacing, type, and semantic roles, so components do not need per-tone variants.
 
 | Token | Cool light | Cool dark |
 | --- | --- | --- |
@@ -235,7 +235,7 @@ Hovering a block reveals the gutter. The drag handle opens a menu for duplicate,
 - **Command palette:** 41rem, search field, grouped results, keyboard hints, footer legend. Results show page/block context and highlighted matches.
 - **Slash menu:** anchored under the caret, grouped by “Basic blocks” and “Blocks”, filters by aliases.
 - **Quick jot:** 37rem overlay with destination picker, `Enter` to save as a block, `⌘Enter` to create a new page.
-- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, density, text size, and reduced motion; Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys.
+- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys.
 - **Confirm modal:** destructive actions use a quiet danger tone rather than a red panel.
 - **Toasts:** bottom-centre charcoal pill with icon; success/error variants; auto-dismiss.
 
@@ -263,7 +263,7 @@ The content surface is pure white in the light theme so charts and tables sit on
 ### 4.9 Language and localization
 
 - **Locales:** English (`en`), Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), and Korean (`ko`).
-- **Switching:** Settings → Appearance → Language. The choice is stored in the existing `jotxt.preferences` record, applied instantly, and reflected in `<html lang>`. On first visit the app follows `navigator.languages`.
+- **Switching:** Settings → Appearance → Language. The choice is stored per account, applied instantly, and reflected in `<html lang>`. A local copy is kept for first paint on the auth screen. On first visit the app follows `navigator.languages`.
 - **Scope:** Interface chrome only — navigation, toolbars, menus, placeholders, accessible labels, status messages, toasts, and empty states. Page titles, block text, and tags are user content and are not rewritten. Template picker titles and descriptions are localized metadata; the seeded block content stays as written.
 - **Dates and counts:** long and short dates and clock times use `Intl.DateTimeFormat`; relative times and plurals use the locale dictionaries, with `Intl.NumberFormat` available for numeric values.
 - **Implementation:** a single plain ES module at `web/js/lib/i18n.js` holds a reactive locale and the five dictionaries. Preference values are `en`, `zh-CN`, `zh-TW`, `ja`, and `ko`; `<html lang>` uses the matching `zh-Hans` / `zh-Hant` tags. Components call `t(key, params)` in templates; no bundler or runtime dependency is added.

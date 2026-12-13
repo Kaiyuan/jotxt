@@ -10,8 +10,10 @@ when a release spans the two repositories.
 
 - Added an optional cool palette alongside the original warm one. Settings →
   Appearance → Color palette lets users choose a palette, with matching light,
-  dark, OLED mobile, and auth-screen tokens. The choice is stored on the device
-  like the theme and text-size preferences.
+  dark, OLED mobile, and auth-screen tokens.
+- Theme, palette, language, page width, text size, reduced motion, and sidebar
+  state are now stored on the server per account and synchronized across
+  devices. Changes apply immediately in other open tabs and browsers.
 - Added a graphite grayscale palette with neutral accent, chart, and syntax
   colours, alongside the warm and cool options. All three cover light, dark,
   OLED mobile, and auth screens.

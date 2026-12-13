@@ -91,6 +91,8 @@ export const api = {
   me: () => request("/me"),
   updateMe: (payload) => request("/me", { method: "PATCH", body: payload }),
   changePassword: (payload) => request("/me/password", { method: "POST", body: payload }),
+  getPreferences: () => request("/me/preferences"),
+  savePreferences: (preferences) => request("/me/preferences", { method: "PUT", body: preferences }),
   exportNotesUrl: () => `${BASE}/me/export`,
   importNotes: (file) => postFile("/me/import", file),
 
