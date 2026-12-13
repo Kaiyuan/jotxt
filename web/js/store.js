@@ -363,6 +363,35 @@ export async function importTemplateFile(file) {
   }
 }
 
+export async function importNotesFile(file) {
+  if (!file) return null;
+  if (file.size > 64 << 20) {
+    toast(t("settings.account.importTooLarge"), { type: "error" });
+    return null;
+  }
+  try {
+    const result = await api.importNotes(file);
+    await refreshLists();
+    toast(
+      t("settings.account.importDone", {
+        notes: result.notes ?? result.imported ?? 0,
+        folders: result.folders ?? 0,
+        attachments: result.attachments ?? 0,
+      })
+    );
+    return result;
+  } catch (err) {
+    if (err.status === 413) {
+      toast(t("settings.account.importTooLarge"), { type: "error" });
+    } else if (err.status === 400) {
+      toast(t("settings.account.importFailed"), { type: "error" });
+    } else {
+      toast(err.message, { type: "error" });
+    }
+    return null;
+  }
+}
+
 export async function exportTemplate(tpl) {
   if (!tpl?.id) return;
   try {

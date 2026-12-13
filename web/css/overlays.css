@@ -551,6 +551,11 @@ html[data-theme="dark"] .palette-item.is-active {
   min-width: 0;
 }
 
+.setting-row__action {
+  flex: none;
+  white-space: nowrap;
+}
+
 .setting-row__title {
   font-size: 0.8rem;
   font-weight: 520;

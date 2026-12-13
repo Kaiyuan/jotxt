@@ -432,6 +432,10 @@ docker compose up -d
 - Watch `docker compose logs -f jotxt` after an upgrade and confirm
   `/api/health` returns `{"ok":true,...}`.
 - Keep `secret.key`, the database, and `files/` together when moving hosts.
+- To move one account between servers without copying the database, open
+  Settings → Account and export the notes archive, then import the ZIP on the
+  destination account. The archive contains portable Markdown, attachments,
+  and a manifest; importing never overwrites existing notes.
 - Serve over HTTPS for any non-local deployment; API keys are bearer credentials.
 - Restrict the data directory to the service user (`chmod 700 data`) and never
   commit it. `data/`, `dist/`, and database files are already ignored by Git.

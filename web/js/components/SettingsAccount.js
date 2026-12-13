@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import AppIcon from "./Icon.js";
-import { state, toast, logout } from "../store.js";
+import { state, toast, logout, importNotesFile } from "../store.js";
 import { api } from "../lib/api.js";
 import { t } from "../lib/i18n.js";
 import { copyText } from "../lib/clipboard.js";
@@ -15,6 +15,9 @@ export default {
     const confirm = ref("");
     const savingEmail = ref(false);
     const savingPassword = ref(false);
+    const importing = ref(false);
+    const importInput = ref(null);
+    const exportURL = api.exportNotesUrl();
     const profileURL = computed(() => `${location.origin}/u/${encodeURIComponent(state.user?.username || "")}`);
 
     async function saveEmail() {
@@ -60,6 +63,22 @@ export default {
       toast(ok ? t("settings.account.linkCopied") : t("toast.linkCopyFailed"), { type: ok ? "success" : "error" });
     }
 
+    function chooseImport() {
+      importInput.value?.click();
+    }
+
+    async function onImport(event) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file || importing.value) return;
+      importing.value = true;
+      try {
+        await importNotesFile(file);
+      } finally {
+        importing.value = false;
+      }
+    }
+
     return {
       state,
       email,
@@ -68,10 +87,15 @@ export default {
       confirm,
       savingEmail,
       savingPassword,
+      importing,
+      importInput,
+      exportURL,
       profileURL,
       saveEmail,
       changePassword,
       copyProfile,
+      chooseImport,
+      onImport,
       logout,
       t,
     };
@@ -108,6 +132,36 @@ export default {
         <AppIcon name="link" :size="12" /> {{ t('settings.account.copyLink') }}
       </button>
     </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="settings-group__title">{{ t('settings.account.data') }}</div>
+    <div class="setting-row">
+      <div class="setting-row__copy">
+        <div class="setting-row__title">{{ t('settings.account.export') }}</div>
+        <div class="setting-row__desc">{{ t('settings.account.exportDesc') }}</div>
+      </div>
+      <a class="btn btn--sm setting-row__action" :href="exportURL">
+        <AppIcon name="download" :size="12" /> {{ t('settings.account.exportButton') }}
+      </a>
+    </div>
+    <div class="setting-row">
+      <div class="setting-row__copy">
+        <div class="setting-row__title">{{ t('settings.account.import') }}</div>
+        <div class="setting-row__desc">{{ t('settings.account.importDesc') }}</div>
+      </div>
+      <button class="btn btn--sm setting-row__action" type="button" :disabled="importing" @click="chooseImport">
+        <AppIcon name="upload" :size="12" /> {{ importing ? t('settings.account.importing') : t('settings.account.importButton') }}
+      </button>
+    </div>
+    <input
+      ref="importInput"
+      type="file"
+      accept=".zip,.md,.markdown,.mdown,.txt,application/zip,text/markdown,text/plain"
+      hidden
+      @change="onImport"
+    >
+    <p class="settings-note">{{ t('settings.account.archiveHint') }}</p>
   </div>
 
   <div class="settings-group">

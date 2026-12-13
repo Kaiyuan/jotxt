@@ -119,6 +119,8 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/me", a.me)
 	mux.HandleFunc("PATCH /api/me", a.updateMe)
 	mux.HandleFunc("POST /api/me/password", a.changePassword)
+	mux.HandleFunc("GET /api/me/export", a.exportAccountNotes)
+	mux.HandleFunc("POST /api/me/import", a.importAccountNotes)
 	mux.HandleFunc("GET /api/me/api-keys", a.listAPIKeys)
 	mux.HandleFunc("POST /api/me/api-keys", a.createAPIKey)
 	mux.HandleFunc("DELETE /api/me/api-keys/{id}", a.revokeAPIKey)

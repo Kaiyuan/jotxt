@@ -52,6 +52,19 @@ when a release spans the two repositories.
 - The public-page brand link now returns to the author's public profile instead
   of the application root.
 
+### Account portability
+
+- Settings → Account now exports every owned note as a ZIP of portable Markdown
+  files, an `attachments/` folder with relative links, and a `jotxt.notes` v1
+  manifest that restores blocks, covers, folders, tags, and icons losslessly
+  on another JOTXT installation.
+- Imports accept JOTXT archives, ZIP files of Markdown documents, and single
+  Markdown files from other notes apps. Folders are recreated, front-matter
+  tags and covers are read, attachments are copied into the importing account,
+  and all imported notes are private.
+- Archive imports reject path traversal and oversized or excessive entries,
+  validate uploaded media, and never modify or overwrite existing notes.
+
 ### Fixes
 
 - Fixed the "Browse all" link for templates on the home page.

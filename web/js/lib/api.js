@@ -61,6 +61,27 @@ export async function request(path, options = {}) {
   return payload;
 }
 
+async function postFile(path, file) {
+  const data = new FormData();
+  data.append("file", file);
+  const token = cookie("jotxt_csrf");
+  const headers = { "X-Client-ID": clientId, Accept: "application/json" };
+  if (token) headers["X-CSRF-Token"] = token;
+  const res = await fetch(BASE + path, {
+    method: "POST",
+    body: data,
+    credentials: "same-origin",
+    headers,
+  });
+  const payload = await res.json().catch(() => null);
+  if (!res.ok) {
+    const error = new Error(payload?.error || `Upload failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+  return payload;
+}
+
 export const api = {
   status: () => request("/auth/status"),
   setup: (payload) => request("/setup", { method: "POST", body: payload }),
@@ -70,6 +91,8 @@ export const api = {
   me: () => request("/me"),
   updateMe: (payload) => request("/me", { method: "PATCH", body: payload }),
   changePassword: (payload) => request("/me/password", { method: "POST", body: payload }),
+  exportNotesUrl: () => `${BASE}/me/export`,
+  importNotes: (file) => postFile("/me/import", file),
 
   bootstrap: () => request("/bootstrap"),
   pages: (params = "") => request("/pages" + params),
@@ -98,26 +121,7 @@ export const api = {
   apiKeys: () => request("/me/api-keys"),
   createAPIKey: (name) => request("/me/api-keys", { method: "POST", body: { name } }),
   revokeAPIKey: (id) => request(`/me/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  upload: async (file) => {
-    const data = new FormData();
-    data.append("file", file);
-    const token = cookie("jotxt_csrf");
-    const res = await fetch(BASE + "/uploads", {
-      method: "POST",
-      body: data,
-      credentials: "same-origin",
-      headers: token
-        ? { "X-CSRF-Token": token, "X-Client-ID": clientId, Accept: "application/json" }
-        : { "X-Client-ID": clientId, Accept: "application/json" },
-    });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok) {
-      const error = new Error(payload?.error || `Upload failed (${res.status})`);
-      error.status = res.status;
-      throw error;
-    }
-    return payload;
-  },
+  upload: (file) => postFile("/uploads", file),
 
   aiPresets: () => request("/ai/presets"),
   aiConfig: () => request("/me/ai"),
