@@ -34,6 +34,17 @@ when a release spans the two repositories.
   rendered directly inside the editable block and the caret is restored after
   each update, so typing, selection, undo, paste, and deletion work normally.
 
+### Public notes
+
+- Public profiles now expose folder and tag navigation. Visitors can browse a
+  user's public notes by folder or tag through the taxonomy chips and URLs such
+  as `/u/alice?folder=…` and `/u/alice?tag=…`.
+- Folder and tag counts include only public, non-trashed notes, so private
+  folders and tags are never exposed. Unknown or private filters return 404.
+- Public note pages show their folder and tags, with links to the matching
+  filtered views. The public profile API accepts the same filters and returns
+  the folder/tag taxonomy.
+
 ### Account portability
 
 - Settings → Account now exports every owned note as a ZIP of portable Markdown

@@ -5,9 +5,11 @@ import (
 	"html/template"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"jotxt/internal/store"
 )
@@ -231,6 +233,193 @@ func TestPublicPageLanguageAndThemeControls(t *testing.T) {
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("public template missing %q", want)
+		}
+	}
+}
+
+func TestPublicTaxonomyAndFilters(t *testing.T) {
+	pages := []store.Page{
+		{Title: "One", FolderID: "fld_research", Tags: []string{"Reading", "go"}, UpdatedAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)},
+		{Title: "Two", FolderID: "fld_research", Tags: []string{"reading"}, UpdatedAt: time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)},
+		{Title: "Three", FolderID: "fld_notes", Tags: []string{"go"}, UpdatedAt: time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)},
+	}
+	folders := []store.Folder{
+		{ID: "fld_research", Name: "Research"},
+		{ID: "fld_notes", Name: "Notes"},
+		{ID: "fld_private", Name: "Private folder with no public notes"},
+	}
+	taxFolders, taxTags := buildPublicTaxonomy("alice", pages, folders)
+	if len(taxFolders) != 2 {
+		t.Fatalf("expected two public folders, got %#v", taxFolders)
+	}
+	if taxFolders[0].Name != "Research" || taxFolders[0].Count != 2 {
+		t.Fatalf("unexpected first folder: %#v", taxFolders[0])
+	}
+	if len(taxTags) != 2 || taxTags[0].Name != "go" || taxTags[0].Count != 2 {
+		t.Fatalf("unexpected tags: %#v", taxTags)
+	}
+
+	if name, count, ok := markPublicTaxonomy(taxFolders, taxTags, "folder", "fld_research"); !ok || name != "Research" || count != 2 {
+		t.Fatalf("folder filter was not marked: %q %d %v", name, count, ok)
+	}
+	if !taxFolders[0].Active {
+		t.Fatal("active folder not flagged")
+	}
+	if name, count, ok := markPublicTaxonomy(taxFolders, taxTags, "tag", "READING"); !ok || name != "Reading" || count != 2 {
+		t.Fatalf("tag filter was not case-insensitive: %q %d %v", name, count, ok)
+	}
+	if !taxTags[1].Active {
+		t.Fatal("active tag not flagged")
+	}
+
+	if filtered := filterPublicPages(pages, "folder", "fld_research"); len(filtered) != 2 {
+		t.Fatalf("folder filter returned %d pages", len(filtered))
+	}
+	if filtered := filterPublicPages(pages, "tag", "GO"); len(filtered) != 2 {
+		t.Fatalf("tag filter returned %d pages", len(filtered))
+	}
+	if filtered := filterPublicPages(pages, "tag", "missing"); len(filtered) != 0 {
+		t.Fatalf("unknown tag returned %d pages", len(filtered))
+	}
+}
+
+func TestPublicTaxonomyHandlers(t *testing.T) {
+	admin, _ := setupAPI(t)
+
+	status, research := admin.json(http.MethodPost, "/api/folders", map[string]any{"name": "Research"})
+	if status != http.StatusCreated {
+		t.Fatalf("create folder: %d %v", status, research)
+	}
+	researchFolder, _ := research["folder"].(map[string]any)
+	researchID, _ := researchFolder["id"].(string)
+
+	status, privateFolder := admin.json(http.MethodPost, "/api/folders", map[string]any{"name": "Only private"})
+	if status != http.StatusCreated {
+		t.Fatalf("create private folder: %d %v", status, privateFolder)
+	}
+	privateFolderData, _ := privateFolder["folder"].(map[string]any)
+	privateFolderID, _ := privateFolderData["id"].(string)
+
+	status, first := admin.json(http.MethodPost, "/api/pages", map[string]any{
+		"title": "Public research", "folderId": researchID, "tags": []string{"Reading", "go"},
+	})
+	if status != http.StatusCreated {
+		t.Fatalf("create public page: %d %v", status, first)
+	}
+	firstID, _ := first["id"].(string)
+	status, first = admin.json(http.MethodPatch, "/api/pages/"+firstID, map[string]any{"isPublic": true})
+	if status != http.StatusOK {
+		t.Fatalf("publish first: %d %v", status, first)
+	}
+	firstSlug, _ := first["publicSlug"].(string)
+
+	status, second := admin.json(http.MethodPost, "/api/pages", map[string]any{
+		"title": "Private note", "folderId": privateFolderID, "tags": []string{"secret"},
+	})
+	if status != http.StatusCreated {
+		t.Fatalf("create private page: %d %v", status, second)
+	}
+
+	status, _ = admin.do(http.MethodGet, "/u/admin", nil)
+	if status != http.StatusOK {
+		t.Fatalf("public profile: %d", status)
+	}
+	status, _ = admin.do(http.MethodGet, "/u/admin?folder="+url.QueryEscape(researchID), nil)
+	if status != http.StatusOK {
+		t.Fatalf("folder browse: %d", status)
+	}
+	status, _ = admin.do(http.MethodGet, "/u/admin?tag=reading", nil)
+	if status != http.StatusOK {
+		t.Fatalf("tag browse: %d", status)
+	}
+	status, _ = admin.do(http.MethodGet, "/u/admin?folder="+url.QueryEscape(privateFolderID), nil)
+	if status != http.StatusNotFound {
+		t.Fatalf("private folder should not be browsable: %d", status)
+	}
+	status, _ = admin.do(http.MethodGet, "/u/admin?tag=secret", nil)
+	if status != http.StatusNotFound {
+		t.Fatalf("private tag should not be browsable: %d", status)
+	}
+	status, _ = admin.do(http.MethodGet, "/u/admin/"+firstSlug, nil)
+	if status != http.StatusOK {
+		t.Fatalf("public note: %d", status)
+	}
+
+	status, apiAll := admin.json(http.MethodGet, "/api/public/admin", nil)
+	if status != http.StatusOK {
+		t.Fatalf("public API: %d %v", status, apiAll)
+	}
+	if pages, _ := apiAll["pages"].([]any); len(pages) != 1 {
+		t.Fatalf("public API should list one public page: %v", apiAll)
+	}
+	if folders, _ := apiAll["folders"].([]any); len(folders) != 1 {
+		t.Fatalf("public API should list one public folder: %v", apiAll)
+	}
+	if tags, _ := apiAll["tags"].([]any); len(tags) != 2 {
+		t.Fatalf("public API should list two public tags: %v", apiAll)
+	}
+
+	status, apiFiltered := admin.json(http.MethodGet, "/api/public/admin?tag=READING", nil)
+	if status != http.StatusOK {
+		t.Fatalf("public API tag filter: %d %v", status, apiFiltered)
+	}
+	if apiFiltered["filterName"] != "Reading" {
+		t.Fatalf("filter name was not canonicalised: %v", apiFiltered)
+	}
+	if pages, _ := apiFiltered["pages"].([]any); len(pages) != 1 {
+		t.Fatalf("tag filter returned the wrong pages: %v", apiFiltered)
+	}
+	status, _ = admin.json(http.MethodGet, "/api/public/admin?tag=secret", nil)
+	if status != http.StatusNotFound {
+		t.Fatalf("private tag API filter should 404: %d", status)
+	}
+}
+
+func TestPublicTemplateTaxonomyMarkup(t *testing.T) {
+	tpl, err := template.ParseFiles("../../web/public.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := publicView{
+		SiteName: "JOTXT", Lang: "en", Kind: "profile", Username: "alice",
+		Title: "Public notes", Labels: publicLabelsFor("en"),
+		Folders:    []publicFolder{{ID: "fld_1", Name: "Research", URL: "/u/alice?folder=fld_1", Count: 2, Active: true}},
+		Tags:       []publicTag{{Name: "reading", URL: "/u/alice?tag=reading", Count: 2}},
+		FilterKind: "folder", FilterName: "Research", FilterCount: 2, FilterClear: "/u/alice",
+		Pages: []publicPageCard{{Title: "One", URL: "/u/alice/one", Updated: "2026-12-14"}},
+	}
+	var buf bytes.Buffer
+	if err := tpl.ExecuteTemplate(&buf, "public.html", view); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		`class="public-taxonomy"`, `>Folders<`, `>Tags<`, `All notes`,
+		`href="/u/alice?folder=fld_1"`, `Research`, `public-taxonomy__count">2</span>`,
+		`is-active`, `class="public-filter"`, `Clear filter`, `href="/u/alice/one"`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("taxonomy markup missing %q:\n%s", want, out)
+		}
+	}
+
+	note := publicView{
+		SiteName: "JOTXT", Lang: "en", Kind: "note", Username: "alice",
+		Title: "A note", Labels: publicLabelsFor("en"),
+		NoteFolder: "Research", NoteFolderURL: "/u/alice?folder=fld_1",
+		NoteTags: []publicTagLink{{Name: "reading", URL: "/u/alice?tag=reading"}},
+	}
+	buf.Reset()
+	if err := tpl.ExecuteTemplate(&buf, "public.html", note); err != nil {
+		t.Fatal(err)
+	}
+	out = buf.String()
+	for _, want := range []string{
+		`class="public-note-taxonomy"`, `>Folder<`, `>Tags<`,
+		`href="/u/alice?folder=fld_1"`, `href="/u/alice?tag=reading"`, `#reading`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("note taxonomy markup missing %q:\n%s", want, out)
 		}
 	}
 }

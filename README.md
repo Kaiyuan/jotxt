@@ -160,7 +160,7 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 
 - Every page is private by default.
 - Open the page menu (⋯) and choose **Make public** to publish it. JOTXT creates a stable slug such as `/u/alice/reading-notes`.
-- The public profile at `/u/alice` lists only that user's public pages.
+- The public profile at `/u/alice` lists only that user's public pages. Visitors can browse by folder or tag through the taxonomy chips and URLs such as `/u/alice?folder=…` and `/u/alice?tag=…`.
 - Visitors never see a public feed on `/`; the root shows the sign-in page unless already authenticated.
 - Administrators can disable public notes globally in **Admin → Users → Access**. Existing public URLs then return 404.
 
@@ -303,7 +303,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/events` | Server-Sent Events stream for live cross-device refresh |
-| `GET` | `/api/public/{username}` | Public profile data |
+| `GET` | `/api/public/{username}` | Public profile data; optional `folder` or `tag` filter |
 | `GET` | `/api/public/{username}/{slug}` | Public page data |
 | `GET` | `/u/{username}` | Public profile HTML |
 | `GET` | `/u/{username}/{slug}` | Public note HTML |

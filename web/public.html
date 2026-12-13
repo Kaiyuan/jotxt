@@ -55,6 +55,43 @@
     {{if eq .Kind "profile"}}
       <div class="public-eyebrow">{{.Labels.PublicNotes}}</div>
       <h1 class="public-title">@{{.Username}}</h1>
+      {{if or .Folders .Tags}}
+        <nav class="public-taxonomy" aria-label="{{.Labels.Folders}} / {{.Labels.Tags}}">
+          {{if .Folders}}
+            <div class="public-taxonomy__group">
+              <span class="public-taxonomy__label">{{.Labels.Folders}}</span>
+              <div class="public-taxonomy__items">
+                <a class="public-taxonomy__chip{{if not .FilterKind}} is-active{{end}}" href="/u/{{.Username}}">{{.Labels.AllNotes}}</a>
+                {{range .Folders}}
+                  <a class="public-taxonomy__chip{{if .Active}} is-active{{end}}" href="{{.URL}}">
+                    {{.Name}}<span class="public-taxonomy__count">{{.Count}}</span>
+                  </a>
+                {{end}}
+              </div>
+            </div>
+          {{end}}
+          {{if .Tags}}
+            <div class="public-taxonomy__group">
+              <span class="public-taxonomy__label">{{.Labels.Tags}}</span>
+              <div class="public-taxonomy__items">
+                {{range .Tags}}
+                  <a class="public-taxonomy__chip{{if .Active}} is-active{{end}}" href="{{.URL}}">
+                    #{{.Name}}<span class="public-taxonomy__count">{{.Count}}</span>
+                  </a>
+                {{end}}
+              </div>
+            </div>
+          {{end}}
+        </nav>
+      {{end}}
+      {{if .FilterKind}}
+        <div class="public-filter">
+          <span class="public-filter__label">{{if eq .FilterKind "folder"}}{{.Labels.Folder}}{{else}}{{.Labels.Tag}}{{end}}</span>
+          <strong>{{if eq .FilterKind "tag"}}#{{end}}{{.FilterName}}</strong>
+          <span class="public-filter__count">{{.FilterCount}} {{.Labels.PublicNotes}}</span>
+          <a class="public-filter__clear" href="{{.FilterClear}}">{{.Labels.ClearFilter}}</a>
+        </div>
+      {{end}}
       {{if .Pages}}
         <div class="public-list">
           {{range .Pages}}
@@ -69,12 +106,26 @@
           {{end}}
         </div>
       {{else}}
-        <p class="public-empty">{{.Labels.NoNotes}}</p>
+        <p class="public-empty">{{if .FilterKind}}{{.Labels.NoFiltered}}{{else}}{{.Labels.NoNotes}}{{end}}</p>
       {{end}}
     {{else}}
       <div class="public-eyebrow">{{.Labels.PublicNote}} · @{{.Username}}</div>
       <h1 class="public-title">{{.Title}}</h1>
       {{if .Updated}}<div class="public-meta">{{.Labels.Updated}} {{.Updated}}</div>{{end}}
+      {{if or .NoteFolder .NoteTags}}
+        <div class="public-note-taxonomy">
+          {{if .NoteFolder}}
+            <span class="public-note-taxonomy__label">{{.Labels.Folder}}</span>
+            <a class="public-taxonomy__chip" href="{{.NoteFolderURL}}">{{.NoteFolder}}</a>
+          {{end}}
+          {{if .NoteTags}}
+            <span class="public-note-taxonomy__label">{{.Labels.Tags}}</span>
+            {{range .NoteTags}}
+              <a class="public-taxonomy__chip" href="{{.URL}}">#{{.Name}}</a>
+            {{end}}
+          {{end}}
+        </div>
+      {{end}}
       <article class="public-content">
         {{.Content}}
       </article>

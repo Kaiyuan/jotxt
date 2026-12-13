@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -24,11 +25,32 @@ type publicPageCard struct {
 	Updated string `json:"updated"`
 }
 
+type publicFolder struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	URL    string `json:"url"`
+	Count  int    `json:"count"`
+	Active bool   `json:"active"`
+}
+
+type publicTag struct {
+	Name   string `json:"name"`
+	URL    string `json:"url"`
+	Count  int    `json:"count"`
+	Active bool   `json:"active"`
+}
+
+type publicTagLink struct {
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}
+
 type publicLabels struct {
 	PublicNote    string
 	PublicNotes   string
 	Updated       string
 	NoNotes       string
+	NoFiltered    string
 	SignIn        string
 	PoweredBy     string
 	BackToProfile string
@@ -37,6 +59,12 @@ type publicLabels struct {
 	ThemeLight    string
 	ThemeDark     string
 	Untitled      string
+	Folders       string
+	Tags          string
+	AllNotes      string
+	Folder        string
+	Tag           string
+	ClearFilter   string
 }
 
 type publicLanguageOption struct {
@@ -46,19 +74,28 @@ type publicLanguageOption struct {
 }
 
 type publicView struct {
-	SiteName    string
-	Lang        string
-	LangID      string
-	Languages   []publicLanguageOption
-	Kind        string
-	Username    string
-	Title       string
-	Description string
-	Updated     string
-	Content     template.HTML
-	Pages       []publicPageCard
-	Labels      publicLabels
-	Year        int
+	SiteName      string
+	Lang          string
+	LangID        string
+	Languages     []publicLanguageOption
+	Kind          string
+	Username      string
+	Title         string
+	Description   string
+	Updated       string
+	Content       template.HTML
+	Pages         []publicPageCard
+	Folders       []publicFolder
+	Tags          []publicTag
+	FilterKind    string
+	FilterName    string
+	FilterCount   int
+	FilterClear   string
+	NoteFolder    string
+	NoteFolderURL string
+	NoteTags      []publicTagLink
+	Labels        publicLabels
+	Year          int
 }
 
 var publicLanguages = []struct {
@@ -113,42 +150,52 @@ func publicLabelsFor(lang string) publicLabels {
 	case "zh-TW":
 		return publicLabels{
 			PublicNote: "公開筆記", PublicNotes: "公開筆記", Updated: "更新於",
-			NoNotes: "還沒有公開筆記。", SignIn: "登入", PoweredBy: "由 JOTXT 提供",
+			NoNotes: "還沒有公開筆記。", NoFiltered: "這個分類還沒有公開筆記。",
+			SignIn: "登入", PoweredBy: "由 JOTXT 提供",
 			BackToProfile: "返回個人頁面", EmptyNote: "這則筆記還沒有內容。",
 			Language: "語言", ThemeLight: "切換到亮色模式", ThemeDark: "切換到暗色模式",
-			Untitled: "無標題",
+			Untitled: "無標題", Folders: "資料夾", Tags: "標籤", AllNotes: "全部筆記",
+			Folder: "資料夾", Tag: "標籤", ClearFilter: "清除篩選",
 		}
 	case "zh-CN":
 		return publicLabels{
 			PublicNote: "公开笔记", PublicNotes: "公开笔记", Updated: "更新于",
-			NoNotes: "还没有公开笔记。", SignIn: "登录", PoweredBy: "由 JOTXT 提供",
+			NoNotes: "还没有公开笔记。", NoFiltered: "这个分类还没有公开笔记。",
+			SignIn: "登录", PoweredBy: "由 JOTXT 提供",
 			BackToProfile: "返回个人主页", EmptyNote: "这则笔记还没有内容。",
 			Language: "语言", ThemeLight: "切换到亮色模式", ThemeDark: "切换到暗色模式",
-			Untitled: "无标题",
+			Untitled: "无标题", Folders: "文件夹", Tags: "标签", AllNotes: "全部笔记",
+			Folder: "文件夹", Tag: "标签", ClearFilter: "清除筛选",
 		}
 	case "ja":
 		return publicLabels{
 			PublicNote: "公開ノート", PublicNotes: "公開ノート", Updated: "更新",
-			NoNotes: "公開ノートはまだありません。", SignIn: "ログイン", PoweredBy: "JOTXT で公開",
+			NoNotes: "公開ノートはまだありません。", NoFiltered: "この分類には公開ノートがありません。",
+			SignIn: "ログイン", PoweredBy: "JOTXT で公開",
 			BackToProfile: "プロフィールに戻る", EmptyNote: "このノートはまだ空です。",
 			Language: "言語", ThemeLight: "ライトモードに切り替え", ThemeDark: "ダークモードに切り替え",
-			Untitled: "無題",
+			Untitled: "無題", Folders: "フォルダー", Tags: "タグ", AllNotes: "すべてのノート",
+			Folder: "フォルダー", Tag: "タグ", ClearFilter: "絞り込みを解除",
 		}
 	case "ko":
 		return publicLabels{
 			PublicNote: "공개 노트", PublicNotes: "공개 노트", Updated: "업데이트",
-			NoNotes: "아직 공개 노트가 없습니다.", SignIn: "로그인", PoweredBy: "JOTXT 제공",
+			NoNotes: "아직 공개 노트가 없습니다.", NoFiltered: "이 분류에 공개 노트가 없습니다.",
+			SignIn: "로그인", PoweredBy: "JOTXT 제공",
 			BackToProfile: "프로필로 돌아가기", EmptyNote: "이 노트는 아직 비어 있습니다.",
 			Language: "언어", ThemeLight: "라이트 모드로 전환", ThemeDark: "다크 모드로 전환",
-			Untitled: "제목 없음",
+			Untitled: "제목 없음", Folders: "폴더", Tags: "태그", AllNotes: "모든 노트",
+			Folder: "폴더", Tag: "태그", ClearFilter: "필터 지우기",
 		}
 	default:
 		return publicLabels{
 			PublicNote: "Public note", PublicNotes: "Public notes", Updated: "Updated",
-			NoNotes: "No public notes yet.", SignIn: "Sign in", PoweredBy: "Powered by JOTXT",
+			NoNotes: "No public notes yet.", NoFiltered: "No public notes in this category yet.",
+			SignIn: "Sign in", PoweredBy: "Powered by JOTXT",
 			BackToProfile: "Back to profile", EmptyNote: "This note is empty.",
 			Language: "Language", ThemeLight: "Switch to light mode", ThemeDark: "Switch to dark mode",
-			Untitled: "Untitled",
+			Untitled: "Untitled", Folders: "Folders", Tags: "Tags", AllNotes: "All notes",
+			Folder: "Folder", Tag: "Tag", ClearFilter: "Clear filter",
 		}
 	}
 }
@@ -228,7 +275,30 @@ func (a *API) publicProfileAPI(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, err)
 		return
 	}
-	a.json(w, http.StatusOK, map[string]any{"user": u, "pages": publicCards(username, pages)})
+	folders, err := a.Store.ListFolders(u.ID)
+	if err != nil {
+		a.internal(w, err)
+		return
+	}
+	taxFolders, taxTags := buildPublicTaxonomy(u.Username, pages, folders)
+	filterKind, filterValue := publicFilterFromRequest(r)
+	visible := pages
+	filterName := ""
+	if filterKind != "" {
+		name, _, ok := markPublicTaxonomy(taxFolders, taxTags, filterKind, filterValue)
+		if !ok {
+			a.fail(w, http.StatusNotFound, "filter not found")
+			return
+		}
+		filterName = name
+		visible = filterPublicPages(pages, filterKind, filterValue)
+	}
+	a.json(w, http.StatusOK, map[string]any{
+		"user": u, "pages": publicCards(username, visible),
+		"folders": taxFolders, "tags": taxTags,
+		"filterKind": filterKind, "filterName": filterName,
+		"filterCount": len(visible),
+	})
 }
 
 func (a *API) publicNoteAPI(w http.ResponseWriter, r *http.Request) {
@@ -271,6 +341,123 @@ func publicCards(username string, pages []store.Page) []publicPageCard {
 	return out
 }
 
+func publicProfileURL(username string) string {
+	return "/u/" + url.PathEscape(username)
+}
+
+func publicFolderURL(username, folderID string) string {
+	return publicProfileURL(username) + "?folder=" + url.QueryEscape(folderID)
+}
+
+func publicTagURL(username, tag string) string {
+	return publicProfileURL(username) + "?tag=" + url.QueryEscape(tag)
+}
+
+// buildPublicTaxonomy counts only public notes, so folders and tags that exist
+// solely on private notes never appear to visitors.
+func buildPublicTaxonomy(username string, pages []store.Page, folders []store.Folder) ([]publicFolder, []publicTag) {
+	folderCounts := map[string]int{}
+	for _, page := range pages {
+		if page.FolderID != "" {
+			folderCounts[page.FolderID]++
+		}
+	}
+	publicFolders := make([]publicFolder, 0, len(folders))
+	for _, folder := range folders {
+		count := folderCounts[folder.ID]
+		if count == 0 {
+			continue
+		}
+		publicFolders = append(publicFolders, publicFolder{
+			ID: folder.ID, Name: folder.Name, Count: count,
+			URL: publicFolderURL(username, folder.ID),
+		})
+	}
+
+	tagMap := map[string]*publicTag{}
+	for _, page := range pages {
+		for _, raw := range page.Tags {
+			tag := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(raw), "#"))
+			if tag == "" {
+				continue
+			}
+			key := strings.ToLower(tag)
+			if existing, ok := tagMap[key]; ok {
+				existing.Count++
+			} else {
+				tagMap[key] = &publicTag{Name: tag, Count: 1}
+			}
+		}
+	}
+	publicTags := make([]publicTag, 0, len(tagMap))
+	for _, tag := range tagMap {
+		tag.URL = publicTagURL(username, tag.Name)
+		publicTags = append(publicTags, *tag)
+	}
+	sort.Slice(publicTags, func(i, j int) bool {
+		if publicTags[i].Count != publicTags[j].Count {
+			return publicTags[i].Count > publicTags[j].Count
+		}
+		return strings.ToLower(publicTags[i].Name) < strings.ToLower(publicTags[j].Name)
+	})
+	return publicFolders, publicTags
+}
+
+func publicFilterFromRequest(r *http.Request) (string, string) {
+	if folder := strings.TrimSpace(r.URL.Query().Get("folder")); folder != "" {
+		return "folder", folder
+	}
+	if tag := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(r.URL.Query().Get("tag")), "#")); tag != "" {
+		return "tag", tag
+	}
+	return "", ""
+}
+
+func filterPublicPages(pages []store.Page, kind, value string) []store.Page {
+	if kind == "" {
+		return pages
+	}
+	out := make([]store.Page, 0, len(pages))
+	for _, page := range pages {
+		switch kind {
+		case "folder":
+			if page.FolderID == value {
+				out = append(out, page)
+			}
+		case "tag":
+			for _, tag := range page.Tags {
+				if strings.EqualFold(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(tag), "#")), value) {
+					out = append(out, page)
+					break
+				}
+			}
+		}
+	}
+	return out
+}
+
+func markPublicTaxonomy(folders []publicFolder, tags []publicTag, kind, value string) (string, int, bool) {
+	switch kind {
+	case "folder":
+		for i := range folders {
+			if folders[i].ID != value {
+				continue
+			}
+			folders[i].Active = true
+			return folders[i].Name, folders[i].Count, true
+		}
+	case "tag":
+		for i := range tags {
+			if !strings.EqualFold(tags[i].Name, value) {
+				continue
+			}
+			tags[i].Active = true
+			return tags[i].Name, tags[i].Count, true
+		}
+	}
+	return "", 0, false
+}
+
 func (a *API) publicProfile(w http.ResponseWriter, r *http.Request) {
 	site, err := a.Store.GetSiteSettings()
 	if err != nil || !site.PublicPagesEnabled {
@@ -288,16 +475,45 @@ func (a *API) publicProfile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not load public notes", http.StatusInternalServerError)
 		return
 	}
+	folders, err := a.Store.ListFolders(u.ID)
+	if err != nil {
+		http.Error(w, "Could not load public notes", http.StatusInternalServerError)
+		return
+	}
 	lang := detectPublicLang(r)
 	setPublicLangCookie(w, r)
 	labels := publicLabelsFor(lang)
+	taxFolders, taxTags := buildPublicTaxonomy(u.Username, pages, folders)
+	filterKind, filterValue := publicFilterFromRequest(r)
+	visible := pages
+	filterName := ""
+	if filterKind != "" {
+		name, _, ok := markPublicTaxonomy(taxFolders, taxTags, filterKind, filterValue)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		filterName = name
+		visible = filterPublicPages(pages, filterKind, filterValue)
+	}
+	title := labels.PublicNotes + " · @" + u.Username
+	description := "Public notes by @" + u.Username + " on " + site.SiteName
+	if filterKind == "folder" {
+		title = labels.Folder + ": " + filterName + " · @" + u.Username
+		description = labels.Folder + " " + filterName + " · @" + u.Username + " · " + site.SiteName
+	} else if filterKind == "tag" {
+		title = labels.Tag + ": #" + filterName + " · @" + u.Username
+		description = labels.Tag + " #" + filterName + " · @" + u.Username + " · " + site.SiteName
+	}
 	view := publicView{
 		SiteName: site.SiteName, Lang: publicHTMLLang(lang), LangID: lang,
 		Languages: publicLanguageOptions(lang),
 		Kind:      "profile", Username: u.Username,
-		Title:       labels.PublicNotes + " · @" + u.Username,
-		Description: "Public notes by @" + u.Username + " on " + site.SiteName,
-		Pages:       publicCards(u.Username, pages), Labels: labels, Year: time.Now().Year(),
+		Title: title, Description: description,
+		Pages: publicCards(u.Username, visible), Folders: taxFolders, Tags: taxTags,
+		FilterKind: filterKind, FilterName: filterName, FilterCount: len(visible),
+		FilterClear: publicProfileURL(u.Username),
+		Labels:      labels, Year: time.Now().Year(),
 	}
 	a.renderPublic(w, view)
 }
@@ -334,12 +550,29 @@ func (a *API) publicNote(w http.ResponseWriter, r *http.Request) {
 	if title == "" {
 		title = labels.Untitled
 	}
+	noteFolder := ""
+	noteFolderURL := ""
+	if page.FolderID != "" {
+		if folder, err := a.Store.GetFolder(u.ID, page.FolderID); err == nil {
+			noteFolder = folder.Name
+			noteFolderURL = publicFolderURL(u.Username, folder.ID)
+		}
+	}
+	noteTags := make([]publicTagLink, 0, len(page.Tags))
+	for _, raw := range page.Tags {
+		tag := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(raw), "#"))
+		if tag == "" {
+			continue
+		}
+		noteTags = append(noteTags, publicTagLink{Name: tag, URL: publicTagURL(u.Username, tag)})
+	}
 	view := publicView{
 		SiteName: site.SiteName, Lang: publicHTMLLang(lang), LangID: lang,
 		Languages: publicLanguageOptions(lang),
 		Kind:      "note", Username: u.Username,
 		Title: title, Description: description, Updated: publicDate(page.UpdatedAt),
-		Content: content, Labels: labels, Year: time.Now().Year(),
+		Content: content, NoteFolder: noteFolder, NoteFolderURL: noteFolderURL,
+		NoteTags: noteTags, Labels: labels, Year: time.Now().Year(),
 	}
 	a.renderPublic(w, view)
 }

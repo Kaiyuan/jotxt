@@ -273,8 +273,8 @@ The content surface is pure white in the light theme so charts and tables sit on
 
 - **First run:** a split auth canvas — charcoal brand panel on the left, a single ivory form card on the right. The same layout handles sign-in, first-admin setup, and invitation registration.
 - **Language:** the auth page has its own language selector and persists the choice into the same `jotxt.preferences` record as the app.
-- **Public profile:** `/u/{username}` lists only that user's public notes in the standard card rhythm. The page keeps a compact JOTXT header, a single-column measure, and a quiet footer.
-- **Public note:** `/u/{username}/{slug}` renders the note server-side with the same warm type scale, callouts, quotes, to-dos, and code cards as the editor. All note content is escaped; the page is read-only and has no editor chrome.
+- **Public profile:** `/u/{username}` lists only that user's public notes in the standard card rhythm, with folder and tag chips above the list. Counts and filters are derived only from public notes; folder and tag filters are bookmarkable query URLs. The page keeps a compact JOTXT header, a single-column measure, and a quiet footer.
+- **Public note:** `/u/{username}/{slug}` renders the note server-side with the same warm type scale, callouts, quotes, to-dos, and code cards as the editor. Its folder and tags appear as links to the matching browse views. All note content is escaped; the page is read-only and has no editor chrome.
 - **Private by default:** the site root never exposes a public feed. Unauthenticated visitors see the sign-in page; public notes are reached only through their user URL.
 
 ### 4.11 Live sync

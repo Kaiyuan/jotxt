@@ -1,7 +1,7 @@
 /* JOTXT service worker: installable PWA plus an offline shell. */
 "use strict";
 
-const CACHE_NAME = "jotxt-static-v14";
+const CACHE_NAME = "jotxt-static-v15";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
