@@ -139,6 +139,32 @@ export default {
                 </button>
               </div>
             </div>
+            <div class="setting-row">
+              <div class="setting-row__copy">
+                <div class="setting-row__title">{{ t('settings.palette') }}</div>
+                <div class="setting-row__desc">{{ t('settings.paletteDesc') }}</div>
+              </div>
+              <div class="segmented">
+                <button
+                  type="button"
+                  class="palette-option palette-option--warm"
+                  :class="{ 'is-active': prefs.tone !== 'cool' }"
+                  :aria-pressed="prefs.tone !== 'cool'"
+                  @click="set('tone', 'warm')"
+                >
+                  <AppIcon name="flame" :size="12" /> {{ t('settings.warm') }}
+                </button>
+                <button
+                  type="button"
+                  class="palette-option palette-option--cool"
+                  :class="{ 'is-active': prefs.tone === 'cool' }"
+                  :aria-pressed="prefs.tone === 'cool'"
+                  @click="set('tone', 'cool')"
+                >
+                  <AppIcon name="snowflake" :size="12" /> {{ t('settings.cool') }}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="settings-group">

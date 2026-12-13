@@ -430,3 +430,18 @@ html[data-theme="dark"] .auth-notice {
     color: #e6e6e6;
   }
 }
+
+/* Cool palette counterpart for the auth brand panel. */
+html[data-tone="cool"] .auth-brand {
+  background:
+    radial-gradient(36rem 24rem at 88% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    #101b25;
+}
+
+html[data-tone="cool"] .auth-brand::after {
+  border-color: rgba(157, 193, 220, 0.24);
+}
+
+html[data-tone="cool"] .auth-brand__features li > span:first-child {
+  border-color: rgba(157, 193, 220, 0.28);
+}

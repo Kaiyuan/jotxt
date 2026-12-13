@@ -12,7 +12,7 @@ JOTXT should feel like a sheet of paper that happens to be software.
 
 1. **Quiet by default.** The interface recedes; the writing is the loudest thing on screen.
 2. **Fast to capture.** A thought should be one keystroke or one click away.
-3. **Warm, not cute.** Charcoal, ivory, and a single beige accent. No gradients, no glassmorphism, no decorative chrome.
+3. **Warm by default, not cute.** Charcoal, ivory, and a single beige accent, with an optional slate-and-mist cool palette. No gradients, no glassmorphism, no decorative chrome.
 4. **Structured, not rigid.** Blocks provide rhythm without turning notes into a form to fill out.
 5. **Boring infrastructure, considered surface.** The Go backend stays invisible; every visible detail is deliberate.
 
@@ -78,9 +78,29 @@ Semantic dark theme:
 | `--chart-3` | `#8BACBF` |
 | `--chart-4` | `#3D372F` |
 
-Desktop dark mode is warm charcoal, never blue-black. Accent colours are lightened just enough to keep text contrast on dark surfaces.
+Desktop dark mode defaults to warm charcoal. Accent colours are lightened just enough to keep text contrast on dark surfaces.
 
-On phones and tablets (`max-width: 960px` or a coarse pointer), dark mode switches to an OLED-first palette: `--bg` and `--sidebar` are true black (`#000000`), surfaces sit at `#0B0B0B`–`#222222`, and text uses soft greys (`#E6E6E6`, `#C9C9C9`, `#9A9A9A`, `#7A7A7A`) instead of pure white. Primary buttons, the boot screen, and the mobile auth brand panel avoid large bright areas so unlit OLED pixels stay off and low-light use stays comfortable.
+### 2.1.1 Cool palette
+
+Settings → Appearance → Color palette offers **Warm** (the default) and **Cool**. The preference is stored on the device and switches the `data-tone` attribute on `<html>`; both palettes share the same spacing, type, and semantic roles, so components do not need per-tone variants.
+
+| Token | Cool light | Cool dark |
+| --- | --- | --- |
+| `--bg` | `#FFFFFF` | `#0D141B` |
+| `--sidebar` | `#EEF3F7` | `#111A22` |
+| `--surface` | `#FFFFFF` | `#16222C` |
+| `--ink` | `#16202A` | `#EEF4F9` |
+| `--muted` | `#6C7A88` | `#94A3B1` |
+| `--line` | `#DBE3EB` | `#263440` |
+| `--accent` | `#9DC1DC` | `#8FB6D4` |
+| `--accent-strong` | `#4A7FA8` | `#B3D2E8` |
+| `--accent-soft` | `#E2EDF6` | `#1D2F3E` |
+| `--chart-1` | `#4A7FA8` | `#B3D2E8` |
+| `--chart-3` | `#6FA392` | `#83B7A5` |
+
+Cool dark uses blue-black rather than the warm charcoal of the default palette. On phones and tablets it keeps the OLED-first rule: true-black canvas, blue-tinted near-black surfaces, and softly muted text.
+
+On phones and tablets (`max-width: 960px` or a coarse pointer), the default dark mode switches to an OLED-first palette: `--bg` and `--sidebar` are true black (`#000000`), surfaces sit at `#0B0B0B`–`#222222`, and text uses soft greys (`#E6E6E6`, `#C9C9C9`, `#9A9A9A`, `#7A7A7A`) instead of pure white. Primary buttons, the boot screen, and the mobile auth brand panel avoid large bright areas so unlit OLED pixels stay off and low-light use stays comfortable.
 
 ### 2.2 Typography
 

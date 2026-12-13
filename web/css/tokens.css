@@ -182,6 +182,178 @@ html[data-density="wide"] {
   --editor-w: 920px;
 }
 
+/* Cool palette: slate, mist, and ice blue. The warm palette above remains the
+   default; users opt in from Settings → Appearance and the choice is stored on
+   the device. Both modes keep the same contrast hierarchy and semantic colours. */
+:root[data-tone="cool"] {
+  --charcoal: #1b2733;
+  --beige: #9dc1dc;
+  --ivory: #f4f7fa;
+  --gray: #d7dee6;
+  --silver: #e9eef3;
+
+  --bg: #ffffff;
+  --bg-subtle: #eef3f7;
+  --sidebar: #eef3f7;
+  --surface: #ffffff;
+  --surface-subtle: #f7fafc;
+  --surface-hover: #e6eef5;
+  --surface-active: #dbe6ef;
+  --surface-sunken: #e9eff5;
+
+  --ink: #16202a;
+  --ink-soft: #3e4b58;
+  --muted: #6c7a88;
+  --faint: #97a4b1;
+  --line: #dbe3eb;
+  --line-strong: #c4d0dc;
+
+  --accent: #9dc1dc;
+  --accent-strong: #4a7fa8;
+  --accent-soft: #e2edf6;
+  --accent-softer: #f1f6fb;
+  --accent-ink: #24506f;
+
+  --danger: #b24f5b;
+  --danger-soft: #f7e5e8;
+  --success: #3f7a66;
+  --success-soft: #e2f0ea;
+  --info: #4e7d99;
+
+  --chart-1: #4a7fa8;
+  --chart-2: #9dc1dc;
+  --chart-3: #6fa392;
+  --chart-4: #c4d0dc;
+
+  --code-bg: #16212b;
+  --code-ink: #e9f1f7;
+  --code-line: #2b3a47;
+
+  --selection: #d7e7f4;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"][data-tone="cool"] {
+  --charcoal: #0f1a24;
+  --beige: #8fb6d4;
+  --ivory: #edf3f8;
+  --gray: #33404d;
+  --silver: #2a3742;
+
+  --bg: #0d141b;
+  --bg-subtle: #111a22;
+  --sidebar: #111a22;
+  --surface: #16222c;
+  --surface-subtle: #1a2833;
+  --surface-hover: #20303d;
+  --surface-active: #273a49;
+  --surface-sunken: #121b23;
+
+  --ink: #eef4f9;
+  --ink-soft: #cdd9e3;
+  --muted: #94a3b1;
+  --faint: #687786;
+  --line: #263440;
+  --line-strong: #354757;
+
+  --accent: #8fb6d4;
+  --accent-strong: #b3d2e8;
+  --accent-soft: #1d2f3e;
+  --accent-softer: #17242f;
+  --accent-ink: #cfe4f3;
+
+  --danger: #e08592;
+  --danger-soft: #331f26;
+  --success: #83b7a5;
+  --success-soft: #172b26;
+  --info: #8fb6d4;
+
+  --chart-1: #b3d2e8;
+  --chart-2: #8fb6d4;
+  --chart-3: #83b7a5;
+  --chart-4: #354757;
+
+  --code-bg: #081017;
+  --code-ink: #e4edf4;
+  --code-line: #23323e;
+
+  --selection: #2c4658;
+
+  color-scheme: dark;
+}
+
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"][data-tone="cool"] {
+    --bg: #000000;
+    --bg-subtle: #03070a;
+    --sidebar: #000000;
+    --surface: #05090d;
+    --surface-subtle: #0a1016;
+    --surface-hover: #121b23;
+    --surface-active: #1a2732;
+    --surface-sunken: #03070a;
+
+    --ink: #e4ebf1;
+    --ink-soft: #c6d3dd;
+    --muted: #94a3b1;
+    --faint: #74828f;
+    --line: #1a2530;
+    --line-strong: #2b3a47;
+
+    --accent: #8fb6d4;
+    --accent-strong: #b3d2e8;
+    --accent-soft: #0d1b26;
+    --accent-softer: #081119;
+    --accent-ink: #cfe4f3;
+
+    --danger: #e08592;
+    --danger-soft: #241419;
+    --success: #83b7a5;
+    --success-soft: #0b1a15;
+    --info: #8fb6d4;
+
+    --chart-1: #b3d2e8;
+    --chart-2: #8fb6d4;
+    --chart-3: #83b7a5;
+    --chart-4: #2b3a47;
+
+    --code-bg: #020609;
+    --code-ink: #dbe5ec;
+    --code-line: #1c2a35;
+
+    --selection: #23394a;
+
+    color-scheme: dark;
+  }
+
+  /* Quiet primary actions on OLED also follow the cool tint. */
+  html[data-theme="dark"][data-tone="cool"] .new-page {
+    color: var(--ink);
+    background: #0a1219;
+  }
+
+  html[data-theme="dark"][data-tone="cool"] .new-page:hover {
+    background: #121c25;
+  }
+
+  html[data-theme="dark"][data-tone="cool"] .composer .btn--primary:disabled:hover {
+    background: #0a1219;
+  }
+
+  html[data-theme="dark"][data-tone="cool"] .btn--primary {
+    color: var(--ink);
+    background: #0a1219;
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+
+  html[data-theme="dark"][data-tone="cool"] .btn--primary:hover {
+    color: var(--ink);
+    background: #121c25;
+  }
+}
+
 html[data-text="large"] {
   font-size: 17px;
 }

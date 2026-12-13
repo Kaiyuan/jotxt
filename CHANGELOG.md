@@ -4,6 +4,15 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
+## Unreleased
+
+### Appearance
+
+- Added an optional cool palette alongside the original warm one. Settings →
+  Appearance → Color palette switches between warm paper/sand and cool
+  slate/mist, with matching light, dark, OLED mobile, and auth-screen tokens.
+  The choice is stored on the device like the theme and text-size preferences.
+
 ## 0.0.2 — 2026-12-13
 
 ### Editor and Markdown
