@@ -43,7 +43,6 @@ jobs:
           images: ${{ env.DOCKER_IMAGE }}
           tags: |
             type=semver,pattern={{version}}
-            type=semver,pattern=v{{version}}
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=JOTXT
