@@ -282,8 +282,24 @@ function headingType(level) {
 function tableCells(line) {
   let value = String(line || "").trim();
   if (value.startsWith("|")) value = value.slice(1);
-  if (value.endsWith("|")) value = value.slice(0, -1);
-  return value.split("|").map((cell) => cell.trim());
+  if (value.endsWith("|") && !value.endsWith("\\|")) value = value.slice(0, -1);
+  const cells = [];
+  let cell = "";
+  for (let i = 0; i < value.length; i += 1) {
+    if (value[i] === "\\" && value[i + 1] === "|") {
+      cell += "|";
+      i += 1;
+      continue;
+    }
+    if (value[i] === "|") {
+      cells.push(cell.trim());
+      cell = "";
+      continue;
+    }
+    cell += value[i];
+  }
+  cells.push(cell.trim());
+  return cells;
 }
 
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;

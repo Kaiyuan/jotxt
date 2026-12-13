@@ -13,7 +13,8 @@ import SlashMenu from "./SlashMenu.js";
 import { router, navigate } from "../lib/router.js";
 import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
-import { parseMarkdownBlocks, splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
+import { splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
+import { parseClipboardBlocks } from "../lib/paste.js";
 import { t } from "../lib/i18n.js";
 import {
   state,
@@ -401,33 +402,25 @@ export default {
       toggleBlockChecked(index);
     }
 
-    function onBlockPaste(index, text) {
-      const parsed = parseMarkdownBlocks(text);
+    function onBlockPaste(index, payload) {
+      const source = typeof payload === "string" ? { text: payload } : (payload || {});
+      const parsed = parseClipboardBlocks(source);
       if (!parsed.length) return;
       const current = state.blocks[index];
       const replaceCurrent = Boolean(
         current && !current.text && !["divider", "image", "video", "webclip"].includes(current.type)
       );
-      let insertAt = index;
-      let start = 0;
-      if (replaceCurrent) {
-        const first = parsed[0];
-        setBlockType(index, first.type);
-        updateBlockText(index, first.text);
-        if (first.props && Object.keys(first.props).length) updateBlockProps(index, first.props);
-        if (first.checked) toggleBlockChecked(index);
-        insertAt = index + 1;
-        start = 1;
-      }
-      for (let i = start; i < parsed.length; i += 1) {
-        const item = parsed[i];
+      let insertAt = replaceCurrent ? index : index + 1;
+      for (const item of parsed) {
         addBlock(insertAt, { type: item.type, text: item.text });
         if (item.props && Object.keys(item.props).length) updateBlockProps(insertAt, item.props);
         if (item.checked) toggleBlockChecked(insertAt);
         insertAt += 1;
       }
-      const focusIndex = replaceCurrent ? index : index + 1;
-      const target = state.blocks[focusIndex];
+      // The empty placeholder row is replaced by the pasted blocks. Removing it
+      // after insertion keeps every pasted block mounted with its real content.
+      if (replaceCurrent) removeBlock(insertAt);
+      const target = state.blocks[insertAt - 1];
       if (target) focusBlock(target.id, "end");
     }
 

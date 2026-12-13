@@ -252,15 +252,18 @@ export default {
 
     function onPaste(event) {
       event.preventDefault();
+      const html = (event.clipboardData?.getData("text/html") || "").slice(0, 2_000_000);
       const text = (event.clipboardData?.getData("text/plain") || "").replace(/\r/g, "");
-      if (!text) return;
+      if (!text && !html) return;
       if (props.block.type === "code") {
-        insertTextAtCaret(text);
-        onInput();
+        if (text) {
+          insertTextAtCaret(text);
+          onInput();
+        }
         return;
       }
-      if (text.includes("\n")) {
-        emit("paste-blocks", text);
+      if (text.includes("\n") || (!text && html)) {
+        emit("paste-blocks", { html, text });
         return;
       }
       insertTextAtCaret(text);

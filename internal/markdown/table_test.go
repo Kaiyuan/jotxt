@@ -42,3 +42,14 @@ func TestRenderTableRejectsInvalidSource(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderTableEscapedPipe(t *testing.T) {
+	source := "| A | B |\n| --- | --- |\n| a \\| b | c |"
+	out := RenderTable(source)
+	if !strings.Contains(out, `<td>a | b</td>`) {
+		t.Fatalf("escaped pipe cell missing:\n%s", out)
+	}
+	if strings.Contains(out, `a \| b`) {
+		t.Fatalf("escaped pipe was not unescaped:\n%s", out)
+	}
+}

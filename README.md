@@ -25,7 +25,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
-- **Block editor with Markdown.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images, video, and tables, with slash commands, drag-and-drop, and undo/redo. Inline Markdown works while typing: **bold**, *italic*, ~~strikethrough~~, `inline code`, and [links](https://example.com). Paste a Markdown document to split headings, lists, tasks, quotes, code fences, and tables into blocks. Any image already in the note can be chosen as the cover from the cover picker.
+- **Block editor with Markdown.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images, video, and tables, with slash commands, drag-and-drop, and undo/redo. Inline Markdown works while typing: **bold**, *italic*, ~~strikethrough~~, `inline code`, and [links](https://example.com). Paste a Markdown document or a whole HTML article and JOTXT splits headings, paragraphs, lists, tasks, quotes, code fences, tables, and media into separate blocks. Any image already in the note can be chosen as the cover from the cover picker.
 
 ## Markdown support
 
@@ -33,7 +33,7 @@ Notes store Markdown source in each block. The editor renders inline Markdown wh
 
 - **Inline:** `**bold**`, `*italic*`, `~~strikethrough~~`, `` `inline code` ``, `[links](https://example.com)`, autolinks, and backslash escapes.
 - **Blocks:** headings, bulleted and numbered lists, task lists, quotes, fenced code, dividers, GFM tables, and Markdown images.
-- **Paste:** paste a Markdown document to split headings, lists, tasks, quotes, code fences, and tables into blocks.
+- **Paste:** paste a Markdown document or an HTML article; headings, paragraphs, lists, tasks, quotes, code fences, tables, images, and videos become separate blocks. Plain text without blank lines is split at sentence boundaries.
 - **Tables:** type `/table` for a GFM table, or paste one. The table block has an explicit source editor.
 - **Shortcuts:** `Ctrl`/`Cmd` + `B` bold, `I` italic, `Shift` + `X` strikethrough, `E` inline code, `K` link.
 - **Safety:** raw HTML is escaped, and links are limited to http(s), `mailto:`, and relative URLs. Public pages render the same Markdown subset.

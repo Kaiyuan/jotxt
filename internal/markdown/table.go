@@ -78,14 +78,25 @@ func splitTableRow(line string) []string {
 	if strings.HasPrefix(value, "|") {
 		value = value[1:]
 	}
-	if strings.HasSuffix(value, "|") {
+	if strings.HasSuffix(value, "|") && !strings.HasSuffix(value, `\|`) {
 		value = value[:len(value)-1]
 	}
-	parts := strings.Split(value, "|")
-	cells := make([]string, 0, len(parts))
-	for _, part := range parts {
-		cells = append(cells, strings.TrimSpace(part))
+	cells := make([]string, 0, 8)
+	var cell strings.Builder
+	for i := 0; i < len(value); i++ {
+		if value[i] == '\\' && i+1 < len(value) && value[i+1] == '|' {
+			cell.WriteByte('|')
+			i++
+			continue
+		}
+		if value[i] == '|' {
+			cells = append(cells, strings.TrimSpace(cell.String()))
+			cell.Reset()
+			continue
+		}
+		cell.WriteByte(value[i])
 	}
+	cells = append(cells, strings.TrimSpace(cell.String()))
 	return cells
 }
 
