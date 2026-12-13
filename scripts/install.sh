@@ -36,7 +36,7 @@ Options:
 Environment:
   JOTXT_REPO              GitHub repository for release downloads.
                           Default: Kaiyuan/jotxt.
-  JOTXT_VERSION           Release tag to download, e.g. v0.0.1. Default: latest.
+  JOTXT_VERSION           Release tag to download, e.g. v0.0.2. Default: latest.
   JOTXT_RELEASE_BASE_URL  Optional base URL for prebuilt binaries. The installer
                           requests ${JOTXT_RELEASE_BASE_URL}/jotxt-<os>-<arch>.
   JOTXT_BIN_DIR           Native install directory. Default: ~/.local/bin.

@@ -4,7 +4,7 @@ services:
       context: .
       args:
         GOPROXY: "${GOPROXY:-https://goproxy.cn,direct}"
-        VERSION: "${VERSION:-0.0.1}"
+        VERSION: "${VERSION:-0.0.2}"
     image: jotxt:local
     # Defaults are 58680:58680 and ./data:/data; the installer can override them.
     ports:
