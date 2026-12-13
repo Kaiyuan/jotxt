@@ -698,6 +698,33 @@ export function removeBlock(index) {
   markDirty();
 }
 
+// Replace a contiguous text range that may span several blocks. Cross-block
+// selection uses this so the whole operation is a single undo step.
+export function replaceBlockWith(index, items) {
+  if (index < 0 || index >= state.blocks.length || !Array.isArray(items) || !items.length) return null;
+  snapshot("structure");
+  const normalized = items.map((item) => normalizeBlock(item));
+  state.blocks.splice(index, 1, ...normalized);
+  markDirty();
+  return normalized[0]?.id || null;
+}
+
+export function replaceBlockRange(startIndex, endIndex, text, { asText = false } = {}) {
+  const start = state.blocks[startIndex];
+  if (!start || endIndex < startIndex) return null;
+  snapshot("cross-select:replace");
+  if (asText) {
+    start.type = "text";
+    start.props = {};
+  }
+  start.text = text;
+  if (endIndex > startIndex) {
+    state.blocks.splice(startIndex + 1, endIndex - startIndex);
+  }
+  markDirty();
+  return start.id;
+}
+
 export function duplicateBlock(index) {
   const src = state.blocks[index];
   if (!src) return null;

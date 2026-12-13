@@ -15,6 +15,7 @@ import { formatLongDate, formatRelative, countWords, plural } from "../lib/forma
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
 import { splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
 import { parseClipboardBlocks } from "../lib/paste.js";
+import { createCrossSelection } from "../lib/cross-selection.js";
 import { t } from "../lib/i18n.js";
 import {
   state,
@@ -23,6 +24,8 @@ import {
   updateBlockText,
   addBlock,
   removeBlock,
+  replaceBlockRange,
+  replaceBlockWith,
   duplicateBlock,
   moveBlock,
   setBlockType,
@@ -56,6 +59,7 @@ export default {
   components: { AppIcon, BlockRow, SlashMenu },
   setup() {
     const titleEl = ref(null);
+    const blockListEl = ref(null);
     const tagInputEl = ref(null);
     const blockMenuEl = ref(null);
     const addingTag = ref(false);
@@ -69,6 +73,8 @@ export default {
     const blockMenu = reactive({ open: false, index: 0, top: 0, left: 0 });
     const iconPicker = reactive({ open: false, top: 0, left: 0 });
     const coverPicker = reactive({ open: false, top: 0, left: 0 });
+
+    let crossSelection = null;
 
     const page = computed(() => state.page);
     const blocks = computed(() => state.blocks);
@@ -158,6 +164,21 @@ export default {
     );
 
     watch(
+      blockListEl,
+      (el) => {
+        crossSelection?.destroy();
+        crossSelection = null;
+        if (!el) return;
+        crossSelection = createCrossSelection({
+          root: el,
+          getBlocks: () => state.blocks,
+          onReplace: onCrossReplace,
+        });
+      },
+      { flush: "post" }
+    );
+
+    watch(
       () => state.page?.title,
       () => {
         if (titleEl.value && document.activeElement !== titleEl.value) setTitleText();
@@ -172,6 +193,7 @@ export default {
         iconPicker.open = false;
         coverPicker.open = false;
         addingTag.value = false;
+        crossSelection?.clear();
       }
     );
 
@@ -211,6 +233,7 @@ export default {
       updateBlockText(index, text);
       const block = state.blocks[index];
       if (!block) return;
+      if (block.type === "image" || block.type === "video") return;
       if (text.startsWith("/") && !text.includes("\n")) {
         slash.open = true;
         slash.blockIndex = index;
@@ -455,6 +478,27 @@ export default {
       if (at) focusBlock(at.id, "end");
     }
 
+    function convertCurrentClip() {
+      const index = blockMenu.index;
+      const block = state.blocks[index];
+      blockMenu.open = false;
+      if (!block || block.type !== "webclip") return;
+      const parsed = parseClipboardBlocks({
+        html: block.props?.html || "",
+        text: block.text || "",
+      });
+      if (block.props?.caption) {
+        parsed.push({ type: "text", text: block.props.caption, props: {} });
+      }
+      if (!parsed.length) {
+        toast(t("toast.nothingToCopy"), { type: "error" });
+        return;
+      }
+      const id = replaceBlockWith(index, parsed);
+      if (id) focusBlock(id, "start");
+      toast(t("toast.clipConverted"));
+    }
+
     function moveCurrent(direction) {
       const to = blockMenu.index + direction;
       if (to < 0 || to >= state.blocks.length) return;
@@ -589,8 +633,24 @@ export default {
       }
     }
 
+    const KEEP_TYPES = new Set([
+      "text", "heading1", "heading2", "heading3", "bullet", "numbered",
+      "todo", "quote", "callout", "code", "image", "video",
+    ]);
+
+    function onCrossReplace({ startIndex, endIndex, startType, before, after, inserted }) {
+      const id = replaceBlockRange(
+        startIndex,
+        endIndex,
+        `${before || ""}${inserted || ""}${after || ""}`,
+        { asText: !KEEP_TYPES.has(startType) }
+      );
+      if (id) focusBlock(id, (before || "").length + (inserted || "").length);
+    }
+
     onMounted(async () => {
       document.addEventListener("pointerdown", onDocumentPointer);
+      await nextTick();
       if (ui.focusTitle) {
         ui.focusTitle = false;
         await nextTick();
@@ -600,7 +660,11 @@ export default {
         }
       }
     });
-    onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocumentPointer));
+    onBeforeUnmount(() => {
+      document.removeEventListener("pointerdown", onDocumentPointer);
+      crossSelection?.destroy();
+      crossSelection = null;
+    });
 
     return {
       state,
@@ -613,6 +677,7 @@ export default {
       missing,
       headings,
       titleEl,
+      blockListEl,
       tagInputEl,
       blockMenuEl,
       addingTag,
@@ -648,6 +713,7 @@ export default {
       copyBlock,
       duplicateCurrentBlock,
       deleteCurrentBlock,
+      convertCurrentClip,
       moveCurrent,
       onDragStart,
       onDragOver,
@@ -759,7 +825,7 @@ export default {
         </button>
       </div>
 
-      <div class="block-list" :data-block-count="blocks.length">
+      <div ref="blockListEl" class="block-list" :data-block-count="blocks.length">
         <BlockRow
           v-for="(block, index) in blocks"
           :key="block.id"
@@ -825,6 +891,14 @@ export default {
       <AppIcon name="arrow-down" :size="13" /> {{ t('editor.moveDown') }}
     </button>
     <div class="menu-divider"></div>
+    <button
+      v-if="blocks[blockMenu.index]?.type === 'webclip'"
+      class="block-menu__item"
+      type="button"
+      @click="convertCurrentClip"
+    >
+      <AppIcon name="file-text" :size="13" /> {{ t('blocks.convertClip') }}
+    </button>
     <button class="block-menu__item block-menu__item--danger" type="button" @click="deleteCurrentBlock">
       <AppIcon name="trash" :size="13" /> {{ t('editor.deleteBlock') }}
     </button>

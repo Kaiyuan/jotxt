@@ -27,6 +27,8 @@ export default {
   setup(props, { emit }) {
     const inputEl = ref(null);
     const titleEl = ref(null);
+    const captionEl = ref(null);
+    const clipCaptionEl = ref(null);
     const tableInputEl = ref(null);
     const tableEditing = ref(false);
     const tableDraft = ref("");
@@ -52,6 +54,7 @@ export default {
     const tableHtml = computed(() =>
       props.block.type === "table" ? renderMarkdownTable(props.block.text) : ""
     );
+    const dividerStyle = computed(() => props.block.props?.style || "line");
 
     const rowClass = computed(() => ({
       [`block-row--${props.block.type}`]: true,
@@ -87,8 +90,67 @@ export default {
 
     onMounted(() => {
       applyText();
+      applyCaption();
+      applyClipCaption();
       if (titleEl.value) titleEl.value.textContent = calloutTitle.value;
     });
+
+    function applyCaption() {
+      if (!captionEl.value) return;
+      const value = props.block.text || "";
+      if (captionEl.value.innerText !== value) captionEl.value.textContent = value;
+    }
+
+    function applyClipCaption() {
+      if (!clipCaptionEl.value) return;
+      const value = props.block.props?.caption || "";
+      if (clipCaptionEl.value.innerText !== value) clipCaptionEl.value.textContent = value;
+    }
+
+    function onCaptionInput() {
+      const text = (captionEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+      emit("update", text);
+      emit("input", { text, el: captionEl.value });
+    }
+
+    function onCaptionKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        captionEl.value?.blur();
+      }
+    }
+
+    function onClipCaptionInput() {
+      const text = (clipCaptionEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+      emit("props", { caption: text });
+    }
+
+    function onClipCaptionKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        clipCaptionEl.value?.blur();
+      }
+    }
+
+    function cycleDividerStyle() {
+      const order = ["line", "dashed", "dots", "thick"];
+      const next = order[(order.indexOf(dividerStyle.value) + 1) % order.length];
+      emit("props", { style: next });
+    }
+
+    watch(
+      () => props.block.text,
+      () => {
+        if (document.activeElement !== captionEl.value) applyCaption();
+      }
+    );
+
+    watch(
+      () => props.block.props?.caption,
+      () => {
+        if (document.activeElement !== clipCaptionEl.value) applyClipCaption();
+      }
+    );
 
     watch(
       () => props.block.text,
@@ -365,6 +427,9 @@ export default {
       language,
       languageOptions,
       calloutTitle,
+      captionEl,
+      clipCaptionEl,
+      dividerStyle,
       mediaSrc,
       mediaPoster,
       mediaAlt,
@@ -386,6 +451,11 @@ export default {
       onTableKeydown,
       onTitleInput,
       onTitleKeydown,
+      onCaptionInput,
+      onCaptionKeydown,
+      onClipCaptionInput,
+      onClipCaptionKeydown,
+      cycleDividerStyle,
       copyCode,
       changeLanguage,
       onDragStart,
@@ -557,8 +627,11 @@ export default {
     </template>
 
     <template v-else-if="block.type === 'divider'">
-      <div class="block-content" style="flex:1">
-        <div class="divider-line" aria-hidden="true"></div>
+      <div class="block-content divider-block" style="flex:1">
+        <div class="divider-line" :class="'divider-line--' + dividerStyle" aria-hidden="true"></div>
+        <button class="divider-style-btn" type="button" :title="t('blocks.changeDivider')" @click.stop="cycleDividerStyle">
+          <AppIcon name="edit-3" :size="11" />
+        </button>
       </div>
     </template>
 
@@ -589,20 +662,53 @@ export default {
     </template>
 
     <template v-else-if="block.type === 'webclip'">
-      <WebClip :block="block" />
+      <div class="webclip-block">
+        <WebClip :block="block" />
+        <div
+          ref="clipCaptionEl"
+          class="media-caption webclip-caption"
+          contenteditable="true"
+          spellcheck="true"
+          role="textbox"
+          :data-placeholder="t('blocks.addCaption')"
+          :aria-label="t('blocks.addCaption')"
+          @input="onClipCaptionInput"
+          @keydown="onClipCaptionKeydown"
+        ></div>
+      </div>
     </template>
 
     <template v-else-if="block.type === 'image'">
       <figure v-if="mediaSrc" class="media-block">
         <img :src="mediaSrc" :alt="mediaAlt" loading="lazy" decoding="async">
-        <figcaption v-if="block.text">{{ block.text }}</figcaption>
+        <div
+          ref="captionEl"
+          class="media-caption"
+          contenteditable="true"
+          spellcheck="true"
+          role="textbox"
+          :data-placeholder="t('blocks.addCaption')"
+          :aria-label="t('blocks.addCaption')"
+          @input="onCaptionInput"
+          @keydown="onCaptionKeydown"
+        ></div>
       </figure>
     </template>
 
     <template v-else-if="block.type === 'video'">
       <figure v-if="mediaSrc" class="media-block">
         <video :src="mediaSrc" :poster="mediaPoster || undefined" controls preload="metadata"></video>
-        <figcaption v-if="block.text">{{ block.text }}</figcaption>
+        <div
+          ref="captionEl"
+          class="media-caption"
+          contenteditable="true"
+          spellcheck="true"
+          role="textbox"
+          :data-placeholder="t('blocks.addCaption')"
+          :aria-label="t('blocks.addCaption')"
+          @input="onCaptionInput"
+          @keydown="onCaptionKeydown"
+        ></div>
       </figure>
     </template>
 

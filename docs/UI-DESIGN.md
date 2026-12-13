@@ -226,6 +226,8 @@ The title is auto-focused on a brand-new blank page, so capture starts immediate
 | Quote | 2px beige left rule, soft ink, generous padding |
 | Callout | `--accent-soft` panel, rounded 12px, emoji/icon + optional title |
 | Code | Dark charcoal panel, language picker, live syntax highlighting, copy button, wrapped lines |
+| Media | Editable captions; drag selection can include the whole block |
+| Divider | Hover style control, dashed/dotted/thick variants, selectable as a whole block |
 | Divider | 1px hairline with vertical breathing room |
 
 Hovering a block reveals the gutter. The drag handle opens a menu for duplicate, copy, delete, and move up/down. `/` opens the command menu anchored to the caret.

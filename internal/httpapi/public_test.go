@@ -423,3 +423,26 @@ func TestPublicTemplateTaxonomyMarkup(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderPublicDividerStylesAndWebClipCaption(t *testing.T) {
+	blocks := []store.Block{
+		{Type: "divider", Props: map[string]any{"style": "dots"}},
+		{Type: "divider", Props: map[string]any{"style": "dashed"}},
+		{Type: "divider", Props: map[string]any{"style": "thick"}},
+		{Type: "webclip", Props: map[string]any{
+			"html": "<p>Clipped body</p>", "sourceUrl": "https://example.com/post",
+			"caption": `<b>Caption</b>`,
+		}},
+	}
+	out := string(renderPublicBlocks(blocks))
+	for _, want := range []string{
+		`class="pub-divider pub-divider--dots"`,
+		`class="pub-divider pub-divider--dashed"`,
+		`class="pub-divider pub-divider--thick"`,
+		`class="pub-webclip__caption"`, `&lt;b&gt;Caption&lt;/b&gt;`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("public divider/caption missing %q:\n%s", want, out)
+		}
+	}
+}

@@ -21,6 +21,18 @@ when a release spans the two repositories.
 - Updated settings copy in all five languages to explain that preferences are
   saved to the account rather than only to the current browser.
 
+### Editor
+
+- Mouse drag selection can now span multiple blocks. Selected text can be
+  copied, cut, deleted, pasted over, or replaced by typing across paragraphs,
+  lists, quotes, code, media, and dividers.
+- Every block type now has an editing path: image and video captions are
+  editable inline, web clips have an editable caption and can be converted
+  into regular editable blocks, and dividers expose a style control.
+- Cross-block selection is painted above the editor without merging block DOM,
+  so normal per-block editing, inline Markdown, undo, and autosave continue to
+  work.
+
 ### Code blocks
 
 - Added a language picker with live syntax highlighting in the editor and on

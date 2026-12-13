@@ -698,6 +698,9 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 			}
 			b.WriteString(`>`)
 			b.WriteString(`<div class="pub-webclip__body">` + safe + `</div>`)
+			if caption, _ := block.Props["caption"].(string); strings.TrimSpace(caption) != "" {
+				b.WriteString(`<figcaption class="pub-webclip__caption">` + html.EscapeString(caption) + `</figcaption>`)
+			}
 			if source != "" {
 				if parsed, err := url.Parse(source); err == nil &&
 					(parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" {
@@ -713,7 +716,16 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 			b.WriteString(`</figure>`)
 		case "divider":
 			number = 0
-			b.WriteString(`<hr class="pub-divider">`)
+			class := "pub-divider"
+			switch style, _ := block.Props["style"].(string); style {
+			case "dashed":
+				class += " pub-divider--dashed"
+			case "dots":
+				class += " pub-divider--dots"
+			case "thick":
+				class += " pub-divider--thick"
+			}
+			b.WriteString(`<hr class="` + class + `">`)
 		case "table":
 			number = 0
 			if table := markdown.RenderTable(block.Text); table != "" {
