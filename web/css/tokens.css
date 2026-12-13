@@ -550,31 +550,31 @@ html[data-text="large"] {
 
 /* Shared syntax token colours. Editor code cards and public code blocks both
    use these classes; public light pages remap the variables in public.css. */
-.code-highlight .tok-key,
+.code-card .tok-key,
 .pub-code .tok-key { color: var(--code-key); }
-.code-highlight .tok-str,
+.code-card .tok-str,
 .pub-code .tok-str { color: var(--code-str); }
-.code-highlight .tok-num,
+.code-card .tok-num,
 .pub-code .tok-num { color: var(--code-num); }
-.code-highlight .tok-com,
+.code-card .tok-com,
 .pub-code .tok-com { color: var(--code-com); }
-.code-highlight .tok-fn,
+.code-card .tok-fn,
 .pub-code .tok-fn { color: var(--code-fn); }
-.code-highlight .tok-type,
+.code-card .tok-type,
 .pub-code .tok-type { color: var(--code-type); }
-.code-highlight .tok-op,
+.code-card .tok-op,
 .pub-code .tok-op { color: var(--code-op); }
-.code-highlight .tok-punc,
+.code-card .tok-punc,
 .pub-code .tok-punc { color: var(--code-punc); }
-.code-highlight .tok-tag,
+.code-card .tok-tag,
 .pub-code .tok-tag { color: var(--code-tag); }
-.code-highlight .tok-attr,
+.code-card .tok-attr,
 .pub-code .tok-attr { color: var(--code-attr); }
-.code-highlight .tok-bool,
+.code-card .tok-bool,
 .pub-code .tok-bool { color: var(--code-bool); }
-.code-highlight .tok-meta,
+.code-card .tok-meta,
 .pub-code .tok-meta { color: var(--code-meta); }
-.code-highlight .tok-var,
+.code-card .tok-var,
 .pub-code .tok-var { color: var(--code-var); }
 
 html[data-motion="reduced"] *,

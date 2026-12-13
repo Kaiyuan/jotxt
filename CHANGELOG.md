@@ -21,6 +21,12 @@ when a release spans the two repositories.
   and Markdown, plus plain text. Comments, strings, numbers, keywords, types,
   functions, tags, attributes, and variables use distinct palette-aware colours.
 
+### Fixes
+
+- Fixed code blocks becoming impossible to edit or delete. Syntax colours are
+  now rendered directly into the editable block and the caret is restored after
+  each update, instead of covering the editor with a transparent overlay.
+
 ## 0.0.2 — 2026-12-13
 
 ### Editor and Markdown

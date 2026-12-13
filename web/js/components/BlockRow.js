@@ -4,7 +4,7 @@ import WebClip from "./WebClip.js";
 import { placeholderFor } from "../lib/blocks.js";
 import { renderInline, htmlToMarkdown, matchInlineMarkdownAtEnd, renderMarkdownTable, safeLink } from "../lib/markdown.js";
 import { CODE_LANGUAGES, highlightCode } from "../lib/highlight.js";
-import { insertTextAtCaret } from "../lib/caret.js";
+import { getCaretOffset, insertTextAtCaret, setCaretOffset } from "../lib/caret.js";
 import { copyText } from "../lib/clipboard.js";
 import { t } from "../lib/i18n.js";
 import { toast } from "../store.js";
@@ -34,7 +34,7 @@ export default {
     const placeholder = computed(() => placeholderFor(props.block.type, props.index));
     const isChecked = computed(() => Boolean(props.block.checked));
     const language = computed(() => props.block.props?.language || "text");
-    const highlightedCode = computed(() => highlightCode(props.block.text || "", language.value));
+    const composingCode = ref(false);
     const languageOptions = computed(() => {
       const list = CODE_LANGUAGES.map((item) =>
         item.id === "text" ? { ...item, label: t("blocks.plainText") } : item
@@ -62,14 +62,27 @@ export default {
     }));
 
     function applyText() {
-      if (!inputEl.value) return;
+      const el = inputEl.value;
+      if (!el) return;
       const value = props.block.text || "";
       if (props.block.type === "code") {
-        if (inputEl.value.textContent !== value) inputEl.value.textContent = value;
+        const active = document.activeElement === el;
+        const offset = active ? getCaretOffset(el) : null;
+        const html = highlightCode(value, language.value);
+        if (el.innerHTML !== html) el.innerHTML = html;
+        if (active) setCaretOffset(el, Math.min(offset, value.length));
         return;
       }
       const html = renderInline(value);
-      if (inputEl.value.innerHTML !== html) inputEl.value.innerHTML = html;
+      if (el.innerHTML !== html) el.innerHTML = html;
+    }
+
+    function renderCodeHighlight(text) {
+      const el = inputEl.value;
+      if (!el) return;
+      const offset = getCaretOffset(el);
+      el.innerHTML = highlightCode(text, language.value);
+      setCaretOffset(el, Math.min(offset, text.length));
     }
 
     onMounted(() => {
@@ -79,10 +92,26 @@ export default {
 
     watch(
       () => props.block.text,
-      () => {
-        if (document.activeElement !== inputEl.value) applyText();
+      (value) => {
+        const el = inputEl.value;
+        if (!el) return;
+        if (document.activeElement !== el) {
+          applyText();
+          return;
+        }
+        // The editor owns the caret while focused. Only re-render when the
+        // stored text diverges, which happens on undo, redo, or a remote save.
+        if (props.block.type === "code") {
+          const expected = String(value || "").replace(/\n$/, "");
+          if (readText() !== expected) applyText();
+        }
       }
     );
+
+    watch(language, async () => {
+      await nextTick();
+      applyText();
+    });
 
     watch(
       () => props.block.id,
@@ -115,6 +144,22 @@ export default {
       const text = readText();
       emit("update", text);
       emit("input", { text, el: inputEl.value });
+      if (props.block.type === "code" && !composingCode.value) {
+        renderCodeHighlight(text);
+      }
+    }
+
+    function onCompositionStart() {
+      composingCode.value = true;
+    }
+
+    function onCompositionEnd() {
+      if (props.block.type !== "code") return;
+      composingCode.value = false;
+      const text = readText();
+      emit("update", text);
+      emit("input", { text, el: inputEl.value });
+      renderCodeHighlight(text);
     }
 
     function onBlur() {
@@ -318,7 +363,6 @@ export default {
       placeholder,
       isChecked,
       language,
-      highlightedCode,
       languageOptions,
       calloutTitle,
       mediaSrc,
@@ -330,6 +374,8 @@ export default {
       tableInputEl,
       rowClass,
       onInput,
+      onCompositionStart,
+      onCompositionEnd,
       onKeydown,
       onPaste,
       onBlur,
@@ -492,22 +538,21 @@ export default {
             <AppIcon name="copy" :size="11" /> {{ t('blocks.copy') }}
           </button>
         </div>
-        <div class="code-card__body">
-          <pre class="code-highlight" aria-hidden="true"><code v-html="highlightedCode"></code></pre>
-          <pre class="code-edit"><div
-            ref="inputEl"
-            class="block-input code-input"
-            contenteditable="true"
-            spellcheck="false"
-            role="textbox"
-            :aria-label="t('blocks.codeAria')"
-            @input="onInput"
-            @keydown="onKeydown"
-            @paste="onPaste"
-            @blur="onBlur"
-            @click="onClick"
-          ></div></pre>
-        </div>
+        <pre><div
+          ref="inputEl"
+          class="block-input code-input"
+          contenteditable="true"
+          spellcheck="false"
+          role="textbox"
+          :aria-label="t('blocks.codeAria')"
+          @input="onInput"
+          @compositionstart="onCompositionStart"
+          @compositionend="onCompositionEnd"
+          @keydown="onKeydown"
+          @paste="onPaste"
+          @blur="onBlur"
+          @click="onClick"
+        ></div></pre>
       </div>
     </template>
 

@@ -86,3 +86,32 @@ export function isAtStart(el) {
 export function isAtEnd(el) {
   return getCaretOffset(el) === (el.textContent || "").length && !hasSelection(el);
 }
+export function setCaretOffset(el, offset) {
+  if (!el) return;
+  const text = el.textContent || "";
+  const target = Math.max(0, Math.min(Number(offset) || 0, text.length));
+  const range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let remaining = target;
+  let node = walker.nextNode();
+  while (node) {
+    const length = node.nodeValue.length;
+    if (remaining <= length) {
+      range.setStart(node, remaining);
+      range.collapse(true);
+      const sel = window.getSelection();
+      if (!sel) return;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return;
+    }
+    remaining -= length;
+    node = walker.nextNode();
+  }
+  range.selectNodeContents(el);
+  range.collapse(false);
+  const sel = window.getSelection();
+  if (!sel) return;
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
