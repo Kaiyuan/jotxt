@@ -41,6 +41,10 @@ export default {
       switch (router.state.name) {
         case "page":
           return state.page?.title || t("common.untitled");
+        case "folder": {
+          const folder = state.folders.find((item) => item.id === router.state.id);
+          return folder?.name || t("folder.notFound");
+        }
         case "templates":
           return t("sidebar.templates");
         case "trash":
@@ -126,7 +130,7 @@ export default {
 
     function newPage() {
       closeMenu();
-      openNewPage(state.page?.folderId || "");
+      openNewPage(router.state.name === "folder" ? router.state.id : state.page?.folderId || "");
     }
 
     async function togglePublicCurrent() {

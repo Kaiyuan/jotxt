@@ -1,6 +1,6 @@
 import { computed, nextTick, ref } from "vue";
 import AppIcon from "./Icon.js";
-import { router, navigate, pagePath } from "../lib/router.js";
+import { router, navigate, pagePath, folderPath } from "../lib/router.js";
 import { t } from "../lib/i18n.js";
 import { plural, initials } from "../lib/format.js";
 import {
@@ -41,6 +41,7 @@ export default {
     const folderInput = ref(null);
     const dragPageId = ref("");
     const dragOverFolder = ref(null);
+    const folderClickTimers = new Map();
 
     const unfiledPages = computed(() => sortedPages.value.filter((p) => !p.folderId));
     const groups = computed(() => {
@@ -93,6 +94,29 @@ export default {
     function toggleFolder(id) {
       const key = id || "__unfiled";
       collapsedFolders.value = { ...collapsedFolders.value, [key]: !collapsedFolders.value[key] };
+    }
+
+    function folderClick(group) {
+      if (group.type !== "folder") {
+        toggleFolder(group.id);
+        return;
+      }
+      const key = group.id;
+      clearTimeout(folderClickTimers.get(key));
+      folderClickTimers.set(
+        key,
+        setTimeout(() => {
+          folderClickTimers.delete(key);
+          toggleFolder(key);
+        }, 200)
+      );
+    }
+
+    function openFolder(group) {
+      if (group.type !== "folder") return;
+      clearTimeout(folderClickTimers.get(group.id));
+      folderClickTimers.delete(group.id);
+      go(folderPath(group.id));
     }
 
     async function startFolder() {
@@ -197,6 +221,8 @@ export default {
       isActivePage,
       isCollapsed,
       toggleFolder,
+      folderClick,
+      openFolder,
       startFolder,
       cancelFolder,
       commitFolder,
@@ -297,7 +323,14 @@ export default {
         @dragleave.self="dragOverFolder = null"
         @drop.prevent="dropOnFolder(group.id)"
       >
-        <div v-if="group.type === 'folder' || folders.length" class="folder-row" @click="toggleFolder(group.id)">
+        <div
+          v-if="group.type === 'folder' || folders.length"
+          class="folder-row"
+          :class="{ 'is-active': router.state.name === 'folder' && router.state.id === group.id }"
+          :title="group.type === 'folder' ? t('folder.openHint') : ''"
+          @click="folderClick(group)"
+          @dblclick="openFolder(group)"
+        >
           <span class="folder-row__chevron">
             <AppIcon :name="isCollapsed(group.id) ? 'chevron-right' : 'chevron-down'" :size="11" />
           </span>

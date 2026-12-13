@@ -229,7 +229,10 @@ export default {
       </div>
       <div class="page-table">
         <button v-for="page in tablePages" :key="page.id" class="page-row" type="button" @click="openPage(page.id)">
-          <span class="page-row__icon">{{ page.icon || '◻' }}</span>
+          <span class="page-row__icon page-row__icon--cover">
+            <img v-if="page.cover" :src="page.cover" alt="" loading="lazy" decoding="async">
+            <template v-else>{{ page.icon || '◻' }}</template>
+          </span>
           <span class="page-row__title">{{ page.title || t('common.untitled') }}</span>
           <AppIcon v-if="page.pinned" name="pin" :size="11" class="page-row__pin" />
           <span class="page-row__tags">

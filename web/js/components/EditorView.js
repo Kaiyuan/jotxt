@@ -583,13 +583,19 @@ export default {
       tagInputEl.value?.focus();
     }
 
-    function commitTag() {
+    async function commitTag(keepOpen = false) {
       const raw = tagDraft.value.trim().replace(/^#/, "").replace(/\s+/g, "-");
       if (raw && page.value && !(page.value.tags || []).includes(raw)) {
         updatePageMeta({ tags: [...(page.value.tags || []), raw] });
       }
       tagDraft.value = "";
-      addingTag.value = false;
+      if (keepOpen) {
+        addingTag.value = true;
+        await nextTick();
+        tagInputEl.value?.focus();
+      } else {
+        addingTag.value = false;
+      }
     }
 
     function cancelTag() {
@@ -773,9 +779,9 @@ export default {
             class="tag tag-input"
             :placeholder="t('editor.tagPlaceholder')"
             :aria-label="t('editor.addTag')"
-            @keydown.enter.prevent="commitTag"
+            @keydown.enter.prevent="commitTag(true)"
             @keydown.esc.prevent="cancelTag"
-            @blur="commitTag"
+            @blur="commitTag(false)"
           >
           <button v-else class="tag tag--add" type="button" @click="startTag">+ {{ t('editor.addTag') }}</button>
         </div>

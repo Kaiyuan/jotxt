@@ -3,6 +3,7 @@ import AppIcon from "./components/Icon.js";
 import AppSidebar from "./components/Sidebar.js";
 import AppTopbar from "./components/Topbar.js";
 import HomeView from "./components/HomeView.js";
+import FolderView from "./components/FolderView.js";
 import EditorView from "./components/EditorView.js";
 import TemplatesView from "./components/TemplatesView.js";
 import TrashView from "./components/TrashView.js";
@@ -39,6 +40,7 @@ export default {
     AppSidebar,
     AppTopbar,
     HomeView,
+    FolderView,
     EditorView,
     TemplatesView,
     TrashView,
@@ -61,6 +63,8 @@ export default {
       switch (router.state.name) {
         case "home":
           return "HomeView";
+        case "folder":
+          return "FolderView";
         case "page":
           return "EditorView";
         case "templates":
@@ -100,6 +104,11 @@ export default {
         document.title = state.page
           ? t("meta.pageTitle", { title: state.page.title || t("common.untitled") })
           : t("meta.page");
+      } else if (current.name === "folder") {
+        const folder = state.folders.find((item) => item.id === current.id);
+        document.title = folder
+          ? t("meta.pageTitle", { title: folder.name })
+          : t("meta.home");
       } else if (current.name === "templates") {
         document.title = t("meta.templates");
       } else if (current.name === "trash") {

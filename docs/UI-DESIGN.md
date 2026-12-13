@@ -173,10 +173,15 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Search field doubles as the command palette trigger (`⌘K`).
 - Primary **New page** button in charcoal, full width.
 - Navigation: Home, Daily Jots, Templates, Trash, and Admin for administrators.
-- **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled.
+- **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled. A single click expands or collapses a folder; a double click opens its note browser in the right pane.
 - **Pages** rows keep ordered recency, pin marker, page icon, and pin action on hover.
 - Footer: signed-in user, sign-out, sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
 - Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
+
+### 4.1a Folder view
+
+- Opening a folder (double-click in the sidebar) shows its notes in the right pane as a two-column cover-card grid. Each card uses the note cover when present and falls back to the page icon on a quiet accent field.
+- Cards show title, two-line preview, up to three tags, and relative update time. The header carries the folder name, note count, New note, and Back home actions.
 
 ### 4.2 Topbar
 
@@ -204,7 +209,7 @@ Empty recents show an illustration and a short prompt rather than an empty grid.
 Order of elements:
 
 1. Optional cover image, 12.5rem tall, with hover actions to change or remove it.
-2. Meta line: date, “Edited …”, tags, `+ Tag`.
+2. Meta line: date, “Edited …”, tags, `+ Tag`. Pressing Enter in the tag input commits the tag and keeps a fresh tag input focused for continuous entry.
 3. Page icon button (dashed border when empty) and title.
 4. Byline: word count, block count, updated time.
 5. Toolbar: add cover, add icon, add tag, quick jot.

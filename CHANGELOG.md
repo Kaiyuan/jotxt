@@ -21,6 +21,18 @@ when a release spans the two repositories.
 - Updated settings copy in all five languages to explain that preferences are
   saved to the account rather than only to the current browser.
 
+### Navigation and organization
+
+- Folder rows in the sidebar now distinguish a single click from a double
+  click: a single click expands or collapses the folder, while a double click
+  opens a folder view in the right pane.
+- The folder view lists the folder's notes as cover cards with title, preview,
+  tags, and updated time, plus a new-note action that preselects that folder.
+- The All pages list on Home now shows cover thumbnails for notes that have a
+  cover, while notes without one keep their icon.
+- Tag entry now stays active after pressing Enter, moves focus back to a fresh
+  tag input, and lets users add several tags in a row without reopening it.
+
 ### Editor
 
 - Mouse drag selection can now span multiple blocks. Selected text can be

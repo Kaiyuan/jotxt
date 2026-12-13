@@ -17,6 +17,10 @@ function parse(pathname = location.pathname, search = location.search) {
   if (m) {
     return { name: "page", id: decodeURIComponent(m[1]), path, query };
   }
+  let folder = path.match(/^\/folders\/([^/]+)$/);
+  if (folder) {
+    return { name: "folder", id: decodeURIComponent(folder[1]), path, query };
+  }
   if (path === "/templates") return { name: "templates", id: "", path, query };
   if (path === "/trash") return { name: "trash", id: "", path, query };
   if (path === "/admin") return { name: "admin", id: "", path, query };
@@ -43,6 +47,10 @@ export function pagePath(id) {
   return `/p/${encodeURIComponent(id)}`;
 }
 
+export function folderPath(id) {
+  return `/folders/${encodeURIComponent(id)}`;
+}
+
 syncRoute();
 
 export const router = {
@@ -50,4 +58,5 @@ export const router = {
   syncRoute,
   navigate,
   pagePath,
+  folderPath,
 };
