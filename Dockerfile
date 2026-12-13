@@ -6,7 +6,7 @@ FROM golang:1.24-alpine AS build
 # Use a China-accessible proxy by default; override with:
 #   docker compose build --build-arg GOPROXY=https://proxy.golang.org,direct
 ARG GOPROXY=https://goproxy.cn,direct
-ARG VERSION=0.0.2
+ARG VERSION=0.0.3
 ENV GOTOOLCHAIN=local \
     CGO_ENABLED=0 \
     GOPROXY=${GOPROXY}
@@ -24,7 +24,7 @@ RUN go build -trimpath \
 
 FROM alpine:3.20
 
-ARG VERSION=0.0.2
+ARG VERSION=0.0.3
 LABEL org.opencontainers.image.title="JOTXT" \
     org.opencontainers.image.description="Self-hosted multi-user notes workspace" \
     org.opencontainers.image.version="${VERSION}" \

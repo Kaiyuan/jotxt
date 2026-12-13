@@ -4,30 +4,58 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
-## Unreleased
+## 0.0.3 — 2026-12-14
 
-### Appearance
+### Appearance and preferences
 
-- Added an optional cool palette alongside the original warm one. Settings →
-  Appearance → Color palette lets users choose a palette, with matching light,
-  dark, OLED mobile, and auth-screen tokens.
-- Theme, palette, language, page width, text size, reduced motion, and sidebar
-  state are now stored on the server per account and synchronized across
-  devices. Changes apply immediately in other open tabs and browsers.
-- Added a graphite grayscale palette with neutral accent, chart, and syntax
-  colours, alongside the warm and cool options. All three cover light, dark,
+- Added two new palettes alongside the original warm paper theme: a cool
+  slate-and-mist palette with ice-blue accents, and a graphite grayscale
+  palette with neutral accent and chart colours. All three cover light, dark,
   OLED mobile, and auth screens.
-- Code blocks now have a language picker with live syntax highlighting in the
-  editor and on public notes. Supported formats include JavaScript,
-  TypeScript, Python, Go, Java, C, C++, C#, JSON, YAML, HTML, CSS, SQL, Shell,
-  and Markdown, plus plain text. Comments, strings, numbers, keywords, types,
-  functions, tags, attributes, and variables use distinct palette-aware colours.
+- Theme, palette, interface language, page width, text size, reduced motion,
+  and sidebar state are now stored on the server per account and synchronized
+  across devices. Changes apply immediately in other open tabs and browsers
+  through the live event stream.
+- Existing accounts adopt the preferences of the first browser that opens them
+  after the upgrade; later devices inherit the same settings.
+- Updated settings copy in all five languages to explain that preferences are
+  saved to the account rather than only to the current browser.
 
-### Fixes
+### Code blocks
 
+- Added a language picker with live syntax highlighting in the editor and on
+  public notes. Supported formats include JavaScript, TypeScript, Python, Go,
+  Java, C, C++, C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown, plus plain
+  text.
+- Comments, strings, numbers, keywords, types, functions, tags, attributes, and
+  variables use distinct palette-aware colours, with darker token colours on
+  light public pages.
 - Fixed code blocks becoming impossible to edit or delete. Syntax colours are
-  now rendered directly into the editable block and the caret is restored after
-  each update, instead of covering the editor with a transparent overlay.
+  rendered directly inside the editable block and the caret is restored after
+  each update, so typing, selection, undo, paste, and deletion work normally.
+
+### Account portability
+
+- Settings → Account now exports every owned note as a ZIP of portable Markdown
+  files, an `attachments/` folder with relative links, and a `jotxt.notes` v1
+  manifest that restores blocks, covers, folders, tags, and icons losslessly
+  on another JOTXT installation.
+- Imports accept JOTXT archives, ZIP files of Markdown documents, and single
+  Markdown files from other notes apps. Folders are recreated, front-matter
+  tags and covers are read, attachments are copied into the importing account,
+  and all imported notes are private.
+- Archive imports reject path traversal and oversized or excessive entries,
+  validate uploaded media, and never modify or overwrite existing notes.
+
+### Packaging and documentation
+
+- Release automation now publishes only the plain version tag and `latest` to
+  Docker Hub; the duplicate `v`-prefixed version tag is no longer generated.
+- Added ready-to-upload Chrome Web Store screenshots, small and marquee
+  promotional tiles, and a store icon for the companion extension.
+- Updated the default application version, Docker build arguments, Compose
+  defaults, install examples, documentation preview, and template sample to
+  `0.0.3`.
 
 ## 0.0.2 — 2026-12-13
 
@@ -76,19 +104,6 @@ when a release spans the two repositories.
   inside code blocks.
 - The public-page brand link now returns to the author's public profile instead
   of the application root.
-
-### Account portability
-
-- Settings → Account now exports every owned note as a ZIP of portable Markdown
-  files, an `attachments/` folder with relative links, and a `jotxt.notes` v1
-  manifest that restores blocks, covers, folders, tags, and icons losslessly
-  on another JOTXT installation.
-- Imports accept JOTXT archives, ZIP files of Markdown documents, and single
-  Markdown files from other notes apps. Folders are recreated, front-matter
-  tags and covers are read, attachments are copied into the importing account,
-  and all imported notes are private.
-- Archive imports reject path traversal and oversized or excessive entries,
-  validate uploaded media, and never modify or overwrite existing notes.
 
 ### Fixes
 

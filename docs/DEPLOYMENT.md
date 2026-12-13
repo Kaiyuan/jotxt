@@ -76,7 +76,7 @@ Tagged releases publish a multi-arch image to Docker Hub:
 
 ```bash
 docker pull kaiyuan/jotxt:latest
-docker pull kaiyuan/jotxt:0.0.2
+docker pull kaiyuan/jotxt:0.0.3
 ```
 
 The GitHub Actions workflow `.github/workflows/release.yml` runs on `v*` tags and
@@ -261,7 +261,7 @@ binary from GitHub (default repository `Kaiyuan/jotxt`):
 
 ```bash
 ./scripts/install.sh --native                      # latest release
-JOTXT_VERSION=v0.0.2 ./scripts/install.sh --native # specific tag
+JOTXT_VERSION=v0.0.3 ./scripts/install.sh --native # specific tag
 JOTXT_REPO=owner/jotxt ./scripts/install.sh --native
 ```
 
