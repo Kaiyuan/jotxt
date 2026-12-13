@@ -166,9 +166,10 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 
 ### File storage
 
-- Settings → Files lists every image and attachment stored for the account, with the note that uses it and its size.
+- The **Files** item in the left sidebar lists every image and attachment stored for the account, with the note that uses it and its size.
 - Permanently deleting a note asks whether to also delete its images and files. Files shared with another note are always kept.
 - Files that no note uses can be removed with one click; the confirmation warns that deleted files cannot be recovered.
+- While editing, **Insert file** opens a searchable picker of files already stored on the server. Images and videos become media blocks; other files become links.
 - Moving a note to Trash keeps its files so the note can still be restored. Emptying the Trash removes files that are no longer referenced.
 
 ### AI

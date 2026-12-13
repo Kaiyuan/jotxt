@@ -32,6 +32,7 @@ const PATHS = {
   flame: '<path d="M12 22c3.9 0 6.5-2.6 6.5-6.2 0-2.6-1.3-4.8-3.7-7.3-.3 1.8-1.2 3.1-2.3 3.9-.9-2.1-1.4-4.2-1.1-6.9C8.3 7.8 5.5 10.7 5.5 15.8 5.5 19.4 8.1 22 12 22z"/>',
   snowflake: '<path d="M12 2v20M4.2 7l15.6 10M19.8 7 4.2 17"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3"/>',
   contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
   monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   command: '<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>',
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>',

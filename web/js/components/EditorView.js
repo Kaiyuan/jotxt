@@ -10,6 +10,7 @@ import {
 import AppIcon from "./Icon.js";
 import BlockRow from "./BlockRow.js";
 import SlashMenu from "./SlashMenu.js";
+import FileInsertModal from "./FileInsertModal.js";
 import { router, navigate } from "../lib/router.js";
 import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
@@ -56,7 +57,7 @@ const COVERS = [
 
 export default {
   name: "EditorView",
-  components: { AppIcon, BlockRow, SlashMenu },
+  components: { AppIcon, BlockRow, SlashMenu, FileInsertModal },
   setup() {
     const titleEl = ref(null);
     const blockListEl = ref(null);
@@ -68,6 +69,8 @@ export default {
     const dragIndex = ref(null);
     const dragOver = ref(null);
     const uploadingCover = ref(false);
+    const filePickerOpen = ref(false);
+    const activeBlockIndex = ref(-1);
 
     const slash = reactive({ open: false, index: 0, query: "", top: 0, left: 0, blockIndex: -1 });
     const blockMenu = reactive({ open: false, index: 0, top: 0, left: 0 });
@@ -132,7 +135,7 @@ export default {
 
     async function focusBlock(id, position = "end") {
       await nextTick();
-      const el = document.querySelector(`[data-block-id="${id}"] .block-input`);
+      const el = document.querySelector(`[data-block-id="${id}"] .block-input, [data-block-id="${id}"] .media-caption`);
       if (el) {
         el.focus({ preventScroll: false });
         setCaret(el, position);
@@ -193,6 +196,8 @@ export default {
         iconPicker.open = false;
         coverPicker.open = false;
         addingTag.value = false;
+        filePickerOpen.value = false;
+        activeBlockIndex.value = -1;
         crossSelection?.clear();
       }
     );
@@ -644,6 +649,42 @@ export default {
       "todo", "quote", "callout", "code", "image", "video",
     ]);
 
+    function rememberBlockFocus(event) {
+      const row = event.target?.closest?.(".block-row");
+      if (!row) return;
+      const index = state.blocks.findIndex((block) => block.id === row.dataset.blockId);
+      if (index >= 0) activeBlockIndex.value = index;
+    }
+
+    function openFilePicker() {
+      filePickerOpen.value = true;
+    }
+
+    function insertFile(file) {
+      if (!file?.url) return;
+      const index = activeBlockIndex.value >= 0
+        ? Math.min(activeBlockIndex.value + 1, state.blocks.length)
+        : state.blocks.length;
+      const lower = String(file.name || "").toLowerCase();
+      let id = "";
+      if (/\.(png|jpe?g|webp|gif)$/.test(lower)) {
+        id = addBlock(index, { type: "image", text: "", focus: false });
+        updateBlockProps(index, { src: file.url, alt: file.name || "" });
+      } else if (/\.(mp4|webm|mov|ogv|ogg)$/.test(lower)) {
+        id = addBlock(index, { type: "video", text: "", focus: false });
+        updateBlockProps(index, { src: file.url });
+      } else {
+        const name = String(file.name || "").replace(/[\[\]]/g, "");
+        id = addBlock(index, { type: "text", text: `[${name}](${file.url})`, focus: false });
+      }
+      activeBlockIndex.value = index;
+      filePickerOpen.value = false;
+      nextTick(() => {
+        if (id) focusBlock(id, "end");
+      });
+      toast(t("files.inserted"));
+    }
+
     function onCrossReplace({ startIndex, endIndex, startType, before, after, inserted }) {
       const id = replaceBlockRange(
         startIndex,
@@ -684,6 +725,8 @@ export default {
       headings,
       titleEl,
       blockListEl,
+      activeBlockIndex,
+      filePickerOpen,
       tagInputEl,
       blockMenuEl,
       addingTag,
@@ -703,6 +746,9 @@ export default {
       BLOCK_LABEL_KEYS,
       ordinalFor,
       focusBlock,
+      rememberBlockFocus,
+      openFilePicker,
+      insertFile,
       onTitleInput,
       onTitleKeydown,
       onTitlePaste,
@@ -823,6 +869,9 @@ export default {
         <button class="tool-btn" type="button" @click="startTag">
           <AppIcon name="tag" :size="13" /> {{ t('editor.addTag') }}
         </button>
+        <button class="tool-btn" type="button" @click="openFilePicker">
+          <AppIcon name="hard-drive" :size="13" /> {{ t('files.insert') }}
+        </button>
         <button class="tool-btn" type="button" @click="openQuickJot()">
           <AppIcon name="zap" :size="13" /> {{ t('editor.quickJot') }}
         </button>
@@ -831,7 +880,7 @@ export default {
         </button>
       </div>
 
-      <div ref="blockListEl" class="block-list" :data-block-count="blocks.length">
+      <div ref="blockListEl" class="block-list" :data-block-count="blocks.length" @focusin="rememberBlockFocus">
         <BlockRow
           v-for="(block, index) in blocks"
           :key="block.id"
@@ -943,6 +992,8 @@ export default {
       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden @change="uploadCover">
     </label>
   </div>
+
+  <FileInsertModal v-if="filePickerOpen" @close="filePickerOpen = false" @select="insertFile" />
 
   <aside v-if="headings.length > 2" class="outline" :aria-label="t('editor.outline')">
     <div class="outline__label">{{ t('editor.outline') }}</div>

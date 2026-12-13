@@ -22,6 +22,7 @@ function parse(pathname = location.pathname, search = location.search) {
     return { name: "folder", id: decodeURIComponent(folder[1]), path, query };
   }
   if (path === "/templates") return { name: "templates", id: "", path, query };
+  if (path === "/files") return { name: "files", id: "", path, query };
   if (path === "/trash") return { name: "trash", id: "", path, query };
   if (path === "/admin") return { name: "admin", id: "", path, query };
   if (path === "/search") return { name: "search", id: "", path, query };

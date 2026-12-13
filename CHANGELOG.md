@@ -77,10 +77,14 @@ when a release spans the two repositories.
 - Moving a note to Trash still keeps its files so it can be restored. Purging
   Trash and administrator page deletion clean up files that no remaining note
   references.
-- Added **Settings → Files** with every stored image and attachment, its size,
-  and the note (or Trash/template) that uses it. Files used by no note are
-  marked unused and can be deleted in one confirmed action. Deletion is
-  permanent and cannot be undone.
+- Moved the file manager from account settings to a **Files** item in the left
+  sidebar. It lists every stored image and attachment, its size, and the note
+  (or Trash/template) that uses it. Files used by no note are marked unused and
+  can be deleted in one confirmed action. Deletion is permanent and cannot be
+  undone.
+- Added **Insert file** to the editor toolbar. It opens a searchable picker of
+  files already stored on the account; images and videos are inserted as media
+  blocks, other files as links.
 
 ### Account portability
 

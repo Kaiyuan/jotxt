@@ -174,6 +174,7 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Primary **New page** button in charcoal, full width.
 - Navigation: Home, Daily Jots, Templates, Trash, and Admin for administrators.
 - **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled. A single click expands or collapses a folder; a double click opens its note browser in the right pane.
+- Navigation also includes a **Files** destination for the account storage manager and file picker.
 - **Pages** rows keep ordered recency, pin marker, page icon, and pin action on hover.
 - Footer: signed-in user, sign-out, sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
 - Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
@@ -212,7 +213,7 @@ Order of elements:
 2. Meta line: date, “Edited …”, tags, `+ Tag`. Pressing Enter in the tag input commits the tag and keeps a fresh tag input focused for continuous entry.
 3. Page icon button (dashed border when empty) and title.
 4. Byline: word count, block count, updated time.
-5. Toolbar: add cover, add icon, add tag, quick jot.
+5. Toolbar: add cover, add icon, add tag, insert an existing file, quick jot. The insert-file picker is searchable and embeds images/videos or links other files.
 6. Block list with hover gutter (`+` add, drag handle, block menu).
 7. Footer: autosave note, Markdown export readiness, tags, version.
 8. Optional outline on wide screens.
@@ -242,7 +243,7 @@ Hovering a block reveals the gutter. The drag handle opens a menu for duplicate,
 - **Command palette:** 41rem, search field, grouped results, keyboard hints, footer legend. Results show page/block context and highlighted matches.
 - **Slash menu:** anchored under the caret, grouped by “Basic blocks” and “Blocks”, filters by aliases.
 - **Quick jot:** 37rem overlay with destination picker, `Enter` to save as a block, `⌘Enter` to create a new page.
-- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys; Files lists stored media, its note references, unused files, and one-click cleanup.
+- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys. The standalone **Files** view in the sidebar lists stored media, its note references, unused files, and one-click cleanup.
 - **Confirm modal:** destructive actions use a quiet danger tone rather than a red panel.
 - **Toasts:** bottom-centre charcoal pill with icon; success/error variants; auto-dismiss.
 

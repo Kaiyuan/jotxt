@@ -24,6 +24,7 @@ const en = {
     pageTitle: "{title} · JOTXT",
     templates: "Templates · JOTXT",
     trash: "Trash · JOTXT",
+    files: "Files · JOTXT",
   },
   app: {
     offline: "You’re offline — changes will keep in this tab until the server is back.",
@@ -474,6 +475,7 @@ const zhCN = {
     pageTitle: "{title} · JOTXT",
     templates: "模板 · JOTXT",
     trash: "回收站 · JOTXT",
+    files: "文件 · JOTXT",
   },
   app: {
     offline: "你已离线 — 在服务器恢复前，更改会保留在此标签页中。",
@@ -902,6 +904,7 @@ const zhTW = {
     pageTitle: "{title} · JOTXT",
     templates: "範本 · JOTXT",
     trash: "垃圾桶 · JOTXT",
+    files: "檔案 · JOTXT",
   },
   app: {
     offline: "你已離線 — 在伺服器恢復前，變更會保留在此分頁中。",
@@ -1330,6 +1333,7 @@ const ja = {
     pageTitle: "{title} · JOTXT",
     templates: "テンプレート · JOTXT",
     trash: "ゴミ箱 · JOTXT",
+    files: "ファイル · JOTXT",
   },
   app: {
     offline: "オフラインです — サーバーが戻るまで変更はこのタブに保持されます。",
@@ -1758,6 +1762,7 @@ const ko = {
     pageTitle: "{title} · JOTXT",
     templates: "템플릿 · JOTXT",
     trash: "휴지통 · JOTXT",
+    files: "파일 · JOTXT",
   },
   app: {
     offline: "오프라인입니다 — 서버가 돌아올 때까지 변경 사항은 이 탭에 유지됩니다.",

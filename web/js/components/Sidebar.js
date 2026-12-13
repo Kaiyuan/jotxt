@@ -279,6 +279,10 @@ export default {
           <AppIcon name="layout-template" :size="16" />
           <span class="nav-item__label">{{ t('sidebar.templates') }}</span>
         </button>
+        <button class="nav-item" :class="{ 'is-active': router.state.name === 'files' }" type="button" @click="go('/files')">
+          <AppIcon name="hard-drive" :size="16" />
+          <span class="nav-item__label">{{ t('sidebar.files') }}</span>
+        </button>
         <button class="nav-item" :class="{ 'is-active': router.state.name === 'trash' }" type="button" @click="go('/trash')">
           <AppIcon name="trash" :size="16" />
           <span class="nav-item__label">{{ t('sidebar.trash') }}</span>

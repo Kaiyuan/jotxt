@@ -8,7 +8,7 @@ import { formatBytes, formatRelative } from "../lib/format.js";
 const IMAGE_NAME = /\.(png|jpe?g|webp|gif)$/i;
 
 export default {
-  name: "SettingsFiles",
+  name: "FileManager",
   components: { AppIcon },
   setup() {
     const files = ref([]);
@@ -99,11 +99,7 @@ export default {
     };
   },
   template: `
-<div>
-  <div class="settings-group">
-    <div class="settings-group__title">{{ t('settings.files.title') }}</div>
-    <p class="settings-note">{{ t('settings.files.desc') }}</p>
-
+<div class="file-manager">
     <div class="settings-files__summary">
       <div class="settings-files__stat">
         <strong>{{ summary.totalCount }}</strong>
@@ -159,7 +155,6 @@ export default {
         </span>
       </div>
     </div>
-  </div>
 </div>
 `,
 };

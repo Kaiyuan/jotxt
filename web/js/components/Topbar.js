@@ -45,6 +45,8 @@ export default {
           const folder = state.folders.find((item) => item.id === router.state.id);
           return folder?.name || t("folder.notFound");
         }
+        case "files":
+          return t("sidebar.files");
         case "templates":
           return t("sidebar.templates");
         case "trash":
