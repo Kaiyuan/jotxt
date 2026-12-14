@@ -83,7 +83,7 @@ Firefox 安装方式：
 
 1. 在 Firefox 中打开 `about:debugging#/runtime/this-firefox`。
 2. 点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。
-3. 临时附加组件会在 Firefox 重启后移除。需要长期安装时，在扩展仓库运行 `tools/sign-extension.sh --zip-only` 生成 `dist/jotxt-extension-0.0.2-firefox.zip`，提交到 Firefox Add-ons（AMO）签名后安装。
+3. 临时附加组件会在 Firefox 重启后移除。需要长期安装时，在扩展仓库运行 `tools/sign-extension.sh --zip-only` 生成 `dist/jotxt-extension-0.0.3-firefox.zip`，提交到 Firefox Add-ons（AMO）签名后安装。
 
 Chrome / Edge 源码安装（可选，适合开发调试）：
 

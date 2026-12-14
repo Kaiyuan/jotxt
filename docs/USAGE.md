@@ -131,7 +131,7 @@ For Firefox:
    `jotxt-extension/` folder.
 3. Temporary add-ons stay until Firefox restarts. For a persistent install, run
    `tools/sign-extension.sh --zip-only` in the extension repository to build
-   `dist/jotxt-extension-0.0.2-firefox.zip`, then submit it to Firefox Add-ons
+   `dist/jotxt-extension-0.0.3-firefox.zip`, then submit it to Firefox Add-ons
    (AMO) for signing.
 
 For a Chrome/Edge source install (optional, for development):
