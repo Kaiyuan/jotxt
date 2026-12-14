@@ -10,6 +10,8 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 
 **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
+**User guide:** [English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md)
+
 ![JOTXT home](docs/screenshots/home-light.png)
 
 ## Highlights
@@ -150,12 +152,28 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 
 ## Using JOTXT
 
-### Accounts and first run
+The complete walkthrough with screenshots — workspace basics, the browser extension, API automation, and an iOS Shortcuts recipe — lives in the **[User Guide](docs/USAGE.md)** ([简体中文](docs/USAGE.zh-CN.md)). This section is a quick overview.
 
-- The first visitor creates the administrator account.
-- Registration is controlled by the administrator: open registration, invitation-only registration, or both disabled. Invitation links work even when open registration is off.
-- Users can change their email and password, generate API keys, and sign out from **Settings → Account / API**.
-- Administrators manage users, disable accounts, reset passwords, set AI quotas, and delete users and their data from `/admin`.
+### Workspace basics
+
+![JOTXT workspace home](docs/screenshots/usage-workspace.png)
+
+- The first visitor creates the administrator account. Registration is controlled from **Admin**: open registration, invitation links, or both disabled.
+- **New page** (or `⌘N` / `Ctrl+N`) opens the template picker or a blank note. The block editor covers text, headings, lists, to-dos, quotes, callouts, code, dividers, images, video, web clips, and tables, with slash commands, Markdown input, drag handles, and cross-block selection.
+- Code blocks have an **editable language picker**: presets get live syntax highlighting and custom language names are preserved with plain-text rendering.
+- Organize with folders and tags, search with `⌘K` / `Ctrl+K`, restore from Trash, save reusable templates, publish notes at `/u/{username}/{slug}`, and export or import every note as Markdown plus a lossless `jotxt.notes` manifest.
+- Preferences (theme, palette, language, width, text size, reduced motion, sidebar state) are stored on the account and synced across devices.
+
+![JOTXT editor](docs/screenshots/usage-editor.png)
+
+### Files and statistics
+
+- **Files** in the sidebar is the account storage manager, with a remembered Grid/List switch. Grid cards show image thumbnails, file-type labels, size, usage, and note references; unused files can be removed in one confirmed action. The editor's **Insert file** picker reuses stored files, and deleting a note can optionally clean up files used only by it.
+- **Statistics** shows pages, words, blocks, writing streak, a words chart, tag distribution, a month calendar with a daily agenda, and a sixteen-week activity heatmap.
+
+| Files grid | Statistics |
+| --- | --- |
+| ![Files view](docs/screenshots/usage-files.png) | ![Statistics view](docs/screenshots/usage-stats.png) |
 
 ### Private and public notes
 
@@ -164,14 +182,6 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 - The public profile at `/u/alice` lists only that user's public pages. Visitors can browse by folder or tag through the taxonomy chips and URLs such as `/u/alice?folder=…` and `/u/alice?tag=…`.
 - Visitors never see a public feed on `/`; the root shows the sign-in page unless already authenticated.
 - Administrators can disable public notes globally in **Admin → Users → Access**. Existing public URLs then return 404.
-
-### File storage
-
-- The **Files** item in the left sidebar lists every image and attachment stored for the account in a thumbnail grid or list view, with the note that uses it and its size. The chosen layout is remembered in the browser.
-- Permanently deleting a note asks whether to also delete its images and files. Files shared with another note are always kept.
-- Files that no note uses can be removed with one click; the confirmation warns that deleted files cannot be recovered.
-- While editing, **Insert file** opens a searchable picker of files already stored on the server. Images and videos become media blocks; other files become links.
-- Moving a note to Trash keeps its files so the note can still be restored. Emptying the Trash removes files that are no longer referenced.
 
 ### AI
 
@@ -182,14 +192,78 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 
 Administrators can set a default provider, model, system key, monthly quota, and whether private-network AI endpoints are allowed. Per-user quotas override the default (`-1` uses the default, `0` is unlimited).
 
-### API keys and the browser extension
+### Browser extension (JOTXT Web Clipper)
 
-1. Open **Settings → API** and generate a key. It is shown once.
-2. Install `../jotxt-extension/` in Chrome/Edge via **Load unpacked**.
-3. In extension options, set the service URL (for example `https://notes.example.com`) and paste the API key.
-4. Use the toolbar popup or the right-click menu to clip the current page or selection. **Convert to note blocks** is on by default: headings, lists, quotes, code, dividers, images, and video become native blocks, and images/video are downloaded into the data folder when the source allows it. Editing the text in the popup switches the clip to plain text.
+The Manifest V3 extension for Chrome and Edge clips the current page or a selected passage into native JOTXT blocks, including downloaded images and video.
 
-API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the account API. Keys are stored hashed and can be revoked at any time.
+1. Open **Settings → API** in JOTXT and choose **Generate key** (the full key is shown once).
+2. Clone or download [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension), open `chrome://extensions` / `edge://extensions`, enable **Developer mode**, and choose **Load unpacked**.
+3. In the extension settings, enter your JOTXT **Service URL** (e.g. `https://notes.example.com`) and paste the API key. Choose **Save settings**, then **Test connection**.
+4. Click the toolbar icon on any page, or right-click a page or selection and choose **Save main content to JOTXT** / **Save selection to JOTXT**. The popup supports **Main content** and **Selection** modes, editable title/text, comma-separated tags, an optional folder, and `Ctrl`/`Cmd` + `Enter` to save. **Convert to note blocks** is on by default; editing the text switches the clip to plain text.
+
+![JOTXT Web Clipper settings](docs/screenshots/usage-extension-options.png)
+
+| Main content | Selection |
+| --- | --- |
+| <img src="docs/screenshots/usage-extension-popup.png" width="300" alt="JOTXT Web Clipper popup in main content mode"> | <img src="docs/screenshots/usage-extension-selection.png" width="300" alt="JOTXT Web Clipper popup in selection mode"> |
+
+The extension only contacts the Service URL you configure. It has no analytics, remote code, CDN assets, or cookies, and stores its settings locally in `chrome.storage.local`. See the [User Guide](docs/USAGE.md#2-browser-extension-jotxt-web-clipper) for permissions, media limits, and troubleshooting.
+
+### API keys and API applications
+
+Personal API keys are shown once, stored hashed, revocable at any time, and scoped strictly to `/api/extension/v1/*` — they cannot call the rest of the account API. Send a key as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The extension endpoints support CORS preflight so browser and mobile clients can call them directly.
+
+![Settings API tab](docs/screenshots/usage-settings-api.png)
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/extension/v1/me` | Validate a key and return the account |
+| `GET` | `/api/extension/v1/folders` | List folders for a `folderId` |
+| `POST` | `/api/extension/v1/capture` | Create a note from `url`, `title`, `text`, `selection`, `blocks`, `tags`, or `folderId` |
+| `POST` | `/api/extension/v1/media` | Upload images/videos (multipart `file`, up to 32 MB) and get a `/media/…` URL |
+
+Example capture with plain text:
+
+```bash
+curl -sS -X POST "$JOTXT_URL/api/extension/v1/capture" \
+  -H "Authorization: Bearer $JOTXT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/article",
+    "title": "Article title",
+    "text": "First paragraph.\n\nSecond paragraph.",
+    "tags": ["reading"],
+    "folderId": "fold_optional"
+  }'
+```
+
+The response is `201 Created` with `{"page":{"id":"pg_…","title":"…"},"url":"…/p/pg_…"}`. Use `blocks` to create headings, lists, quotes, code, images, and video in one request; full field tables, media upload examples, and limits are in the [User Guide](docs/USAGE.md#3-api-keys-and-api-applications).
+
+Common API applications:
+
+- **Shell scripts and cron jobs** — archive links, logs, or digests with `curl`.
+- **RSS and newsletter automation** — turn saved articles into structured notes.
+- **Desktop launchers** — Raycast, Alfred, Keyboard Maestro, or a Stream Deck button posting a clipboard URL.
+- **Internal tools** — browser clients calling the CORS-enabled capture endpoint with a scoped key.
+- **Mobile automation** — iOS Shortcuts below, or Android HTTP Shortcuts / Tasker.
+
+Create a separate key per integration and never embed keys in public pages. The full browser API uses the session cookie plus `X-CSRF-Token` instead of personal keys.
+
+### Quick capture on iPhone and iPad (iOS Shortcuts)
+
+Safari on iOS has no desktop extension, so the fastest way to clip a page is the built-in **Shortcuts** app. A Shortcut appears in Safari's Share Sheet, the Shortcuts widget, Control Center, the Action Button, Back Tap, or Siri.
+
+![iOS Shortcuts quick capture flow](docs/screenshots/usage-ios-shortcut.svg)
+
+1. Create an API key named `iOS Shortcut` in **Settings → API**.
+2. In Shortcuts, create **Save to JOTXT**, open its details, enable **Show in Share Sheet**, and allow **Safari web pages**, **URLs**, and **Text**.
+3. Add actions: **Get URLs from Input** → `URL`; **Get Details of Safari Web Pages** → `Title`; **Get Text from Input** (optional) → article text.
+4. Add **Get Contents of URL** with `POST` to `https://notes.example.com/api/extension/v1/capture`, header `X-API-Key` set to your key, and **Request Body: JSON** with fields `url`, `title`, and `text`. Optional fields are `folderId` and `selection` (for selected text); leave `tags` out unless your iOS version supports JSON arrays — JOTXT adds `web-clip` automatically.
+5. In Safari, tap **Share → Save to JOTXT**. Open JOTXT to see the note with its tags and `Source:` link.
+
+<img src="docs/screenshots/usage-mobile-clip.png" width="300" alt="Web-clipped note on a phone">
+
+The [User Guide](docs/USAGE.md#4-ios-quick-capture-with-shortcuts) covers selection-only and clipboard variants, folder IDs, Siri/Action Button/Back Tap triggers, and troubleshooting.
 
 ### Keyboard shortcuts
 
@@ -203,7 +277,7 @@ API keys are scoped to `/api/extension/v1/*`; they cannot call the rest of the a
 | `⌘⇧Z` / `Ctrl+Shift+Z` | Redo |
 | `Enter` | Split a block at the caret |
 | `Backspace` at start | Merge with the previous block |
-| `⌘Enter` / `Ctrl+Enter` | Toggle the current to-do |
+| `⌘Enter` / `Ctrl+Enter` | Toggle the current to-do; save a clip in the extension popup |
 | `Escape` | Close menus and overlays |
 
 Block shortcuts: `#`, `##`, `###`, `-`, `*`, `1.`, `[]`, `[ ]`, `>`, and ` ``` ` at the start of a block followed by space. The `/` menu exposes the same set plus callouts and dividers.
@@ -252,6 +326,8 @@ web/css/                    tokens, shell, editor, overlays, auth, public, admin
 ../jotxt-extension/         Chrome/Edge web clipper (sibling of this folder)
 scripts/install.sh          Linux/macOS one-key installer
 Dockerfile, docker-compose.yml, Makefile
+docs/USAGE.md               user guide with screenshots
+docs/USAGE.zh-CN.md         user guide in Simplified Chinese
 docs/UI-DESIGN.md           design system and asset inventory
 docs/DEPLOYMENT.md          deployment, TLS, backups, multi-arch
 docs/ui-preview.html        static preview, including the multilingual section
@@ -387,6 +463,7 @@ The visual language, tokens, component rules, responsive behaviour, and asset in
 
 ## Extending JOTXT
 
+- **[User guide](docs/USAGE.md)** — workspace tour, browser extension, API applications, and iOS Shortcuts quick capture, with screenshots ([简体中文](docs/USAGE.zh-CN.md)).
 - **[Plugins](docs/PLUGINS.md)** — add commands, top-bar controls, event listeners, and API-backed actions with a folder under `data/plugins/<id>/`. The server only reads `plugin.json` and serves static files; plugin modules run in the browser with the signed-in user's session.
 - **[Templates](docs/TEMPLATES.md)** — create private templates from any page or the gallery, then export and import portable `.jotxt-template.json` documents between JOTXT installations.
 
