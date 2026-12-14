@@ -123,6 +123,7 @@ export default {
       return out.slice(0, 12);
     }
     const filteredCommands = computed(() => filterCommands(slash.query));
+    const turnIntoCommands = computed(() => filterCommands(""));
 
     function ordinalFor(index) {
       let n = 1;
@@ -321,7 +322,7 @@ export default {
       const block = state.blocks[index];
       if (!block) return false;
       const offset = getCaretOffset(el);
-      const text = el.textContent || "";
+      const text = (el.textContent || "").replace(/\u200B/g, "");
       if (offset !== text.length || text !== block.text) return false;
       const type = MARKDOWN_PREFIXES[text];
       if (!type) return false;
@@ -457,8 +458,29 @@ export default {
       const rect = event.currentTarget.getBoundingClientRect();
       blockMenu.open = true;
       blockMenu.index = index;
-      blockMenu.left = Math.max(8, Math.min(rect.right + 4, window.innerWidth - 210));
-      blockMenu.top = Math.max(8, Math.min(rect.top, window.innerHeight - 230));
+      blockMenu.left = Math.max(8, Math.min(rect.right + 4, window.innerWidth - 244));
+      blockMenu.top = Math.max(8, Math.min(rect.top, window.innerHeight - 240));
+      nextTick(() => {
+        const menu = blockMenuEl.value;
+        if (!menu) return;
+        const width = menu.offsetWidth || 232;
+        const height = menu.offsetHeight || 240;
+        blockMenu.left = Math.max(8, Math.min(rect.right + 4, window.innerWidth - width - 8));
+        blockMenu.top = Math.max(8, Math.min(rect.top, window.innerHeight - height - 8));
+      });
+    }
+
+    function convertCurrentBlock(type) {
+      const index = blockMenu.index;
+      const block = state.blocks[index];
+      blockMenu.open = false;
+      if (!block || block.type === type) return;
+      setBlockType(index, type);
+      if (type === "table" && !block.text.trim()) {
+        updateBlockText(index, TABLE_SKELETON);
+      }
+      if (type === "divider") return;
+      focusBlock(block.id, "end");
     }
 
     async function copyBlock() {
@@ -740,6 +762,7 @@ export default {
       iconPicker,
       coverPicker,
       filteredCommands,
+      turnIntoCommands,
       COVERS,
       pageImages,
       EMOJI_CHOICES,
@@ -756,6 +779,7 @@ export default {
       onBlockKeydown,
       handleSlashKey,
       chooseCommand,
+      convertCurrentBlock,
       addBlockAtEnd,
       addBlockAfter,
       onBlockToggle,
@@ -932,7 +956,24 @@ export default {
   />
 
   <div v-if="blockMenu.open" ref="blockMenuEl" class="block-menu" :style="{ top: blockMenu.top + 'px', left: blockMenu.left + 'px' }">
-    <div class="block-menu__label">{{ blocks[blockMenu.index]?.type ? t(BLOCK_LABEL_KEYS[blocks[blockMenu.index].type]) : t('editor.blockMenu') }}</div>
+    <div class="block-menu__label">{{ blocks[blockMenu.index]?.type && BLOCK_LABEL_KEYS[blocks[blockMenu.index].type] ? t(BLOCK_LABEL_KEYS[blocks[blockMenu.index].type]) : t('editor.blockMenu') }}</div>
+    <div class="block-menu__label block-menu__label--sub">{{ t('editor.turnInto') }}</div>
+    <div class="block-menu__types" role="group" :aria-label="t('editor.turnInto')">
+      <button
+        v-for="cmd in turnIntoCommands"
+        :key="cmd.type"
+        class="block-type-btn"
+        :class="{ 'is-active': blocks[blockMenu.index]?.type === cmd.type }"
+        type="button"
+        :title="cmd.name"
+        :aria-pressed="blocks[blockMenu.index]?.type === cmd.type ? 'true' : 'false'"
+        @click="convertCurrentBlock(cmd.type)"
+      >
+        <AppIcon :name="cmd.icon" :size="13" />
+        <span>{{ cmd.name }}</span>
+      </button>
+    </div>
+    <div class="menu-divider"></div>
     <button class="block-menu__item" type="button" @click="duplicateCurrentBlock">
       <AppIcon name="files" :size="13" /> {{ t('editor.duplicate') }}
     </button>

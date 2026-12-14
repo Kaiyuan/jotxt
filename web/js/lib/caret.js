@@ -5,6 +5,20 @@ export function selectionInside(el) {
   return el.contains(range.startContainer) && el.contains(range.endContainer);
 }
 
+function withoutInlineGuards(value) {
+  return String(value || "").replace(/\u200B/g, "");
+}
+
+function rawOffsetForVisible(value, visibleOffset) {
+  let seen = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    if (value[i] === "\u200B") continue;
+    if (seen === visibleOffset) return i;
+    seen += 1;
+  }
+  return value.length;
+}
+
 export function getCaretOffset(el) {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0 || !selectionInside(el)) return 0;
@@ -12,7 +26,7 @@ export function getCaretOffset(el) {
   const pre = document.createRange();
   pre.selectNodeContents(el);
   pre.setEnd(range.startContainer, range.startOffset);
-  return pre.toString().length;
+  return withoutInlineGuards(pre.toString()).length;
 }
 
 export function hasSelection(el) {
@@ -84,20 +98,21 @@ export function isAtStart(el) {
 }
 
 export function isAtEnd(el) {
-  return getCaretOffset(el) === (el.textContent || "").length && !hasSelection(el);
+  return getCaretOffset(el) === withoutInlineGuards(el.textContent || "").length && !hasSelection(el);
 }
 export function setCaretOffset(el, offset) {
   if (!el) return;
-  const text = el.textContent || "";
+  const text = withoutInlineGuards(el.textContent || "");
   const target = Math.max(0, Math.min(Number(offset) || 0, text.length));
   const range = document.createRange();
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   let remaining = target;
   let node = walker.nextNode();
   while (node) {
-    const length = node.nodeValue.length;
+    const value = node.nodeValue || "";
+    const length = withoutInlineGuards(value).length;
     if (remaining <= length) {
-      range.setStart(node, remaining);
+      range.setStart(node, rawOffsetForVisible(value, remaining));
       range.collapse(true);
       const sel = window.getSelection();
       if (!sel) return;

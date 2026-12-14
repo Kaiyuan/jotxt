@@ -131,6 +131,76 @@ export function renderInline(input) {
   return text.replace(/\uE000J(\d+)J\uE001/g, (_, index) => tokens[Number(index)] || "");
 }
 
+function matchInlineSource(text, index) {
+  const rest = text.slice(index);
+  const prev = index > 0 ? text[index - 1] : "";
+  let match;
+  if (rest[0] === "\\") {
+    match = /^\\([\\`*_{}\[\]()#+\-.!~|>])/.exec(rest);
+    if (match) return match[0];
+  }
+  if (rest[0] === "`") {
+    let run = 1;
+    while (rest[run] === "`") run += 1;
+    const fence = "`".repeat(run);
+    const close = text.indexOf(fence, index + run);
+    if (close !== -1) return text.slice(index, close + run);
+    return "";
+  }
+  match = /^!?\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+"([^"]*)")?\s*\)/.exec(rest);
+  if (match && safeLink(match[2])) return match[0];
+  match = /^<((?:https?:\/\/|mailto:)[^>\s]+)>/.exec(rest);
+  if (match && safeLink(match[1])) return match[0];
+  match = /^\*\*\*([^*]+?)\*\*\*/.exec(rest);
+  if (match) return match[0];
+  match = /^\*\*([^*]+?)\*\*/.exec(rest);
+  if (match) return match[0];
+  match = /^__([^_]+?)__/.exec(rest);
+  if (match) return match[0];
+  match = /^~~([^~]+?)~~/.exec(rest);
+  if (match) return match[0];
+  if (rest[0] === "*" && !/[\w*]/.test(prev)) {
+    match = /^\*([^*\s][^*]*?)\*(?!\*)/.exec(rest);
+    if (match) return match[0];
+  }
+  if (rest[0] === "_" && !/[\w_]/.test(prev)) {
+    match = /^_([^_\s][^_]*?)_(?![\w_])/.exec(rest);
+    if (match) return match[0];
+  }
+  return "";
+}
+
+/**
+ * Serialize a contenteditable text node. Valid inline Markdown typed by the
+ * user is preserved as Markdown source, while literal formatting characters
+ * are escaped so they cannot turn into accidental formatting.
+ */
+function escapeMarkdownPreservingInline(value) {
+  const text = String(value == null ? "" : value).replace(/\u200B/g, "");
+  if (!text) return "";
+  let out = "";
+  let plain = "";
+  let i = 0;
+  const flush = () => {
+    if (!plain) return;
+    out += escapeMarkdownText(plain);
+    plain = "";
+  };
+  while (i < text.length) {
+    const match = matchInlineSource(text, i);
+    if (match) {
+      flush();
+      out += match;
+      i += match.length;
+    } else {
+      plain += text[i];
+      i += 1;
+    }
+  }
+  flush();
+  return out;
+}
+
 /**
  * Convert a contenteditable subtree (element or fragment) to Markdown source.
  */
@@ -141,14 +211,15 @@ export function htmlToMarkdown(node) {
   const newline = () => {
     if (out.length && out[out.length - 1] !== "\n") push("\n");
   };
-  const children = (parent) => {
-    for (const child of parent.childNodes) walk(child);
+  const format = { bold: false, italic: false, strike: false };
+  const children = (parent, active) => {
+    for (const child of parent.childNodes) walk(child, active);
   };
 
-  function walk(current) {
+  function walk(current, active) {
     if (!current) return;
     if (current.nodeType === Node.TEXT_NODE) {
-      push(escapeMarkdownText(current.nodeValue || ""));
+      push(escapeMarkdownPreservingInline(current.nodeValue || ""));
       return;
     }
     if (current.nodeType !== Node.ELEMENT_NODE) return;
@@ -159,21 +230,24 @@ export function htmlToMarkdown(node) {
     }
     if (tag === "script" || tag === "style") return;
     if (tag === "strong" || tag === "b") {
-      push("**");
-      children(current);
-      push("**");
+      const wrap = !active.bold;
+      if (wrap) push("**");
+      children(current, wrap ? { ...active, bold: true } : active);
+      if (wrap) push("**");
       return;
     }
     if (tag === "em" || tag === "i") {
-      push("*");
-      children(current);
-      push("*");
+      const wrap = !active.italic;
+      if (wrap) push("*");
+      children(current, wrap ? { ...active, italic: true } : active);
+      if (wrap) push("*");
       return;
     }
     if (tag === "del" || tag === "s" || tag === "strike") {
-      push("~~");
-      children(current);
-      push("~~");
+      const wrap = !active.strike;
+      if (wrap) push("~~");
+      children(current, wrap ? { ...active, strike: true } : active);
+      if (wrap) push("~~");
       return;
     }
     if (tag === "code") {
@@ -183,11 +257,11 @@ export function htmlToMarkdown(node) {
     if (tag === "a") {
       const href = safeLink(current.getAttribute("href"));
       if (!href) {
-        children(current);
+        children(current, active);
         return;
       }
       push("[");
-      children(current);
+      children(current, active);
       push(`](${String(href).replace(/\)/g, "%29")})`);
       return;
     }
@@ -203,7 +277,7 @@ export function htmlToMarkdown(node) {
     }
     if (tag === "div" || tag === "p" || tag === "li" || tag === "blockquote") {
       newline();
-      children(current);
+      children(current, active);
       push("\n");
       return;
     }
@@ -213,22 +287,28 @@ export function htmlToMarkdown(node) {
       const bold = weight === "bold" || parseInt(weight, 10) >= 600;
       const italic = style.fontStyle === "italic";
       const strike = String(style.textDecoration || "").includes("line-through");
-      if (bold) push("**");
-      if (italic) push("*");
-      if (strike) push("~~");
-      children(current);
-      if (strike) push("~~");
-      if (italic) push("*");
-      if (bold) push("**");
+      const wrapBold = bold && !active.bold;
+      const wrapItalic = italic && !active.italic;
+      const wrapStrike = strike && !active.strike;
+      if (wrapBold) push("**");
+      if (wrapItalic) push("*");
+      if (wrapStrike) push("~~");
+      children(current, {
+        bold: active.bold || bold,
+        italic: active.italic || italic,
+        strike: active.strike || strike,
+      });
+      if (wrapStrike) push("~~");
+      if (wrapItalic) push("*");
+      if (wrapBold) push("**");
       return;
     }
-    children(current);
+    children(current, active);
   }
 
-  children(node);
+  children(node, format);
   return out.join("").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\n+$/g, "");
 }
-
 /**
  * Split a rendered block at the caret, returning Markdown for both sides.
  */
@@ -254,7 +334,7 @@ export function splitMarkdownAtCaret(el) {
   };
 }
 
-const INLINE_END = /(^|[\s(])(\*\*\*[^*\n]+\*\*\*|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\s\n][^*\n]*\*|_[^_\s\n][^_\n]*_)$/;
+const INLINE_END = /(^|[\s(\u200B])(\*\*\*[^*\n]+\*\*\*|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\s\n][^*\n]*\*|_[^_\s\n][^_\n]*_)$/;
 
 export function hasInlineMarkdownAtEnd(text) {
   return Boolean(matchInlineMarkdownAtEnd(text));

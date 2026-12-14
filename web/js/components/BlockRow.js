@@ -91,8 +91,16 @@ export default {
         if (active) setCaretOffset(el, Math.min(offset, value.length));
         return;
       }
-      const html = renderInline(value);
+      const html = renderEditableInline(value);
       if (el.innerHTML !== html) el.innerHTML = html;
+    }
+
+    function renderEditableInline(value) {
+      let html = renderInline(value);
+      if (!html) return "";
+      if (/^<(?:strong|em|del|code|a|img)\b/.test(html)) html = "\u200B" + html;
+      if (/(?:<\/(?:strong|em|del|code|a)>|<img\b[^>]*>)$/.test(html)) html += "\u200B";
+      return html;
     }
 
     function renderCodeHighlight(text) {
@@ -217,7 +225,8 @@ export default {
       return htmlToMarkdown(inputEl.value);
     }
 
-    function onInput() {
+    function onInput(event) {
+      if (props.block.type !== "code" && !event?.isComposing) autoFormatInline();
       const text = readText();
       emit("update", text);
       emit("input", { text, el: inputEl.value });
@@ -311,25 +320,7 @@ export default {
       onInput();
     }
 
-    function maybeInlineRule(event) {
-      if (event.key !== " " || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) {
-        return false;
-      }
-      if (props.block.type === "code") return false;
-      const el = inputEl.value;
-      if (!el) return false;
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return false;
-      const range = sel.getRangeAt(0);
-      if (!el.contains(range.startContainer)) return false;
-      const node = range.startContainer;
-      if (node.nodeType !== Node.TEXT_NODE) return false;
-      const offset = range.startOffset;
-      const before = (node.nodeValue || "").slice(0, offset);
-      const pattern = matchInlineMarkdownAtEnd(before);
-      if (!pattern) return false;
-
-      event.preventDefault();
+    function replaceInlinePattern(node, offset, pattern) {
       const start = offset - pattern.length;
       const patternNode = node.splitText(start);
       const remainder = patternNode.splitText(pattern.length);
@@ -343,9 +334,15 @@ export default {
       }
       patternNode.parentNode.replaceChild(fragment, patternNode);
 
+      const sel = window.getSelection();
       const caret = document.createRange();
       if (remainder) {
-        caret.setStart(remainder, 0);
+        let offset = 0;
+        if (!remainder.nodeValue) {
+          remainder.nodeValue = "\u200B";
+          offset = 1;
+        }
+        caret.setStart(remainder, offset);
       } else if (last) {
         caret.setStartAfter(last);
       } else {
@@ -354,9 +351,81 @@ export default {
       caret.collapse(true);
       sel.removeAllRanges();
       sel.addRange(caret);
+    }
+
+    function patternAtCaret(el) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return null;
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.startContainer)) return null;
+      const node = range.startContainer;
+      if (node.nodeType !== Node.TEXT_NODE) return null;
+      if (node.parentElement?.closest("code")) return null;
+      const offset = range.startOffset;
+      const before = (node.nodeValue || "").slice(0, offset);
+      const pattern = matchInlineMarkdownAtEnd(before);
+      if (!pattern) return null;
+      return { node, offset, pattern };
+    }
+
+    function maybeInlineRule(event) {
+      if (event.key !== " " || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) {
+        return false;
+      }
+      if (props.block.type === "code") return false;
+      const el = inputEl.value;
+      if (!el) return false;
+      const found = patternAtCaret(el);
+      if (!found) return false;
+
+      event.preventDefault();
+      replaceInlinePattern(found.node, found.offset, found.pattern);
       insertTextAtCaret(" ");
       onInput();
       return true;
+    }
+
+    function autoFormatInline() {
+      if (props.block.type === "code") return;
+      const el = inputEl.value;
+      if (!el) return;
+      const found = patternAtCaret(el);
+      if (!found) return;
+      replaceInlinePattern(found.node, found.offset, found.pattern);
+    }
+
+    function insertRenderedInline(text) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) {
+        insertTextAtCaret(text);
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      const container = range.startContainer;
+      const parent = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
+      if (parent?.closest?.("code")) {
+        insertTextAtCaret(text);
+        return;
+      }
+      range.deleteContents();
+      const holder = document.createElement("span");
+      holder.innerHTML = renderInline(text);
+      const fragment = document.createDocumentFragment();
+      let last = null;
+      while (holder.firstChild) {
+        last = holder.firstChild;
+        fragment.appendChild(last);
+      }
+      if (!last) {
+        range.collapse(true);
+        return;
+      }
+      range.insertNode(fragment);
+      const after = document.createRange();
+      after.setStartAfter(last);
+      after.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(after);
     }
 
     function startTableEdit() {
@@ -400,7 +469,7 @@ export default {
         emit("paste-blocks", { html, text });
         return;
       }
-      insertTextAtCaret(text);
+      if (text) insertRenderedInline(text);
       onInput();
     }
 
