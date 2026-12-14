@@ -49,6 +49,7 @@ when a release spans the two repositories.
 
 ### Editor
 
+- Kept the editor toolbar on a single line on mobile: action buttons no longer wrap their labels or stretch to uneven heights, and the toolbar scrolls horizontally so every action stays reachable.
 - Existing blocks can now change format from the block actions menu (**Turn into**): Text, headings, lists, to-do, quote, callout, code, table, divider, and back, preserving the block text and Markdown. The actions button is also available beside the focused block on mobile.
 - Inline Markdown now renders for newly edited text-block content: typing or pasting Markdown formats the text as you edit, Enter and blur keep the Markdown source intact instead of escaping it, and editing after a bold/code/link block no longer pulls new text into the previous formatting.
 - Mouse drag selection can now span multiple blocks. Selected text can be

@@ -186,8 +186,17 @@
   gap: 0.35rem;
   min-height: 2.2rem;
   margin-top: 0.55rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   opacity: 0;
   transition: opacity var(--base) var(--ease);
+}
+
+.editor__toolbar::-webkit-scrollbar {
+  display: none;
 }
 
 .editor__header:hover .editor__toolbar,
@@ -198,11 +207,14 @@
 .tool-btn {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 0.32rem;
   height: 1.75rem;
   padding: 0 0.5rem;
   font-size: 0.68rem;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   color: var(--muted);
   border-radius: 6px;
   transition:
@@ -216,6 +228,7 @@
 }
 
 .tool-btn .icon {
+  flex: none;
   width: 0.85rem;
   height: 0.85rem;
 }
