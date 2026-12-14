@@ -26,8 +26,19 @@ when a release spans the two repositories.
 - Folder rows in the sidebar now distinguish a single click from a double
   click: a single click expands or collapses the folder, while a double click
   opens a folder view in the right pane.
-- The folder view lists the folder's notes as cover cards with title, preview,
-  tags, and updated time, plus a new-note action that preselects that folder.
+- The folder view lists the folder's notes on the same three-column cover-card
+  scale as the template gallery, with title, preview, tags, and updated time,
+  plus a new-note action that preselects that folder.
+- Added a Grid/List switch to the folder view. The choice is remembered in the
+  browser, and list mode shows a compact thumbnail, title, tags, and update time.
+- Simplified the sidebar footer to a compact user row, a GitHub repository link,
+  the version number, and settings. Engine, database, page/word counts, and sync
+  details moved to Settings → Workspace.
+- Removed the duplicate settings button from the top-right of the top bar; the
+  sidebar settings button is now the single entry point.
+- The **Jump back in** cards on Home now use the same cover-first rhythm as the
+  template strip: cover image or quiet fallback field, overlapping icon, title,
+  relative time, preview, and tags.
 - The All pages list on Home now shows cover thumbnails for notes that have a
   cover, while notes without one keep their icon.
 - Tag entry now stays active after pressing Enter, moves focus back to a fresh

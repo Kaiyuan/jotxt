@@ -173,18 +173,20 @@ export default {
           type="button"
           @click="openPage(page.id)"
         >
-          <div class="recent-card__top">
-            <span class="recent-card__icon">{{ page.icon || '◻' }}</span>
-            <div style="min-width:0">
-              <div class="recent-card__title">{{ page.title || t('common.untitled') }}</div>
-              <div class="recent-card__date">{{ formatRelative(page.updatedAt) }}</div>
-            </div>
-          </div>
-          <p class="recent-card__preview">{{ page.preview || t('home.cardEmpty') }}</p>
-          <div class="recent-card__foot">
-            <span>{{ (page.tags || []).join(' · ') || t('common.noTags') }}</span>
-            <span class="recent-card__arrow"><AppIcon name="arrow-up-right" :size="13" /></span>
-          </div>
+          <span class="recent-card__cover" :class="{ 'is-empty': !page.cover }">
+            <img v-if="page.cover" :src="page.cover" alt="" loading="lazy" decoding="async">
+            <span v-else class="recent-card__cover-icon">{{ page.icon || '◻' }}</span>
+            <span v-if="page.cover" class="recent-card__icon">{{ page.icon || '◻' }}</span>
+          </span>
+          <span class="recent-card__body">
+            <span class="recent-card__title">{{ page.title || t('common.untitled') }}</span>
+            <span class="recent-card__date">{{ formatRelative(page.updatedAt) }}</span>
+            <span class="recent-card__preview">{{ page.preview || t('home.cardEmpty') }}</span>
+            <span class="recent-card__foot">
+              <span>{{ (page.tags || []).join(' · ') || t('common.noTags') }}</span>
+              <span class="recent-card__arrow"><AppIcon name="arrow-up-right" :size="13" /></span>
+            </span>
+          </span>
         </button>
       </div>
       <div v-else class="empty-state" style="padding:2rem 1rem">

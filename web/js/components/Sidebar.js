@@ -2,7 +2,7 @@ import { computed, nextTick, ref } from "vue";
 import AppIcon from "./Icon.js";
 import { router, navigate, pagePath, folderPath } from "../lib/router.js";
 import { t } from "../lib/i18n.js";
-import { plural, initials } from "../lib/format.js";
+import { initials } from "../lib/format.js";
 import {
   state,
   ui,
@@ -34,6 +34,7 @@ export default {
     const dailyId = computed(() => state.dailyId);
     const collapsed = computed(() => state.preferences.sidebarCollapsed);
     const isAdmin = computed(() => state.user?.role === "admin");
+    const repoUrl = "https://github.com/Kaiyuan/jotxt";
     const folders = computed(() => state.folders);
     const collapsedFolders = ref({});
     const addingFolder = ref(false);
@@ -199,6 +200,7 @@ export default {
       state,
       ui,
       router,
+      repoUrl,
       sortedPages,
       isDark,
       dailyId,
@@ -236,7 +238,6 @@ export default {
       togglePin,
       logout,
       t,
-      plural,
     };
   },
   template: `
@@ -386,25 +387,24 @@ export default {
       <span class="sidebar__avatar">{{ initials(state.user.username) }}</span>
       <span class="sidebar__user-copy">
         <strong>{{ state.user.username }}</strong>
-        <small>{{ state.user.email }}</small>
       </span>
       <button class="icon-btn sidebar__logout" type="button" :title="t('sidebar.logout')" @click="logout">
         <AppIcon name="log-out" :size="14" />
       </button>
     </div>
-    <div class="status-card">
-      <div class="status-row">
-        <span class="dot"></span>
-        <span>{{ t('sidebar.synced') }}</span>
-        <span class="chip" style="margin-left:auto">{{ state.meta.engine || 'SQLite' }}</span>
-      </div>
-      <div class="status-meta">
-        <span>{{ plural(state.meta.pageCount || state.pages.length, 'page') }} · {{ plural(state.meta.wordCount || 0, 'word') }}</span>
-        <span>{{ state.meta.database || 'jotxt.db' }}</span>
-      </div>
-    </div>
     <div class="sidebar__footer-actions">
-      <span class="version">{{ t('common.selfHostedVersion', { version: state.meta.version }) }}</span>
+      <a
+        class="sidebar__repo"
+        :href="repoUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        :title="t('sidebar.github')"
+        :aria-label="t('sidebar.github')"
+      >
+        <AppIcon name="github" :size="13" />
+        <span>GitHub</span>
+      </a>
+      <span class="version">v{{ state.meta.version }}</span>
       <button class="icon-btn" type="button" :title="t('sidebar.settings')" @click="settings">
         <AppIcon name="settings" :size="15" />
       </button>

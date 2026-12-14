@@ -176,13 +176,14 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled. A single click expands or collapses a folder; a double click opens its note browser in the right pane.
 - Navigation also includes a **Files** destination for the account storage manager and file picker.
 - **Pages** rows keep ordered recency, pin marker, page icon, and pin action on hover.
-- Footer: signed-in user, sign-out, sync status dot, engine badge (`Go · SQLite WAL`), page/word counts, database filename, version, settings button.
+- Footer: a compact signed-in user row with sign-out, then a GitHub repository link, the version number, and the settings button. Server engine, database, page/word counts, and sync details live in Settings → Workspace, so the sidebar footer stays short.
 - Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
 
 ### 4.1a Folder view
 
-- Opening a folder (double-click in the sidebar) shows its notes in the right pane as a two-column cover-card grid. Each card uses the note cover when present and falls back to the page icon on a quiet accent field.
-- Cards show title, two-line preview, up to three tags, and relative update time. The header carries the folder name, note count, New note, and Back home actions.
+- Opening a folder (double-click in the sidebar) shows its notes in the right pane using the same three-column cover-card scale as the template gallery. Each card uses the note cover when present and falls back to the page icon on a quiet accent field; cards without covers keep a larger centred icon.
+- A Grid/List toggle sits at the right of the action row and remembers the choice per browser. List mode shows a compact thumbnail, title, tags, and relative update time in a single table.
+- Cards show title, two-line preview, up to three tags, and relative update time. The header carries the folder name, note count, New note, Back home, and layout controls.
 
 ### 4.2 Topbar
 
@@ -200,7 +201,7 @@ The home screen is a capture surface first:
 1. **Eyebrow:** weekday, date, and “LOCAL-FIRST WORKSPACE”.
 2. **Greeting:** time-aware (“Good morning / afternoon / evening”) and a one-line promise.
 3. **Composer:** large “What's on your mind? Jot it down…” field; destination picker (Daily Jots by default or another page); save/new-page mode; `Jot it` primary action.
-4. **Jump back in:** recent page cards with icon, title, relative time, preview, tags. Three cards sit in a row on wide screens; below 1100px the layout becomes two columns with the latest card spanning both.
+4. **Jump back in:** recent page cards use the same cover-first rhythm as the template strip: a cover image or quiet accent fallback, an overlapping page icon, then title, relative time, preview, and tags. Three cards sit in a row on wide screens; below 1100px the layout becomes two columns with the latest card spanning both.
 5. **Start from a template:** compact cover thumbnails with one-click use, plus a searchable picker for the full catalog.
 
 Empty recents show an illustration and a short prompt rather than an empty grid.

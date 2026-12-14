@@ -19,7 +19,6 @@ import {
   updatePageMeta,
   askConfirm,
   setPreference,
-  openSettings,
   openNewPage,
   setPagePublic,
   publicPageURL,
@@ -208,8 +207,7 @@ export default {
       saveAsTemplate,
       removeTemplate,
       exportCurrentTemplate,
-      openSettings,
-      navigate,
+          navigate,
       newPage,
       computedState,
       t,
@@ -302,9 +300,6 @@ export default {
     <template v-else>
       <button class="btn btn--primary btn--sm desktop-only" type="button" @click="newPage">
         <AppIcon name="plus" :size="13" /> {{ t('topbar.newPage') }}
-      </button>
-      <button class="icon-btn" type="button" :title="t('common.settings')" @click="openSettings('appearance')">
-        <AppIcon name="settings" :size="16" />
       </button>
     </template>
   </div>
