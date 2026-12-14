@@ -119,6 +119,9 @@ when a release spans the two repositories.
 - Updated the default application version, Docker build arguments, Compose
   defaults, install examples, documentation preview, and template sample to
   `0.0.3`.
+- The static interface preview now has a warm/cool/grayscale switcher in its
+  top bar and a palette section that renders the same workspace fragment in
+  light and dark for all three palettes.
 
 ## 0.0.2 — 2026-12-13
 

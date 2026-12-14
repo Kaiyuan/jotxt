@@ -124,6 +124,60 @@
       margin-left: auto;
     }
 
+    .pv-tone-switch {
+      display: flex;
+      align-items: center;
+      gap: 0.12rem;
+      padding: 0.15rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .pv-tone-switch__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      height: 1.45rem;
+      padding: 0 0.45rem;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.6rem;
+      font-weight: 560;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+    }
+
+    .pv-tone-switch__btn:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .pv-tone-switch__btn.is-active {
+      color: var(--ink);
+      background: var(--surface-active);
+    }
+
+    .pv-tone-switch__dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+      flex: none;
+    }
+
+    .pv-tone-switch__dot--warm { background: #d9b994; }
+    .pv-tone-switch__dot--cool { background: #9dc1dc; }
+    .pv-tone-switch__dot--gray { background: #b8b8b8; }
+
+    .pv-top__actions .btn {
+      white-space: nowrap;
+    }
+
     .pv-top__meta {
       font-size: 0.61rem;
       color: var(--faint);
@@ -563,6 +617,242 @@
       color: var(--faint);
     }
 
+    .pv-tone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .pv-tone-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-width: 0;
+      padding: 0.8rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .pv-tone-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .pv-tone-card__head strong {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 620;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .pv-tone-card__head span {
+      display: block;
+      margin-top: 0.16rem;
+      font-size: 0.6rem;
+      line-height: 1.4;
+      color: var(--faint);
+    }
+
+    .pv-tone-card__badge {
+      flex: none;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.52rem;
+      font-weight: 620;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+      border-radius: 999px;
+    }
+
+    .pv-tone-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+    }
+
+    .pv-tone-frame__label {
+      font-size: 0.52rem;
+      font-weight: 620;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .pv-tone-mini {
+      display: flex;
+      height: 7.4rem;
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .pv-tone-mini__rail {
+      display: flex;
+      flex: 0 0 27%;
+      flex-direction: column;
+      gap: 0.28rem;
+      padding: 0.42rem 0.38rem;
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+    }
+
+    .pv-tone-mini__brand {
+      width: 72%;
+      height: 0.38rem;
+      margin-bottom: 0.1rem;
+      background: var(--ink);
+      border-radius: 2px;
+      opacity: 0.92;
+    }
+
+    .pv-tone-mini__nav {
+      width: 88%;
+      height: 0.28rem;
+      background: var(--line-strong);
+      border-radius: 999px;
+      opacity: 0.72;
+    }
+
+    .pv-tone-mini__nav.is-active {
+      width: 100%;
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .pv-tone-mini__main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+      padding: 0.42rem 0.48rem;
+    }
+
+    .pv-tone-mini__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.06rem;
+    }
+
+    .pv-tone-mini__top i {
+      display: block;
+      height: 0.24rem;
+      background: var(--surface-active);
+      border-radius: 999px;
+    }
+
+    .pv-tone-mini__top i:first-child { width: 28%; }
+    .pv-tone-mini__top i:last-child { width: 34%; background: var(--accent-soft); }
+
+    .pv-tone-mini__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.18rem;
+      font-size: 0.38rem;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+
+    .pv-tone-mini__eyebrow i {
+      width: 0.24rem;
+      height: 0.24rem;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .pv-tone-mini__main strong {
+      overflow: hidden;
+      font-size: 0.56rem;
+      font-weight: 640;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pv-tone-mini__line {
+      width: 90%;
+      height: 0.22rem;
+      background: var(--line-strong);
+      border-radius: 999px;
+      opacity: 0.72;
+    }
+
+    .pv-tone-mini__line.is-short { width: 62%; opacity: 0.5; }
+
+    .pv-tone-mini__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.26rem;
+      margin-top: 0.1rem;
+    }
+
+    .pv-tone-mini__btn {
+      padding: 0.12rem 0.32rem;
+      font-size: 0.4rem;
+      font-weight: 650;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .pv-tone-mini__tag {
+      padding: 0.12rem 0.3rem;
+      font-size: 0.4rem;
+      font-weight: 560;
+      color: var(--accent-strong);
+      background: var(--accent-softer);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .pv-tone-mini__cards {
+      display: flex;
+      gap: 0.3rem;
+      margin-top: auto;
+    }
+
+    .pv-tone-mini__cards i {
+      display: block;
+      flex: 1;
+      height: 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .pv-tone-card__swatches {
+      display: flex;
+      gap: 0.28rem;
+      margin-top: auto;
+      padding-top: 0.1rem;
+    }
+
+    .pv-tone-card__swatches span {
+      display: block;
+      width: 1.15rem;
+      height: 0.42rem;
+      border: 1px solid rgb(0 0 0 / 0.07);
+      border-radius: 999px;
+    }
+
     .pv-asset {
       margin: 0;
       background: var(--surface-subtle);
@@ -1000,6 +1290,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      min-width: 0;
       min-height: 20rem;
       padding: 1.4rem;
       text-align: center;
@@ -1064,6 +1355,11 @@
     }
 
     /* ---------------------------------------------------------- responsive */
+    @media (max-width: 1360px) {
+      .pv-top__meta,
+      .pv-top__actions a.btn { display: none; }
+    }
+
     @media (max-width: 1180px) {
       .pv-top__nav { display: none; }
     }
@@ -1081,6 +1377,7 @@
       .pv-type__row { grid-template-columns: 1fr; gap: 0.35rem; }
       .pv-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pv-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pv-tone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pv-state-grid { grid-template-columns: 1fr; }
       .pv-editor-frame .outline { display: none; }
       .pv-data-grid { grid-template-columns: 1fr; }
@@ -1088,12 +1385,14 @@
 
     @media (max-width: 720px) {
       .pv-top__meta { display: none; }
+      .pv-tone-switch__label { display: none; }
       .pv-top__copy span { display: none; }
       .pv-main { gap: 3rem; }
       .pv-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pv-grid--2,
       .pv-grid--3,
-      .pv-grid--4 { grid-template-columns: 1fr; }
+      .pv-grid--4,
+      .pv-tone-grid { grid-template-columns: 1fr; }
       .pv-stage,
       .pv-stage--palette,
       .pv-stage--jot,
@@ -1558,6 +1857,20 @@
     </nav>
 
     <div class="pv-top__actions">
+      <div class="pv-tone-switch" role="group" aria-label="Color palette">
+        <button class="pv-tone-switch__btn is-active" type="button" data-tone-choice="warm" aria-label="Warm palette" aria-pressed="true" title="Warm palette">
+          <span class="pv-tone-switch__dot pv-tone-switch__dot--warm"></span>
+          <span class="pv-tone-switch__label">Warm</span>
+        </button>
+        <button class="pv-tone-switch__btn" type="button" data-tone-choice="cool" aria-label="Cool palette" aria-pressed="false" title="Cool palette">
+          <span class="pv-tone-switch__dot pv-tone-switch__dot--cool"></span>
+          <span class="pv-tone-switch__label">Cool</span>
+        </button>
+        <button class="pv-tone-switch__btn" type="button" data-tone-choice="gray" aria-label="Grayscale palette" aria-pressed="false" title="Grayscale palette">
+          <span class="pv-tone-switch__dot pv-tone-switch__dot--gray"></span>
+          <span class="pv-tone-switch__label">Gray</span>
+        </button>
+      </div>
       <a class="btn btn--sm" href="./">Project site</a>
       <span class="pv-top__meta">Static file · no build step</span>
       <button class="btn btn--sm" id="themeToggle" type="button" aria-label="Toggle color mode">
@@ -1595,7 +1908,7 @@
             Built with the same CSS tokens and stylesheets as the app, rendered directly in the browser.
           </p>
           <div class="pv-hero__meta">
-            <span class="chip chip--accent">Light / dark</span>
+            <span class="chip chip--accent">Light / dark · 3 palettes</span>
             <span class="chip">Browser-rendered</span>
             <span class="chip">Zero build step</span>
             <span class="chip">Calendar + charts</span>
@@ -1627,7 +1940,7 @@
         <h2>Marks, palette &amp; visual assets</h2>
         <p class="pv-section__desc">
           A charcoal square, an ivory stroke, and one beige dot. The identity stays quiet so the writing can be loud.
-          Light and dark lockups are supplied as transparent SVGs and pre-rendered app icons.
+          Three palettes — warm paper, cool slate, and grayscale — share the same hierarchy, and each ships in light and dark with transparent SVG lockups and pre-rendered app icons.
         </p>
 
         <div class="pv-canvas">
@@ -1686,6 +1999,211 @@
             <div class="pv-color"><div class="pv-color__chip" style="--c:var(--danger)"></div><div class="pv-color__meta"><strong>Danger</strong><code>--danger</code></div></div>
             <div class="pv-color"><div class="pv-color__chip" style="--c:var(--success)"></div><div class="pv-color__meta"><strong>Success</strong><code>--success</code></div></div>
             <div class="pv-color"><div class="pv-color__chip" style="--c:var(--info)"></div><div class="pv-color__meta"><strong>Info</strong><code>--info</code></div></div>
+          </div>
+
+          <div class="pv-hr"></div>
+
+          <div class="pv-label">Palette previews · warm, cool, grayscale</div>
+          <p class="pv-note" style="margin:0 0 .9rem">
+            The warm paper palette is the default. <strong>Cool</strong> shifts surfaces to slate and mist with ice-blue accents;
+            <strong>Grayscale</strong> removes hue entirely and keeps semantic colours muted. Each card shows the same workspace fragment in light and dark.
+          </p>
+          <div class="pv-tone-grid">
+          <article class="pv-tone-card" style="--bg:#ffffff; --bg-subtle:#f2efe9; --sidebar:#f2efe9; --surface:#ffffff; --surface-subtle:#faf8f4; --surface-hover:#ede9e2; --surface-active:#e5dfd4; --surface-sunken:#efebe4; --ink:#1b1a18; --ink-soft:#46413a; --muted:#7a7369; --faint:#a59d91; --line:#e4dfd6; --line-strong:#d2cabd; --accent:#d9b994; --accent-strong:#b78b57; --accent-soft:#f3e7d7; --accent-softer:#f8f1e7; --accent-ink:#5b4326; --danger:#b4543f; --danger-soft:#f6e4df; --success:#4f7a5b; --info:#4e6f86; --chart-1:#b78b57; --chart-2:#d9b994; --chart-3:#4e6f86; --selection:#eadcc7; --code-bg:#1d1b18; --code-ink:#f1ece3">
+            <div class="pv-tone-card__head">
+              <div>
+                <strong>Warm</strong>
+                <span>Charcoal, beige, ivory</span>
+              </div>
+              <span class="pv-tone-card__badge">Default</span>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Light</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#ffffff; --bg-subtle:#f2efe9; --sidebar:#f2efe9; --surface:#ffffff; --surface-subtle:#faf8f4; --surface-hover:#ede9e2; --surface-active:#e5dfd4; --surface-sunken:#efebe4; --ink:#1b1a18; --ink-soft:#46413a; --muted:#7a7369; --faint:#a59d91; --line:#e4dfd6; --line-strong:#d2cabd; --accent:#d9b994; --accent-strong:#b78b57; --accent-soft:#f3e7d7; --accent-softer:#f8f1e7; --accent-ink:#5b4326; --danger:#b4543f; --danger-soft:#f6e4df; --success:#4f7a5b; --info:#4e6f86; --chart-1:#b78b57; --chart-2:#d9b994; --chart-3:#4e6f86; --selection:#eadcc7; --code-bg:#1d1b18; --code-ink:#f1ece3">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Dark</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#131211; --bg-subtle:#171614; --sidebar:#171614; --surface:#1e1c19; --surface-subtle:#23211d; --surface-hover:#2a2722; --surface-active:#342f28; --surface-sunken:#1a1816; --ink:#f2eee7; --ink-soft:#d6d0c5; --muted:#9e9588; --faint:#6f675c; --line:#2e2a25; --line-strong:#3d372f; --accent:#d9b994; --accent-strong:#e8cdaa; --accent-soft:#2f2720; --accent-softer:#26211c; --accent-ink:#eed8ba; --danger:#e08a74; --danger-soft:#35231e; --success:#8fb797; --info:#8bacbf; --chart-1:#e8cdaa; --chart-2:#d9b994; --chart-3:#8bacbf; --selection:#4a3d2e; --code-bg:#0d0c0b; --code-ink:#ece6db">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-card__swatches" aria-hidden="true">
+              <span style="background:var(--accent)"></span>
+              <span style="background:var(--accent-strong)"></span>
+              <span style="background:var(--sidebar)"></span>
+              <span style="background:var(--surface)"></span>
+              <span style="background:var(--ink)"></span>
+              <span style="background:var(--line-strong)"></span>
+            </div>
+          </article>
+          <article class="pv-tone-card" style="--bg:#ffffff; --bg-subtle:#eef3f7; --sidebar:#eef3f7; --surface:#ffffff; --surface-subtle:#f7fafc; --surface-hover:#e6eef5; --surface-active:#dbe6ef; --surface-sunken:#e9eff5; --ink:#16202a; --ink-soft:#3e4b58; --muted:#6c7a88; --faint:#97a4b1; --line:#dbe3eb; --line-strong:#c4d0dc; --accent:#9dc1dc; --accent-strong:#4a7fa8; --accent-soft:#e2edf6; --accent-softer:#f1f6fb; --accent-ink:#24506f; --danger:#b24f5b; --danger-soft:#f7e5e8; --success:#3f7a66; --info:#4e7d99; --chart-1:#4a7fa8; --chart-2:#9dc1dc; --chart-3:#6fa392; --selection:#d7e7f4; --code-bg:#16212b; --code-ink:#e9f1f7">
+            <div class="pv-tone-card__head">
+              <div>
+                <strong>Cool</strong>
+                <span>Slate, mist, ice blue</span>
+              </div>
+              <span class="pv-tone-card__badge">Added</span>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Light</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#ffffff; --bg-subtle:#eef3f7; --sidebar:#eef3f7; --surface:#ffffff; --surface-subtle:#f7fafc; --surface-hover:#e6eef5; --surface-active:#dbe6ef; --surface-sunken:#e9eff5; --ink:#16202a; --ink-soft:#3e4b58; --muted:#6c7a88; --faint:#97a4b1; --line:#dbe3eb; --line-strong:#c4d0dc; --accent:#9dc1dc; --accent-strong:#4a7fa8; --accent-soft:#e2edf6; --accent-softer:#f1f6fb; --accent-ink:#24506f; --danger:#b24f5b; --danger-soft:#f7e5e8; --success:#3f7a66; --info:#4e7d99; --chart-1:#4a7fa8; --chart-2:#9dc1dc; --chart-3:#6fa392; --selection:#d7e7f4; --code-bg:#16212b; --code-ink:#e9f1f7">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Dark</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#0d141b; --bg-subtle:#111a22; --sidebar:#111a22; --surface:#16222c; --surface-subtle:#1a2833; --surface-hover:#20303d; --surface-active:#273a49; --surface-sunken:#121b23; --ink:#eef4f9; --ink-soft:#cdd9e3; --muted:#94a3b1; --faint:#687786; --line:#263440; --line-strong:#354757; --accent:#8fb6d4; --accent-strong:#b3d2e8; --accent-soft:#1d2f3e; --accent-softer:#17242f; --accent-ink:#cfe4f3; --danger:#e08592; --danger-soft:#331f26; --success:#83b7a5; --info:#8fb6d4; --chart-1:#b3d2e8; --chart-2:#8fb6d4; --chart-3:#83b7a5; --selection:#2c4658; --code-bg:#081017; --code-ink:#e4edf4">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-card__swatches" aria-hidden="true">
+              <span style="background:var(--accent)"></span>
+              <span style="background:var(--accent-strong)"></span>
+              <span style="background:var(--sidebar)"></span>
+              <span style="background:var(--surface)"></span>
+              <span style="background:var(--ink)"></span>
+              <span style="background:var(--line-strong)"></span>
+            </div>
+          </article>
+          <article class="pv-tone-card" style="--bg:#ffffff; --bg-subtle:#f1f1f1; --sidebar:#f1f1f1; --surface:#ffffff; --surface-subtle:#f8f8f8; --surface-hover:#eaeaea; --surface-active:#e0e0e0; --surface-sunken:#ededed; --ink:#1b1b1b; --ink-soft:#464646; --muted:#737373; --faint:#a3a3a3; --line:#e2e2e2; --line-strong:#cfcfcf; --accent:#b8b8b8; --accent-strong:#5f5f5f; --accent-soft:#ededed; --accent-softer:#f5f5f5; --accent-ink:#333333; --danger:#9c4f4f; --danger-soft:#f2e6e6; --success:#5a6f5f; --info:#5f6f7a; --chart-1:#5f5f5f; --chart-2:#b8b8b8; --chart-3:#8a8a8a; --selection:#e0e0e0; --code-bg:#1c1c1c; --code-ink:#f0f0f0">
+            <div class="pv-tone-card__head">
+              <div>
+                <strong>Gray</strong>
+                <span>Graphite, silver, neutral</span>
+              </div>
+              <span class="pv-tone-card__badge">Added</span>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Light</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#ffffff; --bg-subtle:#f1f1f1; --sidebar:#f1f1f1; --surface:#ffffff; --surface-subtle:#f8f8f8; --surface-hover:#eaeaea; --surface-active:#e0e0e0; --surface-sunken:#ededed; --ink:#1b1b1b; --ink-soft:#464646; --muted:#737373; --faint:#a3a3a3; --line:#e2e2e2; --line-strong:#cfcfcf; --accent:#b8b8b8; --accent-strong:#5f5f5f; --accent-soft:#ededed; --accent-softer:#f5f5f5; --accent-ink:#333333; --danger:#9c4f4f; --danger-soft:#f2e6e6; --success:#5a6f5f; --info:#5f6f7a; --chart-1:#5f5f5f; --chart-2:#b8b8b8; --chart-3:#8a8a8a; --selection:#e0e0e0; --code-bg:#1c1c1c; --code-ink:#f0f0f0">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-frame">
+              <span class="pv-tone-frame__label">Dark</span>
+            <div class="pv-tone-mini" aria-hidden="true" style="--bg:#141414; --bg-subtle:#181818; --sidebar:#181818; --surface:#1f1f1f; --surface-subtle:#242424; --surface-hover:#2b2b2b; --surface-active:#353535; --surface-sunken:#1b1b1b; --ink:#f2f2f2; --ink-soft:#d5d5d5; --muted:#9f9f9f; --faint:#707070; --line:#2e2e2e; --line-strong:#3e3e3e; --accent:#bdbdbd; --accent-strong:#e0e0e0; --accent-soft:#303030; --accent-softer:#262626; --accent-ink:#ededed; --danger:#dd8e8e; --danger-soft:#332222; --success:#a6b8a9; --info:#b0b8be; --chart-1:#e0e0e0; --chart-2:#bdbdbd; --chart-3:#9a9a9a; --selection:#454545; --code-bg:#0c0c0c; --code-ink:#ededed">
+              <span class="pv-tone-mini__rail">
+                <span class="pv-tone-mini__brand"></span>
+                <span class="pv-tone-mini__nav is-active"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+                <span class="pv-tone-mini__nav"></span>
+              </span>
+              <span class="pv-tone-mini__main">
+                <span class="pv-tone-mini__top"><i></i><i></i></span>
+                <span class="pv-tone-mini__eyebrow"><i></i> Today</span>
+                <strong>Good morning.</strong>
+                <span class="pv-tone-mini__line"></span>
+                <span class="pv-tone-mini__line is-short"></span>
+                <span class="pv-tone-mini__actions">
+                  <span class="pv-tone-mini__btn">Jot it</span>
+                  <span class="pv-tone-mini__tag">#design</span>
+                </span>
+                <span class="pv-tone-mini__cards"><i></i><i></i></span>
+              </span>
+            </div>
+            </div>
+            <div class="pv-tone-card__swatches" aria-hidden="true">
+              <span style="background:var(--accent)"></span>
+              <span style="background:var(--accent-strong)"></span>
+              <span style="background:var(--sidebar)"></span>
+              <span style="background:var(--surface)"></span>
+              <span style="background:var(--ink)"></span>
+              <span style="background:var(--line-strong)"></span>
+            </div>
+          </article>
           </div>
         </div>
 
@@ -3965,8 +4483,36 @@ menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
       iconCount.textContent = q ? `${visible} of ${names.length} icons` : `${names.length} icons`;
     });
 
-    /* theme */
+    /* palette tone */
     const root = document.documentElement;
+    const toneButtons = Array.from(document.querySelectorAll("[data-tone-choice]"));
+
+    function setTone(tone) {
+      root.dataset.tone = tone;
+      toneButtons.forEach((btn) => {
+        const active = btn.dataset.toneChoice === tone;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      try {
+        localStorage.setItem("jotxt-preview-tone", tone);
+      } catch (err) {
+        /* file:// storage may be unavailable */
+      }
+    }
+
+    let storedTone = "warm";
+    try {
+      storedTone = localStorage.getItem("jotxt-preview-tone") || "warm";
+    } catch (err) {
+      /* ignore */
+    }
+    if (["warm", "cool", "gray"].includes(storedTone)) setTone(storedTone);
+    toneButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setTone(btn.dataset.toneChoice));
+    });
+
+    /* theme */
     const themeToggle = document.getElementById("themeToggle");
     const themeLabel = document.getElementById("themeLabel");
 

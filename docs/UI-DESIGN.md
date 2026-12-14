@@ -2,7 +2,7 @@
 
 This document describes the interface language used by JOTXT, how the design tokens map to components, and the visual assets that ship with the app. It is the practical companion to `JOTXT_Brand_Kit/guidelines/Brand-Guidelines.md`.
 
-For a static inventory of every interface element, open [`ui-preview.html`](ui-preview.html) in a browser. It links the same stylesheets and assets, switches between light and dark themes, and works directly from disk without a server.
+For a static inventory of every interface element, open [`ui-preview.html`](ui-preview.html) in a browser. It links the same stylesheets and assets, switches between light and dark themes across the warm, cool, and grayscale palettes, and works directly from disk without a server.
 
 ---
 
