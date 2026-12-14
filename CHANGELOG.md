@@ -38,6 +38,10 @@ when a release spans the two repositories.
 - The static interface preview now has a Warm/Cool/Gray switcher in its top bar and a palette specimen section that renders the same workspace fragment in light and dark for all three palettes.
 - Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.4`.
 
+### Companion extension
+
+- JOTXT Web Clipper now supports Firefox alongside Chrome and Edge: promise-based `browser.*` API compatibility, a Firefox MV3 event-page background, a cross-browser root manifest with a Gecko ID, and browser-specific Chrome/Firefox packaging ZIPs.
+
 ## 0.0.3 — 2026-12-14
 
 ### Appearance and preferences

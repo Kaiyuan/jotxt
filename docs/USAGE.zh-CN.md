@@ -70,7 +70,7 @@
 
 ## 2. 浏览器扩展（JOTXT Web Clipper）
 
-JOTXT Web Clipper 是面向 Chrome 和 Edge（以及同类 Chromium 浏览器）的 Manifest V3 扩展，可以把正在阅读的网页或选中的一段文字保存为 JOTXT 原生笔记块。
+JOTXT Web Clipper 是面向 Chrome、Edge（以及同类 Chromium 浏览器）和 Firefox 的 Manifest V3 扩展，可以把正在阅读的网页或选中的一段文字保存为 JOTXT 原生笔记块。
 
 ### 安装
 
@@ -79,7 +79,13 @@ JOTXT Web Clipper 是面向 Chrome 和 Edge（以及同类 Chromium 浏览器）
 1. 打开 [Chrome 扩展商店中的 JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)，点击 **Add to Chrome（添加至 Chrome）**（Edge 也支持安装 Chrome 扩展）。
 2. 将 **JOTXT Web Clipper** 固定到工具栏。
 
-使用源码安装（可选，适合开发调试）：
+Firefox 安装方式：
+
+1. 在 Firefox 中打开 `about:debugging#/runtime/this-firefox`。
+2. 点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。
+3. 临时附加组件会在 Firefox 重启后移除。需要长期安装时，在扩展仓库运行 `tools/sign-extension.sh --zip-only` 生成 `dist/jotxt-extension-0.0.2-firefox.zip`，提交到 Firefox Add-ons（AMO）签名后安装。
+
+Chrome / Edge 源码安装（可选，适合开发调试）：
 
 1. 克隆或下载 [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)。
 2. 打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**。

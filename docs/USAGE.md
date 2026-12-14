@@ -112,9 +112,9 @@ the notes updated that day and open one directly.
 
 ## 2. Browser extension (JOTXT Web Clipper)
 
-The JOTXT Web Clipper is a Manifest V3 extension for Chrome and Edge (also
-compatible with Chromium browsers) that saves the page you are reading, or just a
-selected passage, into your JOTXT workspace as native note blocks.
+The JOTXT Web Clipper is a Manifest V3 extension for Chrome, Edge (also
+compatible with Chromium browsers), and Firefox that saves the page you are
+reading, or just a selected passage, into your JOTXT workspace as native note blocks.
 
 ### Install
 
@@ -124,7 +124,17 @@ The recommended way is the Chrome Web Store:
    **Add to Chrome** (Edge also supports Chrome extensions).
 2. Pin **JOTXT Web Clipper** to the toolbar.
 
-For a source install (optional, for development):
+For Firefox:
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Choose **Load Temporary Add-on** and select `manifest.json` in the
+   `jotxt-extension/` folder.
+3. Temporary add-ons stay until Firefox restarts. For a persistent install, run
+   `tools/sign-extension.sh --zip-only` in the extension repository to build
+   `dist/jotxt-extension-0.0.2-firefox.zip`, then submit it to Firefox Add-ons
+   (AMO) for signing.
+
+For a Chrome/Edge source install (optional, for development):
 
 1. Clone or download
    [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension).
