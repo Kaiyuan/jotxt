@@ -600,6 +600,7 @@ html[data-theme="dark"] .callout {
 .code-card__lang {
   appearance: none;
   -webkit-appearance: none;
+  width: 8.5rem;
   max-width: 8.5rem;
   height: 1.4rem;
   padding: 0 0.15rem;
@@ -610,6 +611,7 @@ html[data-theme="dark"] .callout {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 

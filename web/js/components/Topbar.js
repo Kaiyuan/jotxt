@@ -46,6 +46,8 @@ export default {
         }
         case "files":
           return t("sidebar.files");
+        case "stats":
+          return t("sidebar.stats");
         case "templates":
           return t("sidebar.templates");
         case "trash":

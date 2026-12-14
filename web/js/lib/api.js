@@ -93,6 +93,7 @@ export const api = {
   changePassword: (payload) => request("/me/password", { method: "POST", body: payload }),
   getPreferences: () => request("/me/preferences"),
   savePreferences: (preferences) => request("/me/preferences", { method: "PUT", body: preferences }),
+  stats: () => request("/me/stats"),
   files: () => request("/me/files"),
   cleanupFiles: () => request("/me/files/cleanup", { method: "POST" }),
   exportNotesUrl: () => `${BASE}/me/export`,

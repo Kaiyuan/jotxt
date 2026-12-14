@@ -36,6 +36,7 @@ export default {
     const placeholder = computed(() => placeholderFor(props.block.type, props.index));
     const isChecked = computed(() => Boolean(props.block.checked));
     const language = computed(() => props.block.props?.language || "text");
+    const langInputEl = ref(null);
     const composingCode = ref(false);
     const languageOptions = computed(() => {
       const list = CODE_LANGUAGES.map((item) =>
@@ -46,6 +47,20 @@ export default {
         list.push({ id: current, label: current });
       }
       return list;
+    });
+
+    function languageLabel(value) {
+      const current = String(value || "").trim();
+      const found = languageOptions.value.find(
+        (item) => item.id.toLowerCase() === current.toLowerCase()
+      );
+      return found ? found.label : current;
+    }
+
+    const langDraft = ref(languageLabel(language.value));
+
+    watch(language, (value) => {
+      if (document.activeElement !== langInputEl.value) langDraft.value = languageLabel(value);
     });
     const calloutTitle = computed(() => props.block.props?.title || t("blocks.note"));
     const mediaSrc = computed(() => props.block.props?.src || "");
@@ -405,8 +420,25 @@ export default {
       toast(ok ? t("toast.snippetCopied") : t("toast.snippetCopyFailed"), { type: ok ? "success" : "error", timeout: 1600 });
     }
 
-    function changeLanguage(event) {
-      emit("props", { language: event.target.value });
+    function changeLanguage() {
+      const raw = langDraft.value.trim();
+      if (!raw) {
+        langDraft.value = languageLabel("text");
+        emit("props", { language: "text" });
+        return;
+      }
+      const found = languageOptions.value.find(
+        (item) =>
+          item.label.toLowerCase() === raw.toLowerCase() ||
+          item.id.toLowerCase() === raw.toLowerCase()
+      );
+      const id = found ? found.id : raw;
+      langDraft.value = languageLabel(id);
+      if (id !== language.value) emit("props", { language: id });
+    }
+
+    function onLanguageInput(event) {
+      langDraft.value = event.target.value;
     }
 
     function onDragStart(event) {
@@ -426,6 +458,10 @@ export default {
       isChecked,
       language,
       languageOptions,
+      langDraft,
+      langInputEl,
+      changeLanguage,
+      onLanguageInput,
       calloutTitle,
       captionEl,
       clipCaptionEl,
@@ -594,14 +630,23 @@ export default {
         <div class="code-card__head">
           <span class="code-card__dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <label class="code-card__lang-picker">
-            <select
+            <input
+              ref="langInputEl"
               class="code-card__lang"
-              :value="language"
+              :value="langDraft"
+              :list="'code-langs-' + block.id"
               :aria-label="t('blocks.codeLanguage')"
-              @change="changeLanguage"
+              :placeholder="t('blocks.codeLanguage')"
+              maxlength="32"
+              autocomplete="off"
+              spellcheck="false"
+              @input="onLanguageInput"
+              @keydown.enter.prevent="$event.target.blur()"
+              @blur="changeLanguage"
             >
-              <option v-for="item in languageOptions" :key="item.id" :value="item.id">{{ item.label }}</option>
-            </select>
+            <datalist :id="'code-langs-' + block.id">
+              <option v-for="item in languageOptions" :key="item.id" :value="item.label"></option>
+            </datalist>
             <AppIcon name="chevron-down" :size="10" />
           </label>
           <button class="code-card__copy" type="button" @click="copyCode">

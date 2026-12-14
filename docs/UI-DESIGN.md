@@ -172,11 +172,11 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - Brand lockup: symbol tile + `JOTXT` wordmark + “QUICK NOTES · SELF-HOSTED”.
 - Search field doubles as the command palette trigger (`⌘K`).
 - Primary **New page** button in charcoal, full width.
-- Navigation: Home, Daily Jots, Templates, Trash, and Admin for administrators.
+- Navigation: Home, Daily Jots, Statistics, Templates, Files, Trash, and Admin for administrators.
 - **Pages** tree with folders: collapsible folder rows, page counts, inline folder creation, rename/delete actions, and drag-and-drop of pages into folders or Unfiled. A single click expands or collapses a folder; a double click opens its note browser in the right pane.
-- Navigation also includes a **Files** destination for the account storage manager and file picker.
+- Navigation also includes a **Statistics** destination with metrics, charts, a calendar agenda, and a heatmap, plus a **Files** destination for the account storage manager and file picker in grid or list view.
 - **Pages** rows keep ordered recency, pin marker, page icon, and pin action on hover.
-- Footer: a compact signed-in user row with sign-out, then a GitHub repository link, the version number, and the settings button. Server engine, database, page/word counts, and sync details live in Settings → Workspace, so the sidebar footer stays short.
+- Footer: a compact signed-in user row with sign-out, then a GitHub repository link labelled with the version number, and the settings button. Server engine, database, page/word counts, and sync details live in Settings → Workspace, so the sidebar footer stays short.
 - Active page uses a beige tint plus a 2px charcoal edge marker, not a heavy fill.
 
 ### 4.1a Folder view

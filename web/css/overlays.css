@@ -837,6 +837,44 @@ html[data-theme="dark"] .settings-result.is-error {
   gap: 0.5rem;
 }
 
+.settings-files__views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-right: auto;
+  padding: 0.12rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.settings-files__view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: var(--faint);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.settings-files__view:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.settings-files__view.is-active {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
 .settings-files {
   display: flex;
   flex-direction: column;
@@ -952,6 +990,83 @@ html[data-theme="dark"] .settings-result.is-error {
   text-transform: uppercase;
   color: var(--danger);
   background: var(--danger-soft);
+}
+
+.settings-files--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.7rem;
+}
+
+.settings-file--card {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  min-width: 0;
+}
+
+.settings-file__thumb {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  color: var(--faint);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.settings-file__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-file__thumb--file {
+  color: var(--muted);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--surface-subtle);
+}
+
+.settings-file__ext {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+.settings-file__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.settings-file__card-note {
+  overflow: hidden;
+  font-size: 0.57rem;
+  color: var(--faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-file--card .settings-file__badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 520px) {
+  .settings-files--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .ai-modal {

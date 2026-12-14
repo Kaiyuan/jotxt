@@ -276,6 +276,10 @@ export default {
           <span class="nav-item__label">{{ t('sidebar.daily') }}</span>
           <span class="nav-item__badge" v-if="dailyId">{{ t('sidebar.today') }}</span>
         </button>
+        <button class="nav-item" :class="{ 'is-active': router.state.name === 'stats' }" type="button" @click="go('/stats')">
+          <AppIcon name="bar-chart" :size="16" />
+          <span class="nav-item__label">{{ t('sidebar.stats') }}</span>
+        </button>
         <button class="nav-item" :class="{ 'is-active': router.state.name === 'templates' }" type="button" @click="go('/templates')">
           <AppIcon name="layout-template" :size="16" />
           <span class="nav-item__label">{{ t('sidebar.templates') }}</span>
@@ -402,9 +406,8 @@ export default {
         :aria-label="t('sidebar.github')"
       >
         <AppIcon name="github" :size="13" />
-        <span>GitHub</span>
+        <span class="version">v{{ state.meta.version }}</span>
       </a>
-      <span class="version">v{{ state.meta.version }}</span>
       <button class="icon-btn" type="button" :title="t('sidebar.settings')" @click="settings">
         <AppIcon name="settings" :size="15" />
       </button>

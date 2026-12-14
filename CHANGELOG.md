@@ -31,9 +31,12 @@ when a release spans the two repositories.
   plus a new-note action that preselects that folder.
 - Added a Grid/List switch to the folder view. The choice is remembered in the
   browser, and list mode shows a compact thumbnail, title, tags, and update time.
-- Simplified the sidebar footer to a compact user row, a GitHub repository link,
-  the version number, and settings. Engine, database, page/word counts, and sync
-  details moved to Settings → Workspace.
+- Simplified the sidebar footer to a compact user row, a GitHub repository link
+  labelled with the version number, and settings. Engine, database, page/word
+  counts, and sync details moved to Settings → Workspace.
+- Added a **Statistics** page in the sidebar with at-a-glance page, word,
+  block, and streak metrics, a words chart, tag distribution, a month calendar
+  with a daily agenda, and a sixteen-week activity heatmap.
 - Removed the duplicate settings button from the top-right of the top bar; the
   sidebar settings button is now the single entry point.
 - The **Jump back in** cards on Home now use the same cover-first rhythm as the
@@ -62,6 +65,9 @@ when a release spans the two repositories.
   public notes. Supported formats include JavaScript, TypeScript, Python, Go,
   Java, C, C++, C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown, plus plain
   text.
+- The language picker is now editable, so code blocks can use any custom
+  language name beyond the presets. Unknown languages keep the entered value
+  and render with plain highlighting.
 - Comments, strings, numbers, keywords, types, functions, tags, attributes, and
   variables use distinct palette-aware colours, with darker token colours on
   light public pages.
@@ -93,6 +99,9 @@ when a release spans the two repositories.
   (or Trash/template) that uses it. Files used by no note are marked unused and
   can be deleted in one confirmed action. Deletion is permanent and cannot be
   undone.
+- Added a thumbnail grid view to the file manager alongside the list view, with
+  image previews, type labels for other files, size, usage, and note
+  references. The chosen layout is remembered in the browser.
 - Added **Insert file** to the editor toolbar. It opens a searchable picker of
   files already stored on the account; images and videos are inserted as media
   blocks, other files as links.

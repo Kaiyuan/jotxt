@@ -6,6 +6,15 @@ import { t } from "../lib/i18n.js";
 import { formatBytes, formatRelative } from "../lib/format.js";
 
 const IMAGE_NAME = /\.(png|jpe?g|webp|gif)$/i;
+const VIEW_STORAGE_KEY = "jotxt-file-view";
+
+function readStoredView() {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY);
+  } catch (err) {
+    return null;
+  }
+}
 
 export default {
   name: "FileManager",
@@ -15,6 +24,7 @@ export default {
     const summary = ref({ totalCount: 0, unusedCount: 0, totalSize: 0, unusedSize: 0 });
     const loading = ref(true);
     const busy = ref(false);
+    const viewMode = ref(readStoredView() === "list" ? "list" : "grid");
 
     const unusedText = computed(() =>
       t("settings.files.cleanupMessage", {
@@ -43,6 +53,20 @@ export default {
 
     function isImage(file) {
       return IMAGE_NAME.test(file.name || "");
+    }
+
+    function fileExt(name) {
+      const match = String(name || "").match(/\.([a-z0-9]+)$/i);
+      return match ? match[1].toUpperCase() : "FILE";
+    }
+
+    function setView(mode) {
+      viewMode.value = mode;
+      try {
+        localStorage.setItem(VIEW_STORAGE_KEY, mode);
+      } catch (err) {
+        /* storage may be unavailable */
+      }
     }
 
     function noteLabel(note) {
@@ -89,9 +113,12 @@ export default {
       summary,
       loading,
       busy,
+      viewMode,
       load,
       cleanup,
       isImage,
+      fileExt,
+      setView,
       noteLabel,
       formatBytes,
       formatRelative,
@@ -116,6 +143,28 @@ export default {
     </div>
 
     <div class="settings-files__actions">
+      <div class="settings-files__views" role="group" :aria-label="t('settings.files.layout')">
+        <button
+          class="settings-files__view"
+          :class="{ 'is-active': viewMode === 'grid' }"
+          type="button"
+          :title="t('common.grid')"
+          :aria-pressed="viewMode === 'grid' ? 'true' : 'false'"
+          @click="setView('grid')"
+        >
+          <AppIcon name="layout-grid" :size="13" />
+        </button>
+        <button
+          class="settings-files__view"
+          :class="{ 'is-active': viewMode === 'list' }"
+          type="button"
+          :title="t('common.list')"
+          :aria-pressed="viewMode === 'list' ? 'true' : 'false'"
+          @click="setView('list')"
+        >
+          <AppIcon name="list" :size="13" />
+        </button>
+      </div>
       <button class="btn btn--sm" type="button" :disabled="loading" @click="load">
         <AppIcon name="refresh" :size="12" /> {{ t('settings.files.refresh') }}
       </button>
@@ -131,6 +180,37 @@ export default {
 
     <div v-if="loading" class="settings-note">{{ t('settings.common.loading') }}</div>
     <div v-else-if="!files.length" class="settings-note">{{ t('settings.files.empty') }}</div>
+    <div v-else-if="viewMode === 'grid'" class="settings-files settings-files--grid">
+      <article v-for="file in files" :key="file.name" class="settings-file settings-file--card" :class="{ 'is-unused': !file.used }">
+        <a
+          class="settings-file__thumb"
+          :class="{ 'settings-file__thumb--file': !isImage(file) }"
+          :href="file.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          :title="file.name"
+        >
+          <img v-if="isImage(file)" :src="file.url" alt="" loading="lazy">
+          <template v-else>
+            <AppIcon name="file-text" :size="22" />
+            <span class="settings-file__ext">{{ fileExt(file.name) }}</span>
+          </template>
+        </a>
+        <div class="settings-file__card-body">
+          <div class="settings-file__name" :title="file.name">{{ file.name }}</div>
+          <div class="settings-file__meta">{{ formatBytes(file.size) }} · {{ formatRelative(file.modified) }}</div>
+          <div class="settings-file__card-note" :title="(file.notes || []).map(noteLabel).join(', ')">
+            <template v-if="file.notes && file.notes.length">
+              {{ t('settings.files.usedBy') }} {{ file.notes.length }}
+            </template>
+            <template v-else>{{ t('settings.files.noNote') }}</template>
+          </div>
+        </div>
+        <span v-if="!file.used" class="settings-file__badge is-unused">
+          {{ t('settings.files.unusedBadge') }}
+        </span>
+      </article>
+    </div>
     <div v-else class="settings-files">
       <div v-for="file in files" :key="file.name" class="settings-file" :class="{ 'is-unused': !file.used }">
         <div class="settings-file__preview">

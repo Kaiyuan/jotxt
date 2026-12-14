@@ -2809,6 +2809,142 @@ html[data-theme="dark"] .folder-row.is-active::before {
   }
 }
 
+/* ---------------------------------------------------------------- stats view */
+.stats-view {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+.stats-view__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3.1rem 2.8rem 6rem;
+}
+
+.stats-view__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.stats-view__title-row h1 {
+  font-size: 2rem;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.stats-view__desc {
+  max-width: 640px;
+  margin: 0.55rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.stats-label {
+  margin: 1.5rem 0 0.55rem;
+  font-size: 0.58rem;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.stats-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.stats-calendar,
+.stats-activity {
+  margin-top: 0.9rem;
+}
+
+.stats-loading,
+.stats-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+  padding: 1.1rem 1.2rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.stats-empty-inline {
+  margin-top: 0.9rem;
+  padding: 0.9rem 0;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: var(--faint);
+  text-align: center;
+}
+
+.stats-note {
+  margin-top: 1.2rem;
+  font-size: 0.66rem;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+.agenda__item--button {
+  width: 100%;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.agenda__item--button:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.agenda__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stats-view .heatmap__cell.is-future {
+  opacity: 0.3;
+}
+
+@media (max-width: 900px) {
+  .stats-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-view__title-row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 800px) {
+  .stats-view__inner {
+    padding: 2rem 1.2rem 4rem;
+  }
+
+  .stats-view__title-row h1 {
+    font-size: 1.6rem;
+  }
+}
+
 /* ---------------------------------------------------------------- files view */
 .files-view {
   min-height: 100%;
