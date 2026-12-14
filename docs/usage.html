@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="usage.metaTitle">User Guide · JOTXT</title>
+  <meta name="description" data-i18n-content="usage.metaDesc" content="How to use JOTXT: workspace basics, the browser extension, API automation, and iOS Shortcuts quick capture, with screenshots.">
+  <link rel="canonical" href="https://kaiyuan.github.io/jotxt/usage.html">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" id="theme-color" content="#F5F3EF">
+  <meta name="color-scheme" content="light dark">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" data-i18n-content="usage.metaTitle" content="User Guide · JOTXT">
+  <meta property="og:description" data-i18n-content="usage.metaDesc" content="How to use JOTXT: workspace basics, the browser extension, API automation, and iOS Shortcuts quick capture, with screenshots.">
+  <meta property="og:url" content="https://kaiyuan.github.io/jotxt/usage.html">
+  <meta property="og:image" content="https://kaiyuan.github.io/jotxt/assets/icons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="JOTXT">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" data-i18n-content="usage.metaTitle" content="User Guide · JOTXT">
+  <meta name="twitter:description" data-i18n-content="usage.metaDesc" content="How to use JOTXT: workspace basics, the browser extension, API automation, and iOS Shortcuts quick capture, with screenshots.">
+  <meta name="twitter:image" content="https://kaiyuan.github.io/jotxt/assets/icons/og-image.png">
+
+  <script>
+    (function () {
+      try {
+        var key = "jotxt-site-theme";
+        var stored = localStorage.getItem(key);
+        var theme = stored === "dark" || stored === "light"
+          ? stored
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById("theme-color");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#F5F3EF");
+      } catch (err) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/usage.css">
+  <noscript>
+    <style>
+      .nav-toggle, .theme-toggle, .lang-switch { display: none !important; }
+      .site-links { position: static !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap; margin-left: auto; padding: 0; background: transparent; border: 0; box-shadow: none; }
+    </style>
+  </noscript>
+  <script src="assets/site-i18n.js"></script>
+</head>
+<body class="site usage-site">
+  <a class="skip-link" href="#main" data-i18n="site.skip">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="shell site-nav__inner">
+      <a class="site-brand" href="./" data-i18n-aria-label="brand.aria" aria-label="JOTXT home">
+        <span class="site-brand__icon">
+          <img class="only-light" src="assets/icons/jotxt-icon-charcoal-120.png" alt="" width="120" height="120">
+          <img class="only-dark" src="assets/icons/jotxt-icon-ivory-120.png" alt="" width="120" height="120">
+        </span>
+        <span class="site-brand__copy">
+          <strong>JOTXT</strong>
+          <span data-i18n="brand.sub">Just jot it down</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-i18n-aria-label="a11y.menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="site-links">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+
+      <nav class="site-links" id="site-links" data-i18n-aria-label="a11y.primary" aria-label="Primary">
+        <a href="./#features" data-i18n="nav.features">Features</a>
+        <a href="usage.html" aria-current="page" data-i18n="nav.guide">Guide</a>
+        <a href="./#templates" data-i18n="nav.templates">Templates</a>
+        <a href="./#screens" data-i18n="nav.screens">Screens</a>
+        <a href="./#deploy" data-i18n="nav.deploy">Deploy</a>
+        <a href="./ui-preview.html" data-i18n="nav.preview">UI preview</a>
+        <label class="lang-switch" data-i18n-title="a11y.language" title="Language">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+          </svg>
+          <select class="lang-select" data-lang-select data-i18n-aria-label="a11y.language" aria-label="Language">
+            <option value="en" lang="en">English</option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+            <option value="zh-TW" lang="zh-TW">繁體中文</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="ko" lang="ko">한국어</option>
+          </select>
+        </label>
+        <a class="nav-github" href="https://github.com/Kaiyuan/jotxt" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3 2.7 5.4 6 .9-4.35 4.25 1.03 6L12 16.72 6.62 19.55l1.03-6L3.3 9.3l6-.9L12 3Z"/>
+          </svg>
+          GitHub
+        </a>
+        <button class="theme-toggle" type="button" data-theme-toggle data-i18n-aria-label="a11y.themeDark" data-i18n-title="a11y.themeDark" aria-label="Switch to dark mode">
+          <svg class="moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+          </svg>
+          <svg class="sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.6"/>
+            <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> <span data-i18n="usage.eyebrow">User guide</span></p>
+        <h1 data-i18n-html="usage.heroTitle">How to use <em>JOTXT</em>.</h1>
+        <p class="doc-hero__lede" data-i18n="usage.heroLede">A visual guide to everyday notes, the browser extension, API automation, and one-tap web capture from iPhone and iPad.</p>
+        <ul class="doc-hero__chips" data-i18n-aria-label="usage.chipsAria" aria-label="Guide topics">
+          <li data-i18n="usage.chipBasics">Workspace basics</li>
+          <li data-i18n="usage.chipExtension">Browser extension</li>
+          <li data-i18n="usage.chipApi">API applications</li>
+          <li data-i18n="usage.chipIos">iOS Shortcuts</li>
+        </ul>
+        <figure class="doc-hero__shot">
+          <img src="screenshots/usage-workspace.png" width="1440" height="900" alt="JOTXT workspace home" data-i18n-alt="usage.heroShotAlt">
+        </figure>
+      </div>
+    </section>
+
+    <div class="shell doc-layout">
+      <aside class="doc-toc" aria-label="On this page">
+        <div class="doc-toc__card">
+          <h2 data-i18n="usage.tocTitle">On this page</h2>
+          <nav>
+            <a href="#workspace" data-i18n="usage.secWorkspace">1 · Workspace basics</a>
+            <a href="#files" data-i18n="usage.secFiles">2 · Files and statistics</a>
+            <a href="#extension" data-i18n="usage.secExtension">3 · Browser extension</a>
+            <a href="#api" data-i18n="usage.secApi">4 · API keys and applications</a>
+            <a href="#ios" data-i18n="usage.tocIos">5 · iOS quick capture</a>
+            <a href="#shortcuts" data-i18n="usage.secShortcuts">6 · Keyboard shortcuts</a>
+            <a href="#security" data-i18n="usage.secSecurity">7 · Security and more docs</a>
+          </nav>
+          <div class="doc-toc__links">
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/USAGE.md" target="_blank" rel="noopener noreferrer" data-i18n="usage.tocMarkdown">Markdown guide (English)</a>
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/USAGE.zh-CN.md" target="_blank" rel="noopener noreferrer" data-i18n="usage.tocMarkdownZh">Markdown guide (简体中文)</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="doc-content">
+        <section class="doc-section" id="workspace">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerBasics">Start here</p>
+            <h2 data-i18n="usage.secWorkspace">1 · Workspace basics</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.basicsIntro">
+            <p>On a fresh installation the first visitor creates the administrator account. <strong>New page</strong> (<code>⌘N</code> / <code>Ctrl+N</code>) opens the template picker or a blank note. Your theme, palette, interface language, page width, and text size are saved to the account and stay in sync across devices.</p>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.basicsList">
+            <ul>
+              <li><strong>Write with blocks:</strong> text, headings, to-dos, lists, quotes, callouts, code, dividers, images, video, web clips, and tables. Type <code>/</code> for the slash menu, or use Markdown shortcuts and inline formatting.</li>
+              <li><strong>Code blocks:</strong> choose a preset language or type any custom language name. Presets get live syntax highlighting; unknown names are preserved and shown as plain text.</li>
+              <li><strong>Organize:</strong> add tags, file notes into sidebar folders, search titles and block text with <code>⌘K</code> / <code>Ctrl+K</code>, restore notes from Trash, and save reusable templates.</li>
+              <li><strong>Move faster:</strong> drag blocks by their handle, select across blocks to copy, cut, delete, or replace text, paste Markdown or HTML articles as native blocks, and publish notes at <code>/u/{username}/{slug}</code> when you choose.</li>
+            </ul>
+          </div>
+          <figure class="doc-figure">
+            <img src="screenshots/usage-editor.png" width="1440" height="900" loading="lazy" alt="JOTXT editor with a cover image, tags, code block, and tasks" data-i18n-alt="usage.editorCap">
+            <figcaption data-i18n="usage.editorCap">Editor with a cover image, tags, code block, and tasks</figcaption>
+          </figure>
+          <div class="doc-callout" data-i18n-html="usage.basicsTip">
+            <p><strong>Tip:</strong> JOTXT is an installable PWA. Use <strong>Add to Home Screen</strong> in Safari or Chrome for a standalone app; mobile dark mode uses a true-black OLED palette. Account settings also export every note as a Markdown ZIP with a lossless <code>jotxt.notes</code> manifest.</p>
+          </div>
+        </section>
+
+        <section class="doc-section" id="files">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerStorage">Storage &amp; insights</p>
+            <h2 data-i18n="usage.secFiles">2 · Files and statistics</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.filesList">
+            <ul>
+              <li><strong>Files:</strong> the sidebar <strong>Files</strong> view lists every stored image and attachment in a thumbnail <em>Grid</em> or compact <em>List</em>; the layout choice is remembered per browser. Each card shows size, usage, and note references, and unused files can be removed in one confirmed action.</li>
+              <li><strong>Attachments:</strong> upload images from the editor or choose <strong>Insert file</strong> to reuse stored files. Moving a note to Trash keeps its files; permanent deletion can optionally remove files used only by that note, while shared files are always kept.</li>
+              <li><strong>Statistics:</strong> open <strong>Statistics</strong> for page, word, block, and writing-streak metrics, a words chart, tag distribution, a month calendar with a daily agenda, and a sixteen-week activity heatmap. Click a calendar day to open the notes updated that day.</li>
+            </ul>
+          </div>
+          <div class="doc-grid-2">
+            <figure class="doc-figure">
+              <img src="screenshots/usage-files.png" width="1440" height="900" loading="lazy" alt="Files view with grid thumbnails and unused badge" data-i18n-alt="usage.filesCap">
+              <figcaption data-i18n="usage.filesCap">Files thumbnail grid with usage badges</figcaption>
+            </figure>
+            <figure class="doc-figure">
+              <img src="screenshots/usage-stats.png" width="1440" height="900" loading="lazy" alt="Statistics page with metrics, charts, calendar, and heatmap" data-i18n-alt="usage.statsCap">
+              <figcaption data-i18n="usage.statsCap">Statistics with metrics, charts, calendar, and activity map</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="doc-section" id="extension">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerClipper">Web Clipper</p>
+            <h2 data-i18n="usage.secExtension">3 · Browser extension</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.extIntro">
+            <p>The <strong>JOTXT Web Clipper</strong> is a Manifest V3 extension for Chrome and Edge (and other Chromium browsers). It saves the page you are reading, or just a selected passage, into JOTXT as native note blocks with an automatic <code>Source:</code> link.</p>
+          </div>
+          <h3 data-i18n="usage.extInstallTitle">Install the clipper</h3>
+          <div class="doc-prose" data-i18n-html="usage.extInstall">
+            <ol>
+              <li>Get the extension from <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Kaiyuan/jotxt-extension</a> (clone or download the repository), or install a packaged release if one is available for your browser.</li>
+              <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+              <li>Choose <strong>Load unpacked</strong> and select the <code>jotxt-extension/</code> folder.</li>
+              <li>Pin <strong>JOTXT Web Clipper</strong> to the toolbar.</li>
+            </ol>
+          </div>
+          <h3 data-i18n="usage.extKeyTitle">Create an API key</h3>
+          <div class="doc-prose" data-i18n-html="usage.extKey">
+            <p>In JOTXT open <strong>Settings → API</strong>, name the key (for example <code>web-clipper</code>), choose <strong>Generate key</strong>, and copy it immediately — the full key is shown only once. Use a separate key for each device or client so you can revoke one without affecting the others.</p>
+          </div>
+          <figure class="doc-figure">
+            <img src="screenshots/usage-settings-api.png" width="1440" height="900" loading="lazy" alt="Settings API tab with generated key list" data-i18n-alt="usage.apiKeyCap">
+            <figcaption data-i18n="usage.apiKeyCap">Settings → API: generate, list, and revoke keys</figcaption>
+          </figure>
+          <h3 data-i18n="usage.extConfigTitle">Configure the extension</h3>
+          <div class="doc-prose" data-i18n-html="usage.extConfigIntro">
+            <p>Open the extension options page (the gear in the popup, or <em>Details → Extension options</em>), fill in the fields below, choose <strong>Save settings</strong>, and press <strong>Test connection</strong> (which calls <code>GET /api/extension/v1/me</code>).</p>
+          </div>
+          <figure class="doc-figure doc-figure--narrow">
+            <img src="screenshots/usage-extension-options.png" width="980" height="880" loading="lazy" alt="JOTXT Web Clipper settings page" data-i18n-alt="usage.extOptionsCap">
+            <figcaption data-i18n="usage.extOptionsCap">Web Clipper settings: Service URL, optional label, API key, and language</figcaption>
+          </figure>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="usage.fieldName">Field</th>
+                  <th data-i18n="usage.fieldValue">What to enter</th>
+                </tr>
+              </thead>
+              <tbody data-i18n-html="usage.extConfigRows">
+                <tr><th><code>Service URL</code></th><td>Base URL of your JOTXT server, e.g. <code>https://notes.example.com</code> or <code>http://localhost:58680</code>. A trailing slash is removed automatically.</td></tr>
+                <tr><th><code>Username</code> (optional)</th><td>A local display label only; it is never sent to the server.</td></tr>
+                <tr><th><code>API key</code></th><td>The key from <strong>Settings → API</strong>, sent as <code>Authorization: Bearer &lt;key&gt;</code>.</td></tr>
+                <tr><th><code>Language</code></th><td>English, Simplified Chinese, Traditional Chinese, Japanese, or Korean. Stored locally in the extension.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 data-i18n="usage.extClipTitle">Clip a page or selection</h3>
+          <div class="doc-prose" data-i18n-html="usage.extClip">
+            <ol>
+              <li>Click the toolbar icon. The title is prefilled from the tab and the content field is prefilled with the page's main content (capped at 20,000 characters).</li>
+              <li>Switch between <strong>Main content</strong> and <strong>Selection</strong> with the segmented control. Selection mode is disabled when nothing is selected on the page.</li>
+              <li>Keep <strong>Convert to note blocks</strong> on to turn headings, paragraphs, lists, quotes, code, dividers, tables, images, and video into editable blocks. The extension downloads accessible media into your JOTXT data folder; media that cannot be fetched (hotlink protection or over 24 MB) stays as a link.</li>
+              <li>Optionally edit the title, text, comma-separated <strong>Tags</strong> (default <code>web-clip</code>), or choose a <strong>Folder</strong>. Editing the text switches conversion off and saves plain text instead.</li>
+              <li>Choose <strong>Save to JOTXT</strong>, or press <code>Ctrl</code>/<code>Cmd</code> + <code>Enter</code>. You can also right-click a page or selection and choose <strong>Save main content to JOTXT</strong> or <strong>Save selection to JOTXT</strong>.</li>
+            </ol>
+          </div>
+          <div class="doc-grid-2 doc-grid-2--ext">
+            <figure class="doc-figure doc-figure--popup">
+              <img src="screenshots/usage-extension-popup.png" width="430" height="770" loading="lazy" alt="JOTXT Web Clipper popup in main content mode" data-i18n-alt="usage.extPopupCap">
+              <figcaption data-i18n="usage.extPopupCap">Popup · Main content mode</figcaption>
+            </figure>
+            <figure class="doc-figure doc-figure--popup">
+              <img src="screenshots/usage-extension-selection.png" width="378" height="770" loading="lazy" alt="JOTXT Web Clipper popup in selection mode" data-i18n-alt="usage.extSelectionCap">
+              <figcaption data-i18n="usage.extSelectionCap">Popup · Selection mode</figcaption>
+            </figure>
+          </div>
+          <div class="doc-callout" data-i18n-html="usage.extPrivacy">
+            <p><strong>Private by design:</strong> the extension only contacts the Service URL you configure. It has no analytics, remote code, CDN assets, or cookies, and keeps its settings in <code>chrome.storage.local</code>. The API key lives in your browser profile — treat it as sensitive and revoke keys you no longer use.</p>
+          </div>
+          <details class="doc-more">
+            <summary data-i18n="usage.extTroubleTitle">Extension troubleshooting</summary>
+            <div class="doc-prose" data-i18n-html="usage.extTroubleBody">
+              <ul>
+                <li><strong>“Could not read this page”:</strong> browser-internal pages such as <code>chrome://</code>, the extension store, or other extensions cannot be scripted. Use a regular <code>http(s)</code> page.</li>
+                <li><strong>Connection failed or HTTP 401:</strong> recheck the API key and Service URL, then use <strong>Test connection</strong>.</li>
+                <li><strong>Network error:</strong> confirm the server is reachable from the browser; behind a reverse proxy, forward the <code>Authorization</code> header and keep the CORS headers.</li>
+                <li><strong>Only the source link arrived:</strong> the extractor could not read the main content. Wait for JavaScript apps to finish loading, or select the text manually and use <strong>Selection</strong>.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <section class="doc-section" id="api">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerApi">Capture API</p>
+            <h2 data-i18n="usage.secApi">4 · API keys and applications</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.apiIntro">
+            <p>Personal API keys are for automation and capture clients. They are shown once, stored hashed on the server, revocable at any time, and scoped strictly to <code>/api/extension/v1/*</code> — they cannot call the rest of the account API. The rest of the browser API uses the signed-in session cookie plus <code>X-CSRF-Token</code>.</p>
+            <p>Send a key with either <code>Authorization: Bearer &lt;key&gt;</code> (used by the extension) or <code>X-API-Key: &lt;key&gt;</code> (convenient for Shortcuts and scripts). Extension endpoints support CORS preflight; use HTTPS outside local development.</p>
+          </div>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="usage.apiMethod">Method</th>
+                  <th data-i18n="usage.apiPath">Path</th>
+                  <th data-i18n="usage.apiPurpose">Purpose</th>
+                </tr>
+              </thead>
+              <tbody data-i18n-html="usage.apiEndpointRows">
+                <tr><td><code>GET</code></td><td><code>/api/extension/v1/me</code></td><td>Validate a key and return the account username and email.</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/extension/v1/folders</code></td><td>List folders so a client can choose a <code>folderId</code>.</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/extension/v1/capture</code></td><td>Create a note from a page, selection, plain text, or structured blocks.</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/extension/v1/media</code></td><td>Upload an image or video (multipart field <code>file</code>) and get a <code>/media/…</code> URL.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 data-i18n="usage.apiVerify">Verify a key</h3>
+          <div class="doc-code">
+            <div class="doc-code__head"><span>bash</span><button class="doc-code__copy" type="button" data-copy-code data-i18n="usage.copy">Copy</button></div>
+            <pre><code>export JOTXT_URL="https://notes.example.com"
+export JOTXT_KEY="jotxt_your_key_here"
+
+curl -sS "$JOTXT_URL/api/extension/v1/me" \
+  -H "Authorization: Bearer $JOTXT_KEY"</code></pre>
+          </div>
+          <h3 data-i18n="usage.apiFolders">List folders</h3>
+          <div class="doc-code">
+            <div class="doc-code__head"><span>bash</span><button class="doc-code__copy" type="button" data-copy-code data-i18n="usage.copy">Copy</button></div>
+            <pre><code>curl -sS "$JOTXT_URL/api/extension/v1/folders" \
+  -H "X-API-Key: $JOTXT_KEY"</code></pre>
+          </div>
+          <h3 data-i18n="usage.apiCaptureTitle">Capture a page</h3>
+          <div class="doc-prose" data-i18n-html="usage.apiCaptureNote">
+            <p>Send a <code>url</code> and/or <code>title</code> with your content. The server creates a 🔖 note with the <code>web-clip</code> tag and appends a <code>Source: &lt;url&gt;</code> block. <code>text</code> is split into paragraph blocks; <code>selection</code> takes priority and becomes a quote block. A successful call returns <code>201 Created</code> with the new page <code>id</code> and URL.</p>
+          </div>
+          <div class="doc-code">
+            <div class="doc-code__head"><span>bash</span><button class="doc-code__copy" type="button" data-copy-code data-i18n="usage.copy">Copy</button></div>
+            <pre><code>curl -sS -X POST "$JOTXT_URL/api/extension/v1/capture" \
+  -H "Authorization: Bearer $JOTXT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/articles/quiet-notes",
+    "title": "The quiet craft of taking notes",
+    "text": "First paragraph.\n\nSecond paragraph.",
+    "tags": ["reading", "web-clip"],
+    "folderId": "fold_abc123"
+  }'</code></pre>
+          </div>
+          <h3 data-i18n="usage.apiBlocksTitle">Structured blocks and media</h3>
+          <div class="doc-prose" data-i18n-html="usage.apiBlocksNote">
+            <p>Use <code>blocks</code> to build a rich note in one request. Allowed types are <code>text</code>, <code>heading1</code>–<code>heading3</code>, <code>bullet</code>, <code>numbered</code>, <code>todo</code>, <code>quote</code>, <code>callout</code>, <code>code</code>, <code>divider</code>, <code>webclip</code>, <code>image</code>, <code>video</code>, and <code>table</code>. Image and video blocks need a <code>props.src</code>.</p>
+          </div>
+          <div class="doc-code">
+            <div class="doc-code__head"><span>bash</span><button class="doc-code__copy" type="button" data-copy-code data-i18n="usage.copy">Copy</button></div>
+            <pre><code>curl -sS -X POST "$JOTXT_URL/api/extension/v1/capture" \
+  -H "X-API-Key: $JOTXT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/guide",
+    "title": "Release checklist",
+    "tags": ["work"],
+    "blocks": [
+      {"type": "heading2", "text": "Before shipping"},
+      {"type": "bullet", "text": "Run the test suite"},
+      {"type": "todo", "text": "Post the changelog", "checked": false},
+      {"type": "code", "text": "go test ./...", "props": {"language": "bash"}},
+      {"type": "quote", "text": "A good release is quiet."}
+    ]
+  }'
+
+# Upload an image or video first, then use its /media/... URL in a block
+curl -sS -X POST "$JOTXT_URL/api/extension/v1/media" \
+  -H "Authorization: Bearer $JOTXT_KEY" \
+  -F "file=@cover.png"</code></pre>
+          </div>
+          <div class="doc-callout" data-i18n-html="usage.apiLimits">
+            <p><strong>Limits and errors:</strong> JSON bodies are limited to 8 MB and media uploads to 32 MB. Text is capped at 50,000 characters, tags at 20 (30 characters each), blocks at 400 (8,000 characters each). Capture traffic has its own rate limit — on <code>429</code>, wait for <code>Retry-After</code>. Errors are JSON such as <code>{"error":"..."}</code>; common statuses are <code>400</code> invalid body/URL, <code>401</code> invalid key, <code>403</code> key used outside the extension API, and <code>415</code> unsupported media.</p>
+          </div>
+          <h3 data-i18n="usage.apiAppsTitle">Ideas for API applications</h3>
+          <div class="doc-prose" data-i18n-html="usage.apiApps">
+            <ul>
+              <li><strong>Shell scripts and cron jobs:</strong> archive links, logs, or daily digests with <code>curl</code>.</li>
+              <li><strong>RSS and newsletter automation:</strong> turn saved articles into structured notes with a small script.</li>
+              <li><strong>Desktop launchers:</strong> Raycast, Alfred, Keyboard Maestro, or a Stream Deck button posting a URL from the clipboard.</li>
+              <li><strong>Internal tools:</strong> browser clients can call the CORS-enabled extension API with a scoped key kept on the server or user device.</li>
+              <li><strong>Mobile automation:</strong> iOS Shortcuts below, or Android HTTP Shortcuts / Tasker.</li>
+            </ul>
+            <p>Never embed an API key in a public web page. Create a key per integration and revoke it from <strong>Settings → API</strong> when it is no longer needed. Full field tables and examples are in the <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/USAGE.md#3-api-keys-and-api-applications" target="_blank" rel="noopener noreferrer">Markdown user guide</a>.</p>
+          </div>
+        </section>
+
+        <section class="doc-section" id="ios">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerIos">iPhone &amp; iPad</p>
+            <h2 data-i18n="usage.secIos">5 · iOS quick capture with Shortcuts</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.iosIntro">
+            <p>Safari on iOS does not support desktop browser extensions, so the fastest way to clip a page into JOTXT is the built-in <strong>Shortcuts</strong> app. Your Shortcut appears in Safari's Share Sheet, the Shortcuts widget, Control Center (iOS 18+), the Action Button, Back Tap, or Siri. It needs a reachable JOTXT address (HTTPS recommended, or a VPN such as Tailscale) and an API key named <code>iOS Shortcut</code>.</p>
+          </div>
+          <figure class="doc-figure">
+            <img src="screenshots/usage-ios-shortcut.svg" width="1200" height="720" loading="lazy" alt="iOS Shortcuts flow: Share Sheet → Shortcut → JOTXT note" data-i18n-alt="usage.iosDiagramCap">
+            <figcaption data-i18n="usage.iosDiagramCap">Shortcut flow: Share Sheet → POST /api/extension/v1/capture → note in JOTXT</figcaption>
+          </figure>
+          <h3 data-i18n="usage.iosBuildTitle">Build the “Save to JOTXT” Shortcut</h3>
+          <div class="doc-prose" data-i18n-html="usage.iosSteps">
+            <ol>
+              <li>Open <strong>Shortcuts</strong>, tap <strong>+</strong>, and name the shortcut <strong>Save to JOTXT</strong>. Open its details (ⓘ), enable <strong>Show in Share Sheet</strong>, and allow <strong>Safari web pages</strong>, <strong>URLs</strong>, and <strong>Text</strong>.</li>
+              <li>Add <strong>Get URLs from Input</strong> with <em>Shortcut Input</em> — this becomes <code>URL</code>. Add <strong>Get Details of Safari Web Pages</strong> with <em>Shortcut Input</em> and detail <strong>Title</strong> — this becomes <code>Title</code> (skippable; JOTXT falls back to the URL host). Optionally add <strong>Get Text from Input</strong> (or <strong>Get Article from Input</strong> → <strong>Get Text from Input</strong> if your iOS version offers it) for <code>text</code>.</li>
+              <li>Add <strong>Get Contents of URL</strong>: URL <code>https://notes.example.com/api/extension/v1/capture</code>, method <code>POST</code>, header <code>X-API-Key</code> set to your key, and <strong>Request Body: JSON</strong> with the fields below. Leave <code>tags</code> out unless your iOS version supports JSON array values; JOTXT adds <code>web-clip</code> automatically.</li>
+              <li>Optionally add <strong>Get Dictionary from Input</strong> using the response, then <strong>Get Value for Key</strong> <code>url</code> and <strong>Show Notification</strong> to confirm the new note link. Save the shortcut with <strong>Done</strong>.</li>
+            </ol>
+          </div>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="usage.iosFieldKey">JSON key</th>
+                  <th data-i18n="usage.iosFieldValue">Value</th>
+                  <th data-i18n="usage.iosFieldNeed">Required</th>
+                </tr>
+              </thead>
+              <tbody data-i18n-html="usage.iosFieldRows">
+                <tr><td><code>url</code></td><td>The <code>URL</code> variable</td><td>Recommended</td></tr>
+                <tr><td><code>title</code></td><td>The <code>Title</code> variable</td><td>Optional</td></tr>
+                <tr><td><code>text</code></td><td>Article text variable</td><td>Optional</td></tr>
+                <tr><td><code>selection</code></td><td>Selected text for a selection shortcut</td><td>Optional</td></tr>
+                <tr><td><code>folderId</code></td><td>Folder ID from <code>/api/extension/v1/folders</code>, e.g. <code>fold_abc123</code></td><td>Optional</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 data-i18n="usage.iosUseTitle">Use it from Safari and everywhere else</h3>
+          <div class="doc-grid-2 doc-grid-2--ios">
+            <div class="doc-prose" data-i18n-html="usage.iosUse">
+              <ul>
+                <li>In Safari tap <strong>Share → Save to JOTXT</strong>; allow the network prompt on first use. The new note opens with <code>web-clip</code>, any folder, and a <code>Source:</code> link.</li>
+                <li><strong>Selection shortcut:</strong> create a second shortcut that sends the selected text as <code>selection</code> instead of <code>text</code>; JOTXT stores it as a quote block and keeps the source URL when present.</li>
+                <li><strong>Clipboard:</strong> add <strong>Get Clipboard</strong> at the top, pass it to <strong>Get URLs from Input</strong>, and send <code>url</code>. Run it from the Home Screen, Lock Screen widget, Control Center, Action Button, Back Tap, or Siri (“Hey Siri, Save to JOTXT”).</li>
+              </ul>
+            </div>
+            <figure class="doc-figure doc-figure--phone">
+              <img src="screenshots/usage-mobile-clip.png" width="390" height="844" loading="lazy" alt="Web-clipped note on a phone with tags and source link" data-i18n-alt="usage.mobileCap">
+              <figcaption data-i18n="usage.mobileCap">A clipped note on a phone with tags and source link</figcaption>
+            </figure>
+          </div>
+          <details class="doc-more">
+            <summary data-i18n="usage.iosTroubleTitle">Shortcuts troubleshooting</summary>
+            <div class="doc-prose" data-i18n-html="usage.iosTroubleBody">
+              <ul>
+                <li><strong>401 / invalid API key:</strong> recheck the <code>X-API-Key</code> header value and regenerate the key if it was revoked.</li>
+                <li><strong>400 “url must be an http(s) URL”:</strong> pass the actual URL from <strong>Get URLs from Input</strong>, not the whole Safari web page object.</li>
+                <li><strong>“Could not connect to the server”:</strong> make sure the server is reachable over Wi-Fi and cellular with a valid HTTPS certificate; test the address in Safari on the same device.</li>
+                <li><strong>Only title and source link saved:</strong> the text extraction action returned nothing. Add <strong>Get Text from Input</strong> / <strong>Get Article from Input</strong>, or add the text later in JOTXT.</li>
+                <li><strong>429 / “Too many requests”:</strong> capture traffic is rate-limited; wait for the <code>Retry-After</code> period and try again.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <section class="doc-section" id="shortcuts">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerShortcuts">Desktop</p>
+            <h2 data-i18n="usage.secShortcuts">6 · Keyboard shortcuts</h2>
+          </div>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="usage.shortcutKey">Shortcut</th>
+                  <th data-i18n="usage.shortcutAction">Action</th>
+                </tr>
+              </thead>
+              <tbody data-i18n-html="usage.shortcutRows">
+                <tr><td><code>⌘K</code> / <code>Ctrl+K</code></td><td>Command palette and search</td></tr>
+                <tr><td><code>⌘N</code> / <code>Ctrl+N</code></td><td>New note from a template</td></tr>
+                <tr><td><code>⌘J</code> / <code>Ctrl+J</code></td><td>Quick jot overlay</td></tr>
+                <tr><td><code>⌘S</code> / <code>Ctrl+S</code></td><td>Save now</td></tr>
+                <tr><td><code>⌘Enter</code> / <code>Ctrl+Enter</code></td><td>Toggle the current to-do; save a clip in the extension popup</td></tr>
+                <tr><td><code>⌘Z</code> / <code>Ctrl+Z</code></td><td>Undo</td></tr>
+                <tr><td><code>⌘⇧Z</code> / <code>Ctrl+Shift+Z</code></td><td>Redo</td></tr>
+                <tr><td><code>Enter</code></td><td>Split a block at the caret</td></tr>
+                <tr><td><code>Backspace</code> at block start</td><td>Merge with the previous block</td></tr>
+                <tr><td><code>Escape</code></td><td>Close menus and overlays</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.shortcutBlocks">
+            <p><strong>Block shortcuts:</strong> start a block with <code>#</code>, <code>##</code>, <code>###</code>, <code>-</code>, <code>*</code>, <code>1.</code>, <code>[]</code>, <code>[ ]</code>, <code>&gt;</code>, or code fences followed by space. The <code>/</code> menu exposes the same set plus callouts and dividers.</p>
+          </div>
+        </section>
+
+        <section class="doc-section" id="security">
+          <div class="doc-section__head">
+            <p class="doc-kicker" data-i18n="usage.kickerMore">Keep it safe</p>
+            <h2 data-i18n="usage.secSecurity">7 · Security and more docs</h2>
+          </div>
+          <div class="doc-prose" data-i18n-html="usage.security">
+            <ul>
+              <li><strong>Serve over HTTPS</strong> outside local development. API keys are bearer credentials: keep them in a password manager or device keychain, create one per device, and revoke unused keys in <strong>Settings → API</strong>.</li>
+              <li><strong>Back up the <code>data/</code> folder</strong> regularly (<code>jotxt.db</code>, <code>secret.key</code>, uploaded files, and plugins). Administrators can also download a SQLite snapshot and manage settings from <code>/admin</code>.</li>
+              <li><strong>Deployment and backups:</strong> <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">DEPLOYMENT.md</a> covers Docker Compose, systemd, reverse-proxy TLS, backups, and multi-arch builds.</li>
+              <li><strong>Extend JOTXT:</strong> <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/TEMPLATES.md" target="_blank" rel="noopener noreferrer">TEMPLATES.md</a> documents portable templates and <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/PLUGINS.md" target="_blank" rel="noopener noreferrer">PLUGINS.md</a> covers browser plugins. The full HTTP API table lives in the <a href="https://github.com/Kaiyuan/jotxt/blob/main/README.md#api" target="_blank" rel="noopener noreferrer">README</a>.</li>
+              <li><strong>Offline reading:</strong> the same guide is available as Markdown in <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/USAGE.md" target="_blank" rel="noopener noreferrer">English</a> and <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/USAGE.zh-CN.md" target="_blank" rel="noopener noreferrer">简体中文</a>.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <img src="assets/brand/jotxt-logo-horizontal.svg" alt="JOTXT" width="900" height="240" class="only-light">
+          <img src="assets/brand/jotxt-logo-horizontal-ivory.svg" alt="JOTXT" width="900" height="240" class="only-dark">
+          <p data-i18n="footer.brand">A quiet, self-hosted place for the thoughts you want to keep. Multi-user, local-first, and yours.</p>
+        </div>
+
+        <div class="footer__links">
+          <div>
+            <h3 data-i18n="footer.product">Product</h3>
+            <a href="./#features" data-i18n="footer.features">Features</a>
+            <a href="./#templates" data-i18n="footer.templates">Templates</a>
+            <a href="./#screens" data-i18n="footer.screenshots">Screenshots</a>
+            <a href="./#deploy" data-i18n="footer.deploy">Deploy</a>
+          </div>
+          <div>
+            <h3 data-i18n="footer.docs">Docs</h3>
+            <a href="usage.html" aria-current="page" data-i18n="footer.usage">User guide</a>
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/README.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.readme">README</a>
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.deployment">Deployment</a>
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/docs/UI-DESIGN.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.uiDesign">UI design</a>
+            <a href="./ui-preview.html" data-i18n="footer.preview">Interface preview</a>
+          </div>
+          <div>
+            <h3 data-i18n="footer.project">Project</h3>
+            <a href="https://github.com/Kaiyuan/jotxt" target="_blank" rel="noopener noreferrer" data-i18n="footer.github">GitHub</a>
+            <a href="https://github.com/Kaiyuan/jotxt/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a>
+            <a href="https://hub.docker.com/r/kaiyuan/jotxt" target="_blank" rel="noopener noreferrer" data-i18n="footer.dockerHub">Docker Hub</a>
+            <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer" data-i18n="footer.extension">Browser extension</a>
+            <a href="https://github.com/Kaiyuan/jotxt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer.license">License</a>
+            <a href="./privacy.html" data-i18n="footer.privacy">Privacy</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>© <span id="year">2026</span> <span data-i18n="footer.copyright">JOTXT · Self-hosted notes</span></span>
+        <span data-i18n="footer.bottomRight">No analytics · No third-party trackers</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var key = "jotxt-site-theme";
+      var i18n = window.JOTXT_I18N || null;
+      function tr(name, fallback) {
+        return i18n ? i18n.t(name, fallback) : fallback;
+      }
+      var meta = document.getElementById("theme-color");
+      var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      function storedTheme() {
+        try {
+          return localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function applyTheme(theme, persist) {
+        root.dataset.theme = theme;
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#F5F3EF");
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+          var label = tr(theme === "dark" ? "a11y.themeLight" : "a11y.themeDark", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+          button.setAttribute("aria-label", label);
+          button.setAttribute("title", label);
+        });
+        if (persist) {
+          try {
+            localStorage.setItem(key, theme);
+          } catch (err) {
+            /* private mode */
+          }
+        }
+      }
+
+      applyTheme(root.dataset.theme || "light", false);
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
+        });
+      });
+      if (media) {
+        var onSchemeChange = function (event) {
+          if (!storedTheme()) applyTheme(event.matches ? "dark" : "light", false);
+        };
+        if (media.addEventListener) media.addEventListener("change", onSchemeChange);
+        else if (media.addListener) media.addListener(onSchemeChange);
+      }
+
+      var nav = document.querySelector(".site-nav");
+      var navToggle = document.querySelector(".nav-toggle");
+      function closeMenu() {
+        nav.classList.remove("is-open");
+        if (navToggle) {
+          navToggle.setAttribute("aria-expanded", "false");
+          navToggle.setAttribute("aria-label", tr("a11y.menuOpen", "Open menu"));
+        }
+      }
+      if (navToggle) {
+        navToggle.addEventListener("click", function () {
+          var open = nav.classList.toggle("is-open");
+          navToggle.setAttribute("aria-expanded", String(open));
+          navToggle.setAttribute("aria-label", tr(open ? "a11y.menuClose" : "a11y.menuOpen", open ? "Close menu" : "Open menu"));
+        });
+      }
+      document.querySelectorAll(".site-links a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeMenu();
+      });
+      document.addEventListener("click", function (event) {
+        if (!nav.contains(event.target)) closeMenu();
+      });
+
+      var year = document.getElementById("year");
+      if (year) year.textContent = String(new Date().getFullYear());
+
+      document.querySelectorAll("[data-copy-code]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var code = button.closest(".doc-code").querySelector("pre code");
+          var text = code ? code.textContent : "";
+          var done = function () {
+            button.textContent = tr("usage.copied", "Copied");
+            window.setTimeout(function () {
+              button.textContent = tr("usage.copy", "Copy");
+            }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            done();
+          }
+        });
+      });
+
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".doc-toc nav a"));
+      var tocSections = tocLinks.map(function (link) {
+        return document.getElementById(link.getAttribute("href").slice(1));
+      });
+      function setActive(id) {
+        tocLinks.forEach(function (link) {
+          var active = link.getAttribute("href") === "#" + id;
+          link.classList.toggle("is-active", active);
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      }
+      if ("IntersectionObserver" in window && tocSections.some(Boolean)) {
+        var observer = new IntersectionObserver(function (entries) {
+          var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+          if (visible.length) {
+            visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+            setActive(visible[0].target.id);
+          }
+        }, { rootMargin: "-18% 0px -65% 0px", threshold: 0 });
+        tocSections.forEach(function (section) {
+          if (section) observer.observe(section);
+        });
+      }
+      document.addEventListener("jotxt:langchange", function () {
+        var active = tocLinks.find(function (link) { return link.classList.contains("is-active"); });
+        if (active) active.setAttribute("aria-current", "location");
+      });
+    })();
+  </script>
+</body>
+</html>

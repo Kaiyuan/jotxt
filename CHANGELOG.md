@@ -131,7 +131,7 @@ when a release spans the two repositories.
 - The static interface preview now has a warm/cool/grayscale switcher in its
   top bar and a palette section that renders the same workspace fragment in
   light and dark for all three palettes.
-- Added a bilingual user guide with application and extension screenshots covering workspace basics, the JOTXT Web Clipper, API automation, and iOS Shortcuts quick capture, linked from the README and project site.
+- Added an illustrated user guide covering workspace basics, the JOTXT Web Clipper, API automation, and iOS Shortcuts quick capture. It is available as a localized page on the project site in all five languages and as Markdown in English and Simplified Chinese, linked from the README and navigation.
 
 ## 0.0.2 — 2026-12-13
 

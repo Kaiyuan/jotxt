@@ -1,5 +1,7 @@
 # JOTXT User Guide
 
+**Online version (5 languages):** <https://kaiyuan.github.io/jotxt/usage.html>
+
 **English** · [简体中文](USAGE.zh-CN.md)
 
 This guide walks through everyday use of JOTXT: writing and organizing notes,

@@ -10,7 +10,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 
 **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
-**User guide:** [English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md)
+**User guide:** [Online guide · 5 languages](https://kaiyuan.github.io/jotxt/usage.html) · [Markdown English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md)
 
 ![JOTXT home](docs/screenshots/home-light.png)
 
@@ -152,7 +152,7 @@ Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP 
 
 ## Using JOTXT
 
-The complete walkthrough with screenshots — workspace basics, the browser extension, API automation, and an iOS Shortcuts recipe — lives in the **[User Guide](docs/USAGE.md)** ([简体中文](docs/USAGE.zh-CN.md)). This section is a quick overview.
+The complete walkthrough with screenshots — workspace basics, the browser extension, API automation, and an iOS Shortcuts recipe — is available on the **[online User Guide](https://kaiyuan.github.io/jotxt/usage.html)** in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean, and in Markdown ([English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md)). This section is a quick overview.
 
 ### Workspace basics
 
@@ -326,8 +326,9 @@ web/css/                    tokens, shell, editor, overlays, auth, public, admin
 ../jotxt-extension/         Chrome/Edge web clipper (sibling of this folder)
 scripts/install.sh          Linux/macOS one-key installer
 Dockerfile, docker-compose.yml, Makefile
-docs/USAGE.md               user guide with screenshots
-docs/USAGE.zh-CN.md         user guide in Simplified Chinese
+docs/USAGE.md               user guide in Markdown (English)
+docs/USAGE.zh-CN.md         user guide in Markdown (Simplified Chinese)
+docs/usage.html             GitHub Pages usage guide (5 languages, screenshots)
 docs/UI-DESIGN.md           design system and asset inventory
 docs/DEPLOYMENT.md          deployment, TLS, backups, multi-arch
 docs/ui-preview.html        static preview, including the multilingual section
@@ -463,15 +464,15 @@ The visual language, tokens, component rules, responsive behaviour, and asset in
 
 ## Extending JOTXT
 
-- **[User guide](docs/USAGE.md)** — workspace tour, browser extension, API applications, and iOS Shortcuts quick capture, with screenshots ([简体中文](docs/USAGE.zh-CN.md)).
+- **[User guide](https://kaiyuan.github.io/jotxt/usage.html)** — workspace tour, browser extension, API applications, and iOS Shortcuts quick capture, with screenshots, localized in five languages. Markdown copies: [English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md).
 - **[Plugins](docs/PLUGINS.md)** — add commands, top-bar controls, event listeners, and API-backed actions with a folder under `data/plugins/<id>/`. The server only reads `plugin.json` and serves static files; plugin modules run in the browser with the signed-in user's session.
 - **[Templates](docs/TEMPLATES.md)** — create private templates from any page or the gallery, then export and import portable `.jotxt-template.json` documents between JOTXT installations.
 
 ## Project site
 
-The GitHub Pages landing page lives in [`docs/index.html`](docs/index.html). It uses a self-contained copy of the design tokens, fonts, brand assets, and screenshots so it works under `https://kaiyuan.github.io/jotxt/`. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the `docs/` folder. When the design tokens or preview assets change, refresh `docs/assets/` from `web/` so the site and interface preview stay in sync.
+The GitHub Pages site lives in [`docs/index.html`](docs/index.html) with an illustrated, five-language user guide at [`docs/usage.html`](docs/usage.html). It uses a self-contained copy of the design tokens, fonts, brand assets, and screenshots so it works under `https://kaiyuan.github.io/jotxt/`. The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the `docs/` folder. When the design tokens or preview assets change, refresh `docs/assets/` from `web/` so the site and interface preview stay in sync.
 
-The landing page is localized through [`docs/assets/site-i18n.js`](docs/assets/site-i18n.js), covering the same five locales as the app: English, Simplified Chinese, Traditional Chinese, Japanese, and Korean. Visitors can switch languages from the top bar; the choice is remembered in `localStorage`, the first visit follows the browser language, and `?lang=zh-CN` (or `zh-TW`, `ja`, `ko`) deep-links to a locale.
+Both the landing page and the usage guide are localized through [`docs/assets/site-i18n.js`](docs/assets/site-i18n.js), covering the same five locales as the app: English, Simplified Chinese, Traditional Chinese, Japanese, and Korean. Visitors can switch languages from the top bar; the choice is remembered in `localStorage`, the first visit follows the browser language, and `?lang=zh-CN` (or `zh-TW`, `ja`, `ko`) deep-links to a locale.
 
 To enable it, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**, then push to `main` or run the workflow manually.
 

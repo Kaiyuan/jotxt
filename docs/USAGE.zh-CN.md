@@ -1,5 +1,7 @@
 # JOTXT 使用文档
 
+**在线版本（五种语言）：** <https://kaiyuan.github.io/jotxt/usage.html>
+
 [English](USAGE.md) · **简体中文**
 
 本文介绍 JOTXT 的日常用法：笔记编写与整理、浏览器扩展抓取网页、通过 API 把自己的工具接入 JOTXT，以及在 iPhone / iPad 上用“快捷指令”一键把网页保存到笔记。
