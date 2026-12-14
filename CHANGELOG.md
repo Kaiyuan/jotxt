@@ -4,6 +4,40 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
+## 0.0.4 — 2026-12-15
+
+### Appearance and navigation
+
+- The **Unfiled** sidebar group is now collapsible like folders, and every sidebar note group starts collapsed. Expanded and collapsed folder state is stored in account preferences and synchronized live across tabs and devices.
+- Clicking the **Pages** heading opens a new **All pages** manager at `/pages`. It lists every note, shows folders at the top as drop targets, supports dragging notes onto folders or using each row's folder menu to recategorize them, and opens the folder note view when a folder card is clicked.
+- Folder rows now distinguish single-click expand/collapse from double-click open. The folder view uses the cover-card gallery with a remembered Grid/List switch, and the sidebar footer is compact with the GitHub link labelled by the version number. The duplicate top-bar settings button was removed.
+- Added a **Statistics** page with page, word, block, and writing-streak metrics, a words chart, tag distribution, a month calendar with a daily agenda, and a sixteen-week activity heatmap.
+- Home's **Jump back in** cards and the All pages list use cover thumbnails. Tag entry stays active after Enter so several tags can be added in a row.
+- Added **Set as daily page** / **Remove daily page** to the page actions menu. The chosen note is stored in account preferences and drives the sidebar Daily Jots shortcut, Home composer default, and Quick Jot default across devices.
+
+### Editor and Markdown
+
+- Existing blocks can now change format from the **Turn into** block actions menu: text, headings, lists, to-do, quote, callout, code, table, and divider, preserving content and Markdown. The actions button is also available beside the focused block on mobile.
+- Inline Markdown now renders for newly edited text-block content: typing or pasting Markdown formats as you edit, Enter and blur keep the Markdown source intact instead of escaping it, and edits after bold, inline code, or link content stay outside the previous formatting. Nested inline formatting markers serialize cleanly.
+- Mouse drag selection can span multiple blocks for copy, cut, delete, paste-over, and typing replacement, with a selection overlay painted above the editor.
+- Every block type has an editing path: image and video captions edit inline, web clips have editable captions and can convert into editable blocks, and dividers expose a style control.
+- The mobile editor toolbar keeps its action buttons on a single line with no label wrapping and scrolls horizontally so every action remains reachable.
+- Code blocks now accept custom language names in the editable language picker while presets keep live syntax highlighting and unknown languages render as plain text.
+
+### Public notes, files, and storage
+
+- Public profiles now expose folder and tag navigation with `/u/{username}?folder=…` and `?tag=…` filters; public note pages show folder and tag links, and counts include only public, non-trashed notes.
+- Permanently deleting a note can also remove images and files used only by that note, while shared files are kept. Trash keeps files until purged, and purge/admin deletion cleans up unreferenced files.
+- Moved the file manager from account settings to the sidebar **Files** view, with remembered Grid/List layouts, image thumbnails, file-type labels, size, usage badges, note references, and one-click cleanup of unused files.
+- Added **Insert file** to the editor toolbar to reuse stored files as media blocks or links.
+
+### Documentation and packaging
+
+- Added an illustrated usage guide covering workspace basics, the browser extension, API automation, and iOS Shortcuts quick capture. It is available as Markdown in English and Simplified Chinese and as a localized page on the project site in all five languages, linked from the README, project-site navigation, and footer.
+- Published **JOTXT Web Clipper** on the Chrome Web Store and added the store listing link across the README, usage guides, project site, deployment notes, privacy page, and extension documentation.
+- The static interface preview now has a Warm/Cool/Gray switcher in its top bar and a palette specimen section that renders the same workspace fragment in light and dark for all three palettes.
+- Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.4`.
+
 ## 0.0.3 — 2026-12-14
 
 ### Appearance and preferences
@@ -21,96 +55,18 @@ when a release spans the two repositories.
 - Updated settings copy in all five languages to explain that preferences are
   saved to the account rather than only to the current browser.
 
-### Navigation and organization
-
-- Made the sidebar **Unfiled** group collapsible like folders. All sidebar note groups now start collapsed, and expanded/collapsed state is stored in account preferences and synced across open tabs and devices.
-- Clicking the **Pages** heading in the sidebar now opens an All pages management view. It lists every note, shows folders at the top as drop targets, supports dragging notes onto folders (or using each row's folder menu) to recategorize them, and opens the folder note list when a folder card is clicked.
-- Added **Set as daily page** / **Remove daily page** to the page actions menu. The chosen note is stored in account preferences and is used by the sidebar Daily Jots shortcut, Home composer default, and Quick Jot default instead of the fixed seeded note.
-- Folder rows in the sidebar now distinguish a single click from a double
-  click: a single click expands or collapses the folder, while a double click
-  opens a folder view in the right pane.
-- The folder view lists the folder's notes on the same three-column cover-card
-  scale as the template gallery, with title, preview, tags, and updated time,
-  plus a new-note action that preselects that folder.
-- Added a Grid/List switch to the folder view. The choice is remembered in the
-  browser, and list mode shows a compact thumbnail, title, tags, and update time.
-- Simplified the sidebar footer to a compact user row, a GitHub repository link
-  labelled with the version number, and settings. Engine, database, page/word
-  counts, and sync details moved to Settings → Workspace.
-- Added a **Statistics** page in the sidebar with at-a-glance page, word,
-  block, and streak metrics, a words chart, tag distribution, a month calendar
-  with a daily agenda, and a sixteen-week activity heatmap.
-- Removed the duplicate settings button from the top-right of the top bar; the
-  sidebar settings button is now the single entry point.
-- The **Jump back in** cards on Home now use the same cover-first rhythm as the
-  template strip: cover image or quiet fallback field, overlapping icon, title,
-  relative time, preview, and tags.
-- The All pages list on Home now shows cover thumbnails for notes that have a
-  cover, while notes without one keep their icon.
-- Tag entry now stays active after pressing Enter, moves focus back to a fresh
-  tag input, and lets users add several tags in a row without reopening it.
-
-### Editor
-
-- Kept the editor toolbar on a single line on mobile: action buttons no longer wrap their labels or stretch to uneven heights, and the toolbar scrolls horizontally so every action stays reachable.
-- Existing blocks can now change format from the block actions menu (**Turn into**): Text, headings, lists, to-do, quote, callout, code, table, divider, and back, preserving the block text and Markdown. The actions button is also available beside the focused block on mobile.
-- Inline Markdown now renders for newly edited text-block content: typing or pasting Markdown formats the text as you edit, Enter and blur keep the Markdown source intact instead of escaping it, and editing after a bold/code/link block no longer pulls new text into the previous formatting.
-- Mouse drag selection can now span multiple blocks. Selected text can be
-  copied, cut, deleted, pasted over, or replaced by typing across paragraphs,
-  lists, quotes, code, media, and dividers.
-- Every block type now has an editing path: image and video captions are
-  editable inline, web clips have an editable caption and can be converted
-  into regular editable blocks, and dividers expose a style control.
-- Cross-block selection is painted above the editor without merging block DOM,
-  so normal per-block editing, inline Markdown, undo, and autosave continue to
-  work.
-
 ### Code blocks
 
 - Added a language picker with live syntax highlighting in the editor and on
   public notes. Supported formats include JavaScript, TypeScript, Python, Go,
   Java, C, C++, C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown, plus plain
   text.
-- The language picker is now editable, so code blocks can use any custom
-  language name beyond the presets. Unknown languages keep the entered value
-  and render with plain highlighting.
 - Comments, strings, numbers, keywords, types, functions, tags, attributes, and
   variables use distinct palette-aware colours, with darker token colours on
   light public pages.
 - Fixed code blocks becoming impossible to edit or delete. Syntax colours are
   rendered directly inside the editable block and the caret is restored after
   each update, so typing, selection, undo, paste, and deletion work normally.
-
-### Public notes
-
-- Public profiles now expose folder and tag navigation. Visitors can browse a
-  user's public notes by folder or tag through the taxonomy chips and URLs such
-  as `/u/alice?folder=…` and `/u/alice?tag=…`.
-- Folder and tag counts include only public, non-trashed notes, so private
-  folders and tags are never exposed. Unknown or private filters return 404.
-- Public note pages show their folder and tags, with links to the matching
-  filtered views. The public profile API accepts the same filters and returns
-  the folder/tag taxonomy.
-
-### Files and storage
-
-- Permanently deleting a note now offers a **Also delete images and files used
-  only by this note** option, checked by default. Shared files are kept, and
-  the server verifies references before removing anything.
-- Moving a note to Trash still keeps its files so it can be restored. Purging
-  Trash and administrator page deletion clean up files that no remaining note
-  references.
-- Moved the file manager from account settings to a **Files** item in the left
-  sidebar. It lists every stored image and attachment, its size, and the note
-  (or Trash/template) that uses it. Files used by no note are marked unused and
-  can be deleted in one confirmed action. Deletion is permanent and cannot be
-  undone.
-- Added a thumbnail grid view to the file manager alongside the list view, with
-  image previews, type labels for other files, size, usage, and note
-  references. The chosen layout is remembered in the browser.
-- Added **Insert file** to the editor toolbar. It opens a searchable picker of
-  files already stored on the account; images and videos are inserted as media
-  blocks, other files as links.
 
 ### Account portability
 
@@ -134,11 +90,6 @@ when a release spans the two repositories.
 - Updated the default application version, Docker build arguments, Compose
   defaults, install examples, documentation preview, and template sample to
   `0.0.3`.
-- The static interface preview now has a warm/cool/grayscale switcher in its
-  top bar and a palette section that renders the same workspace fragment in
-  light and dark for all three palettes.
-- Added an illustrated user guide covering workspace basics, the JOTXT Web Clipper, API automation, and iOS Shortcuts quick capture. It is available as a localized page on the project site in all five languages and as Markdown in English and Simplified Chinese, linked from the README and navigation.
-- Published JOTXT Web Clipper on the Chrome Web Store and linked the store listing from the README, usage guides, project site, deployment notes, and extension docs.
 
 ## 0.0.2 — 2026-12-13
 

@@ -42,7 +42,7 @@ The download is a self-contained `.jotxt-template.json` document:
   "format": "jotxt.template",
   "version": 1,
   "exportedAt": "2026-12-12T04:35:51.193554717Z",
-  "appVersion": "0.0.3",
+  "appVersion": "0.0.4",
   "template": {
     "title": "Weekly review",
     "icon": "📝",

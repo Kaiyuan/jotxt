@@ -92,9 +92,9 @@ docker pull kaiyuan/jotxt:latest
 
 ### Releases and automatic publishing
 
-Push a tag such as `v0.0.3` and GitHub Actions will:
+Push a tag such as `v0.0.4` and GitHub Actions will:
 
-1. Build and push a multi-arch Docker image (`linux/amd64`, `linux/arm64`) to `kaiyuan/jotxt` with tags `0.0.3` and `latest`.
+1. Build and push a multi-arch Docker image (`linux/amd64`, `linux/arm64`) to `kaiyuan/jotxt` with tags `0.0.4` and `latest`.
 2. Build `jotxt-linux-amd64`, `jotxt-linux-arm64`, `jotxt-darwin-amd64`, and `jotxt-darwin-arm64`.
 3. Attach the binaries, `install.sh`, and `SHA256SUMS` to the GitHub Release for that tag.
 
@@ -103,10 +103,10 @@ The workflow is `.github/workflows/release.yml`. It needs two repository secrets
 - `DOCKERHUB_USERNAME` — Docker Hub account name (`kaiyuan`)
 - `DOCKERHUB_TOKEN` — Docker Hub access token with Read/Write permission
 
-The binary version is injected from the tag (`v0.0.3` → `0.0.3`). The installer can download a specific release:
+The binary version is injected from the tag (`v0.0.4` → `0.0.4`). The installer can download a specific release:
 
 ```bash
-JOTXT_VERSION=v0.0.3 ./scripts/install.sh --native
+JOTXT_VERSION=v0.0.4 ./scripts/install.sh --native
 # or automatically use the latest release when Go is not installed
 ./scripts/install.sh --native
 ```
@@ -445,7 +445,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 
 ## Versioning
 
-- **Application default:** `internal/version/version.go` (`0.0.3`). The API returns it in `/api/health`, `/api/me`, and bootstrap metadata; the UI displays `meta.version`.
+- **Application default:** `internal/version/version.go` (`0.0.4`). The API returns it in `/api/health`, `/api/me`, and bootstrap metadata; the UI displays `meta.version`.
 - **Release override:** the GitHub Actions release workflow builds with `-ldflags "-X jotxt/internal/version.Version=<tag without v>"`, and the Docker build receives the same value through `--build-arg VERSION=...`.
 - **Extension version:** `../jotxt-extension/manifest.json`. The popup and options pages read `chrome.runtime.getManifest().version` at runtime.
 - **Documentation preview:** `docs/ui-preview.html` carries its own display version text and is documentation only.
