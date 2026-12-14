@@ -118,14 +118,19 @@ selected passage, into your JOTXT workspace as native note blocks.
 
 ### Install
 
-1. Get the extension from
-   [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension) (clone
-   or download the repository). If a packaged release is available, install that
-   in Chrome/Edge.
-2. For the source install, open `chrome://extensions` (or
-   `edge://extensions`) and turn on **Developer mode**.
+The recommended way is the Chrome Web Store:
+
+1. Open [JOTXT Web Clipper on the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) and choose
+   **Add to Chrome** (Edge also supports Chrome extensions).
+2. Pin **JOTXT Web Clipper** to the toolbar.
+
+For a source install (optional, for development):
+
+1. Clone or download
+   [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension).
+2. Open `chrome://extensions` (or `edge://extensions`) and turn on
+   **Developer mode**.
 3. Choose **Load unpacked** and select the `jotxt-extension/` folder.
-4. Pin **JOTXT Web Clipper** to the toolbar.
 
 ### Create an API key in JOTXT
 

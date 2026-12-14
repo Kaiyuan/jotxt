@@ -74,10 +74,16 @@ JOTXT Web Clipper 是面向 Chrome 和 Edge（以及同类 Chromium 浏览器）
 
 ### 安装
 
-1. 从 [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension) 获取扩展（克隆或下载仓库）；如果已有打包发布版本，也可以直接从 Chrome/Edge 商店安装。
-2. 使用源码安装时，打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**。
+推荐直接从 Chrome 扩展商店安装：
+
+1. 打开 [Chrome 扩展商店中的 JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)，点击 **Add to Chrome（添加至 Chrome）**（Edge 也支持安装 Chrome 扩展）。
+2. 将 **JOTXT Web Clipper** 固定到工具栏。
+
+使用源码安装（可选，适合开发调试）：
+
+1. 克隆或下载 [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)。
+2. 打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**。
 3. 点击 **加载已解压的扩展程序 / Load unpacked**，选择 `jotxt-extension/` 文件夹。
-4. 将 **JOTXT Web Clipper** 固定到工具栏。
 
 ### 在 JOTXT 中创建 API 密钥
 

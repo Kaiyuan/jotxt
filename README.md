@@ -12,6 +12,8 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 
 **User guide:** [Online guide · 5 languages](https://kaiyuan.github.io/jotxt/usage.html) · [Markdown English](docs/USAGE.md) · [简体中文](docs/USAGE.zh-CN.md)
 
+**Browser extension:** [Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) · [Source on GitHub](https://github.com/Kaiyuan/jotxt-extension)
+
 ![JOTXT home](docs/screenshots/home-light.png)
 
 ## Highlights
@@ -27,7 +29,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Your notes are yours to take.** Account settings can export every note as a ZIP of plain Markdown files plus attachments and a `jotxt.notes` manifest. The Markdown and relative attachment links open directly in Obsidian, Joplin, or any other editor, while the manifest restores every block losslessly when the archive is imported into another JOTXT server. A ZIP of Markdown files or a single Markdown document from another notes app can also be imported; folders are recreated, attachments are copied into the account, and imported notes stay private by default.
 - **Plugins in the data folder.** Drop a folder into `data/plugins/<id>/` with a `plugin.json` manifest and a browser ES module. Plugins can add command-palette entries, mount controls into the top bar, listen for app events, read and write pages through the API, and register template packs. Administrators can review and enable or disable each plugin from `/admin`.
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
-- **Browser clipper.** `../jotxt-extension/` is a Manifest V3 extension for Chrome/Edge that saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
+- **Browser clipper.** [JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) is available on the **Chrome Web Store** (source: [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)). The Manifest V3 extension for Chrome/Edge saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten, and the language choice follows the account across devices.
 - **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
@@ -194,10 +196,10 @@ Administrators can set a default provider, model, system key, monthly quota, and
 
 ### Browser extension (JOTXT Web Clipper)
 
-The Manifest V3 extension for Chrome and Edge clips the current page or a selected passage into native JOTXT blocks, including downloaded images and video.
+The Manifest V3 extension for Chrome and Edge clips the current page or a selected passage into native JOTXT blocks, including downloaded images and video. It is published on the **[Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)**.
 
 1. Open **Settings → API** in JOTXT and choose **Generate key** (the full key is shown once).
-2. Clone or download [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension), open `chrome://extensions` / `edge://extensions`, enable **Developer mode**, and choose **Load unpacked**.
+2. Install [JOTXT Web Clipper from the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) and choose **Add to Chrome** (Edge also supports Chrome extensions), or for a source install clone [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension) and load `jotxt-extension/` unpacked from `chrome://extensions` / `edge://extensions` with **Developer mode** enabled.
 3. In the extension settings, enter your JOTXT **Service URL** (e.g. `https://notes.example.com`) and paste the API key. Choose **Save settings**, then **Test connection**.
 4. Click the toolbar icon on any page, or right-click a page or selection and choose **Save main content to JOTXT** / **Save selection to JOTXT**. The popup supports **Main content** and **Selection** modes, editable title/text, comma-separated tags, an optional folder, and `Ctrl`/`Cmd` + `Enter` to save. **Convert to note blocks** is on by default; editing the text switches the clip to plain text.
 

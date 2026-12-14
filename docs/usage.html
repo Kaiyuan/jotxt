@@ -211,13 +211,23 @@
           <div class="doc-prose" data-i18n-html="usage.extIntro">
             <p>The <strong>JOTXT Web Clipper</strong> is a Manifest V3 extension for Chrome and Edge (and other Chromium browsers). It saves the page you are reading, or just a selected passage, into JOTXT as native note blocks with an automatic <code>Source:</code> link.</p>
           </div>
+          <a class="doc-store" href="https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa" target="_blank" rel="noopener noreferrer">
+            <span class="doc-store__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+              </svg>
+            </span>
+            <span class="doc-store__copy">
+              <strong data-i18n="usage.storeTitle">JOTXT Web Clipper is on the Chrome Web Store</strong>
+              <span data-i18n="usage.storeDesc">Install it in Chrome or Edge in one click, then connect it to your JOTXT server with an API key.</span>
+            </span>
+            <span class="doc-store__cta" data-i18n="usage.storeCta">Get the extension</span>
+          </a>
           <h3 data-i18n="usage.extInstallTitle">Install the clipper</h3>
           <div class="doc-prose" data-i18n-html="usage.extInstall">
             <ol>
-              <li>Get the extension from <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Kaiyuan/jotxt-extension</a> (clone or download the repository), or install a packaged release if one is available for your browser.</li>
-              <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on <strong>Developer mode</strong>.</li>
-              <li>Choose <strong>Load unpacked</strong> and select the <code>jotxt-extension/</code> folder.</li>
-              <li>Pin <strong>JOTXT Web Clipper</strong> to the toolbar.</li>
+              <li><a href="https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa" target="_blank" rel="noopener noreferrer"><strong>Install from the Chrome Web Store</strong></a> and choose <strong>Add to Chrome</strong> (Edge also supports Chrome extensions). Pin <strong>JOTXT Web Clipper</strong> to the toolbar.</li>
+              <li><strong>Source install (optional):</strong> clone or download <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Kaiyuan/jotxt-extension</a>, open <code>chrome://extensions</code> or <code>edge://extensions</code>, turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and select the <code>jotxt-extension/</code> folder.</li>
             </ol>
           </div>
           <h3 data-i18n="usage.extKeyTitle">Create an API key</h3>
@@ -660,22 +670,27 @@ curl -sS -X POST "$JOTXT_URL/api/extension/v1/media" \
           else link.removeAttribute("aria-current");
         });
       }
-      if ("IntersectionObserver" in window && tocSections.some(Boolean)) {
-        var observer = new IntersectionObserver(function (entries) {
-          var visible = entries.filter(function (entry) { return entry.isIntersecting; });
-          if (visible.length) {
-            visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
-            setActive(visible[0].target.id);
-          }
-        }, { rootMargin: "-18% 0px -65% 0px", threshold: 0 });
-        tocSections.forEach(function (section) {
-          if (section) observer.observe(section);
-        });
+      function syncActiveSection() {
+        var activeId = tocSections[0] ? tocSections[0].id : "";
+        for (var i = 0; i < tocSections.length; i += 1) {
+          var section = tocSections[i];
+          if (section && section.getBoundingClientRect().top <= 150) activeId = section.id;
+        }
+        if (activeId) setActive(activeId);
       }
-      document.addEventListener("jotxt:langchange", function () {
-        var active = tocLinks.find(function (link) { return link.classList.contains("is-active"); });
-        if (active) active.setAttribute("aria-current", "location");
-      });
+      if (tocLinks.length && tocSections.some(Boolean)) {
+        var scrollQueued = false;
+        window.addEventListener("scroll", function () {
+          if (scrollQueued) return;
+          scrollQueued = true;
+          window.requestAnimationFrame(function () {
+            scrollQueued = false;
+            syncActiveSection();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", syncActiveSection);
+        syncActiveSection();
+      }
     })();
   </script>
 </body>

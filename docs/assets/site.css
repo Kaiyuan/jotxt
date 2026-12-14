@@ -570,6 +570,20 @@ html[data-theme="dark"] .section--ink {
   color: var(--muted);
 }
 
+.feature-card__link {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--accent-strong);
+  font-weight: 580;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 2px;
+}
+
+.feature-card__link:hover {
+  text-decoration-color: currentColor;
+}
+
 /* ---------------------------------------------------------------- templates */
 .template-grid {
   display: grid;
