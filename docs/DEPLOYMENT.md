@@ -406,7 +406,7 @@ cross-origin from a `chrome-extension://` page.
    account. Do this immediately, before exposing the instance to the internet.
 3. Sign in, then open **Settings → API** (or the account/security area) and create an
    API key named for your device, e.g. `web-clipper`.
-4. Copy the key once. Install [JOTXT Web Clipper from the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) (or load the sibling `jotxt-extension/` folder unpacked for development), open its
+4. Copy the key once. Install [JOTXT Web Clipper from the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) or [Firefox Add-ons](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/) (or load the sibling `jotxt-extension/` folder unpacked/temporarily for development), open its
    settings, set the Service URL (e.g. `https://notes.example.com`) and the API key,
    then press **Test connection**.
 5. Keep the admin password in a password manager and revoke unused API keys from

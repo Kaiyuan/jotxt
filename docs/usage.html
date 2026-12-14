@@ -223,12 +223,24 @@
             </span>
             <span class="doc-store__cta" data-i18n="usage.storeCta">Get the extension</span>
           </a>
+          <a class="doc-store" href="https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/" target="_blank" rel="noopener noreferrer">
+            <span class="doc-store__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+              </svg>
+            </span>
+            <span class="doc-store__copy">
+              <strong data-i18n="usage.storeFirefoxTitle">JOTXT Web Clipper on Firefox Add-ons</strong>
+              <span data-i18n="usage.storeFirefoxDesc">Install it directly in Firefox and connect it to your JOTXT server with an API key.</span>
+            </span>
+            <span class="doc-store__cta" data-i18n="usage.storeFirefoxCta">Get for Firefox</span>
+          </a>
           <h3 data-i18n="usage.extInstallTitle">Install the clipper</h3>
           <div class="doc-prose" data-i18n-html="usage.extInstall">
             <ol>
               <li><a href="https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa" target="_blank" rel="noopener noreferrer"><strong>Install from the Chrome Web Store</strong></a> and choose <strong>Add to Chrome</strong> (Edge also supports Chrome extensions). Pin <strong>JOTXT Web Clipper</strong> to the toolbar.</li>
-              <li><strong>Firefox:</strong> open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select <code>manifest.json</code> in the <code>jotxt-extension/</code> folder. For a persistent install, build <code>dist/jotxt-extension-0.0.3-firefox.zip</code> with <code>tools/sign-extension.sh --zip-only</code> and submit it to Firefox Add-ons for signing.</li>
-              <li><strong>Source install (optional, Chrome/Edge):</strong> clone or download <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Kaiyuan/jotxt-extension</a>, open <code>chrome://extensions</code> or <code>edge://extensions</code>, turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and select the <code>jotxt-extension/</code> folder.</li>
+              <li><a href="https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/" target="_blank" rel="noopener noreferrer"><strong>Install from Firefox Add-ons</strong></a> and choose <strong>Add to Firefox</strong>; pin <strong>JOTXT Web Clipper</strong> to the toolbar.</li>
+              <li><strong>Development install (optional):</strong> clone or download <a href="https://github.com/Kaiyuan/jotxt-extension" target="_blank" rel="noopener noreferrer">Kaiyuan/jotxt-extension</a>. In Chrome/Edge open <code>chrome://extensions</code> or <code>edge://extensions</code>, enable <strong>Developer mode</strong>, and choose <strong>Load unpacked</strong> for the <code>jotxt-extension/</code> folder. In Firefox open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select <code>manifest.json</code> in that folder (build <code>dist/jotxt-extension-0.0.3-firefox.zip</code> with <code>tools/sign-extension.sh --zip-only</code> for AMO signing).</li>
             </ol>
           </div>
           <h3 data-i18n="usage.extKeyTitle">Create an API key</h3>

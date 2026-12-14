@@ -641,6 +641,10 @@ html[data-theme="dark"] .doc-code__head {
     box-shadow var(--fast) var(--ease);
 }
 
+.doc-store + .doc-store {
+  margin-top: 0.55rem;
+}
+
 .doc-store:hover {
   transform: translateY(-1px);
   border-color: var(--accent);

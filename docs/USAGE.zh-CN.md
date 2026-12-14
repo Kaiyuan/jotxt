@@ -74,22 +74,17 @@ JOTXT Web Clipper 是面向 Chrome、Edge（以及同类 Chromium 浏览器）�
 
 ### 安装
 
-推荐直接从 Chrome 扩展商店安装：
+推荐直接从浏览器扩展商店安装：
 
-1. 打开 [Chrome 扩展商店中的 JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)，点击 **Add to Chrome（添加至 Chrome）**（Edge 也支持安装 Chrome 扩展）。
-2. 将 **JOTXT Web Clipper** 固定到工具栏。
+1. Chrome / Edge：打开 [Chrome 扩展商店中的 JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)，点击 **Add to Chrome（添加至 Chrome）**（Edge 也支持安装 Chrome 扩展）。
+2. Firefox：打开 [Firefox 扩展商店中的 JOTXT Web Clipper](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/)，点击 **Add to Firefox（添加至 Firefox）**。
+3. 将 **JOTXT Web Clipper** 固定到工具栏。
 
-Firefox 安装方式：
-
-1. 在 Firefox 中打开 `about:debugging#/runtime/this-firefox`。
-2. 点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。
-3. 临时附加组件会在 Firefox 重启后移除。需要长期安装时，在扩展仓库运行 `tools/sign-extension.sh --zip-only` 生成 `dist/jotxt-extension-0.0.3-firefox.zip`，提交到 Firefox Add-ons（AMO）签名后安装。
-
-Chrome / Edge 源码安装（可选，适合开发调试）：
+开发调试安装（可选）：
 
 1. 克隆或下载 [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)。
-2. 打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**。
-3. 点击 **加载已解压的扩展程序 / Load unpacked**，选择 `jotxt-extension/` 文件夹。
+2. Chrome / Edge：打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**，点击 **加载已解压的扩展程序 / Load unpacked**，选择 `jotxt-extension/` 文件夹。
+3. Firefox：打开 `about:debugging#/runtime/this-firefox`，点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。临时附加组件会在 Firefox 重启后移除；在扩展仓库运行 `tools/sign-extension.sh --zip-only` 可生成 `dist/jotxt-extension-0.0.3-firefox.zip` 用于 Firefox Add-ons 签名。
 
 ### 在 JOTXT 中创建 API 密钥
 

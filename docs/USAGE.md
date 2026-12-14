@@ -118,29 +118,26 @@ reading, or just a selected passage, into your JOTXT workspace as native note bl
 
 ### Install
 
-The recommended way is the Chrome Web Store:
+The recommended way is your browser's add-on store:
 
-1. Open [JOTXT Web Clipper on the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) and choose
-   **Add to Chrome** (Edge also supports Chrome extensions).
-2. Pin **JOTXT Web Clipper** to the toolbar.
+1. Chrome/Edge: open [JOTXT Web Clipper on the Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa)
+   and choose **Add to Chrome** (Edge also supports Chrome extensions).
+2. Firefox: open [JOTXT Web Clipper on Firefox Add-ons](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/)
+   and choose **Add to Firefox**.
+3. Pin **JOTXT Web Clipper** to the toolbar.
 
-For Firefox:
-
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Choose **Load Temporary Add-on** and select `manifest.json` in the
-   `jotxt-extension/` folder.
-3. Temporary add-ons stay until Firefox restarts. For a persistent install, run
-   `tools/sign-extension.sh --zip-only` in the extension repository to build
-   `dist/jotxt-extension-0.0.3-firefox.zip`, then submit it to Firefox Add-ons
-   (AMO) for signing.
-
-For a Chrome/Edge source install (optional, for development):
+For development installs (optional):
 
 1. Clone or download
    [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension).
-2. Open `chrome://extensions` (or `edge://extensions`) and turn on
-   **Developer mode**.
-3. Choose **Load unpacked** and select the `jotxt-extension/` folder.
+2. Chrome/Edge: open `chrome://extensions` (or `edge://extensions`), turn on
+   **Developer mode**, and choose **Load unpacked** for the `jotxt-extension/`
+   folder.
+3. Firefox: open `about:debugging#/runtime/this-firefox`, choose
+   **Load Temporary Add-on**, and select `manifest.json` in the
+   `jotxt-extension/` folder. Temporary add-ons stay until Firefox restarts;
+   run `tools/sign-extension.sh --zip-only` to build
+   `dist/jotxt-extension-0.0.3-firefox.zip` for Firefox Add-ons signing.
 
 ### Create an API key in JOTXT
 

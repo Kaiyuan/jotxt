@@ -34,13 +34,13 @@ when a release spans the two repositories.
 ### Documentation and packaging
 
 - Added an illustrated usage guide covering workspace basics, the browser extension, API automation, and iOS Shortcuts quick capture. It is available as Markdown in English and Simplified Chinese and as a localized page on the project site in all five languages, linked from the README, project-site navigation, and footer.
-- Published **JOTXT Web Clipper** on the Chrome Web Store and added the store listing link across the README, usage guides, project site, deployment notes, privacy page, and extension documentation.
+- Published **JOTXT Web Clipper** on the Chrome Web Store and Firefox Add-ons, and added both store listing links across the README, usage guides, project site, deployment notes, privacy page, and extension documentation.
 - The static interface preview now has a Warm/Cool/Gray switcher in its top bar and a palette specimen section that renders the same workspace fragment in light and dark for all three palettes.
 - Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.4`.
 
 ### Companion extension 0.0.3
 
-- JOTXT Web Clipper now supports Firefox alongside Chrome and Edge: promise-based `browser.*` API compatibility, a Firefox MV3 event-page background, a cross-browser root manifest with a Gecko ID, and browser-specific Chrome/Firefox packaging ZIPs.
+- JOTXT Web Clipper now supports Firefox alongside Chrome and Edge: promise-based `browser.*` API compatibility, a Firefox MV3 event-page background, a cross-browser root manifest with a Gecko ID, Firefox Add-ons publication, and browser-specific Chrome/Firefox packaging ZIPs.
 
 ## 0.0.3 — 2026-12-14
 
