@@ -4,27 +4,31 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"strings"
 )
 
 // Preferences are account-level interface settings. They travel with the user
 // so every browser and device opens the workspace with the same theme, palette,
 // language, layout, text size, and motion preference.
 type Preferences struct {
-	Theme            string `json:"theme"`
-	Tone             string `json:"tone"`
-	Density          string `json:"density"`
-	Text             string `json:"text"`
-	ReduceMotion     bool   `json:"reduceMotion"`
-	SidebarCollapsed bool   `json:"sidebarCollapsed"`
-	Locale           string `json:"locale"`
+	Theme            string   `json:"theme"`
+	Tone             string   `json:"tone"`
+	Density          string   `json:"density"`
+	Text             string   `json:"text"`
+	ReduceMotion     bool     `json:"reduceMotion"`
+	SidebarCollapsed bool     `json:"sidebarCollapsed"`
+	Locale           string   `json:"locale"`
+	ExpandedFolders  []string `json:"expandedFolders"`
+	DailyPageID      string   `json:"dailyPageId"`
 }
 
 func DefaultPreferences() Preferences {
 	return Preferences{
-		Theme:   "system",
-		Tone:    "warm",
-		Density: "comfortable",
-		Text:    "default",
+		Theme:           "system",
+		Tone:            "warm",
+		Density:         "comfortable",
+		Text:            "default",
+		ExpandedFolders: []string{},
 	}
 }
 
@@ -56,6 +60,24 @@ func (p *Preferences) Normalize() {
 	default:
 		p.Locale = ""
 	}
+	cleaned := make([]string, 0, len(p.ExpandedFolders))
+	seen := make(map[string]bool, len(p.ExpandedFolders))
+	for _, raw := range p.ExpandedFolders {
+		key := strings.TrimSpace(raw)
+		if key == "" || len(key) > 80 || seen[key] {
+			continue
+		}
+		seen[key] = true
+		cleaned = append(cleaned, key)
+		if len(cleaned) >= 200 {
+			break
+		}
+	}
+	p.ExpandedFolders = cleaned
+	p.DailyPageID = strings.TrimSpace(p.DailyPageID)
+	if len(p.DailyPageID) > 80 {
+		p.DailyPageID = ""
+	}
 }
 
 func (s *Store) GetPreferences(userID string) (Preferences, bool, error) {
@@ -77,6 +99,16 @@ func (s *Store) GetPreferences(userID string) (Preferences, bool, error) {
 
 func (s *Store) SavePreferences(userID string, prefs Preferences) (Preferences, error) {
 	prefs.Normalize()
+	if prefs.DailyPageID != "" {
+		var count int
+		if err := s.db.QueryRow(`SELECT COUNT(*) FROM pages WHERE id = ? AND owner_id = ? AND is_template = 0`,
+			prefs.DailyPageID, userID).Scan(&count); err != nil {
+			return prefs, err
+		}
+		if count == 0 {
+			prefs.DailyPageID = ""
+		}
+	}
 	encoded, err := json.Marshal(prefs)
 	if err != nil {
 		return prefs, err

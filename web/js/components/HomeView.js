@@ -1,4 +1,4 @@
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import AppIcon from "./Icon.js";
 import { navigate, pagePath } from "../lib/router.js";
 import { greeting, formatLongDate, formatRelative, todayEyebrow, plural } from "../lib/format.js";
@@ -30,6 +30,14 @@ export default {
     const templates = computed(() => state.templates.slice(0, 3));
     const daily = computed(() => state.pages.find((p) => p.id === dest.value));
     const dateLine = computed(() => todayEyebrow());
+    let lastDailyId = state.dailyId;
+    watch(
+      () => state.dailyId,
+      (id) => {
+        if (id && dest.value === lastDailyId) dest.value = id;
+        lastDailyId = id;
+      }
+    );
 
     function autoGrow() {
       const el = noteEl.value;

@@ -29,7 +29,7 @@ function normalizeBlock(block, index = 0) {
 }
 
 const PREFS_KEY = "jotxt.preferences";
-const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale"];
+const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale", "expandedFolders", "dailyPageId"];
 let preferencesSynced = false;
 let suppressPreferenceSave = false;
 let preferenceSaveQueue = Promise.resolve();
@@ -79,6 +79,8 @@ export const state = reactive({
     reduceMotion: prefs.reduceMotion || false,
     sidebarCollapsed: prefs.sidebarCollapsed || false,
     locale: prefs.locale || detectLocale(),
+    expandedFolders: Array.isArray(prefs.expandedFolders) ? prefs.expandedFolders.filter((key) => typeof key === "string") : [],
+    dailyPageId: typeof prefs.dailyPageId === "string" ? prefs.dailyPageId : "",
   },
   online: navigator.onLine,
   toast: null,
@@ -176,7 +178,20 @@ function preferencePayload() {
     reduceMotion: Boolean(state.preferences.reduceMotion),
     sidebarCollapsed: Boolean(state.preferences.sidebarCollapsed),
     locale: state.preferences.locale,
+    expandedFolders: Array.isArray(state.preferences.expandedFolders) ? [...state.preferences.expandedFolders] : [],
+    dailyPageId: String(state.preferences.dailyPageId || ""),
   };
+}
+
+function resolveDailyId(pages = state.pages, preferred = state.preferences.dailyPageId) {
+  const list = Array.isArray(pages) ? pages : [];
+  if (preferred && list.some((page) => page.id === preferred)) return preferred;
+  return list.find((page) => /daily jots/i.test(page.title))?.id || list[0]?.id || "";
+}
+
+function syncDailyId() {
+  state.dailyId = resolveDailyId();
+  return state.dailyId;
 }
 
 function savePreferencesToServer() {
@@ -209,11 +224,24 @@ function applyRemotePreferences(prefs) {
         if (typeof prefs[key] === "boolean") state.preferences[key] = prefs[key];
         continue;
       }
+      if (key === "expandedFolders") {
+        if (Array.isArray(prefs.expandedFolders)) {
+          state.preferences.expandedFolders = Array.from(
+            new Set(prefs.expandedFolders.filter((item) => typeof item === "string" && item.trim()))
+          );
+        }
+        continue;
+      }
+      if (key === "dailyPageId") {
+        if (typeof prefs.dailyPageId === "string") state.preferences.dailyPageId = prefs.dailyPageId;
+        continue;
+      }
       if (allowed[key] && allowed[key].includes(prefs[key])) {
         state.preferences[key] = prefs[key];
       }
     }
     applyPreferences();
+    syncDailyId();
     preferencesSynced = true;
   } finally {
     suppressPreferenceSave = false;
@@ -252,6 +280,16 @@ export function setPreference(key, value) {
   savePreferencesToServer();
 }
 
+export function setDailyPage(pageId) {
+  const id = String(pageId || "").trim();
+  if (id && !state.pages.some((page) => page.id === id)) return;
+  state.preferences.dailyPageId = id;
+  syncDailyId();
+  applyPreferences();
+  savePreferencesToServer();
+  toast(id ? t("toast.dailyPageSet") : t("toast.dailyPageCleared"));
+}
+
 export function cycleTheme() {
   const order = ["light", "dark", "system"];
   const next = order[(order.indexOf(state.preferences.theme) + 1) % order.length];
@@ -288,8 +326,8 @@ export async function loadBootstrap() {
     state.user = data.user || null;
     state.site = data.site || state.site;
     state.aiUsage = data.aiUsage || state.aiUsage;
-    state.dailyId = state.pages.find((p) => /daily jots/i.test(p.title))?.id || state.pages[0]?.id || "";
     syncPreferencesFromBootstrap(data);
+    syncDailyId();
     state.ready = true;
     if (router.state.name === "page" && router.state.id) {
       await openPage(router.state.id, { force: true });
@@ -313,7 +351,7 @@ export async function refreshLists() {
     state.user = data.user || state.user;
     state.site = data.site || state.site;
     state.aiUsage = data.aiUsage || state.aiUsage;
-    state.dailyId = state.pages.find((p) => /daily jots/i.test(p.title))?.id || state.pages[0]?.id || "";
+    syncDailyId();
   } catch (err) {
     /* keep current lists on background refresh failure */
   }
@@ -336,7 +374,8 @@ export async function openPage(id, { force = false } = {}) {
     history.future = [];
     state.historyPast = 0;
     state.historyFuture = 0;
-    if (ui.quickJotDest === "" && /daily jots/i.test(detail.title)) ui.quickJotDest = detail.id;
+    syncDailyId();
+    if (ui.quickJotDest === "" && detail.id === state.dailyId) ui.quickJotDest = detail.id;
     document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
   } catch (err) {
     state.pageError = err.message;
@@ -352,7 +391,7 @@ export async function openPage(id, { force = false } = {}) {
 export async function createPage({ title = "", icon = "◻", cover = "", templateId = "", note = "", folderId = "" } = {}) {
   const detail = await api.createPage({ title, icon, cover, templateId, folderId });
   state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
-  state.dailyId = state.dailyId || detail.id;
+  syncDailyId();
   navigate(pagePath(detail.id));
   state.page = detail;
   state.blocks = (detail.blocks || []).map(normalizeBlock);
@@ -406,6 +445,7 @@ export async function setPageTemplate(id, isTemplate) {
     } else if (!state.pages.some((page) => page.id === id)) {
       state.pages = [updated, ...state.pages];
     }
+    syncDailyId();
     await refreshTemplates();
     toast(isTemplate ? t("toast.templateSaved") : t("toast.templateRemoved"));
     return updated;
@@ -805,6 +845,7 @@ export async function trashPage(id) {
     await api.trashPage(id);
     state.pages = state.pages.filter((p) => p.id !== id);
     state.trash = [{ ...page, trashedAt: new Date().toISOString() }, ...state.trash];
+    syncDailyId();
     if (state.page?.id === id) {
       state.page = null;
       state.blocks = [];
@@ -823,6 +864,7 @@ export async function restorePage(id) {
     const page = await api.restorePage(id);
     state.trash = state.trash.filter((p) => p.id !== id);
     state.pages = [page, ...state.pages];
+    syncDailyId();
     toast(t("toast.restored"));
   } catch (err) {
     toast(err.message, { type: "error" });

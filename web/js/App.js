@@ -5,6 +5,7 @@ import AppTopbar from "./components/Topbar.js";
 import HomeView from "./components/HomeView.js";
 import FolderView from "./components/FolderView.js";
 import FilesView from "./components/FilesView.js";
+import PagesView from "./components/PagesView.js";
 import StatsView from "./components/StatsView.js";
 import EditorView from "./components/EditorView.js";
 import TemplatesView from "./components/TemplatesView.js";
@@ -44,6 +45,7 @@ export default {
     HomeView,
     FolderView,
     FilesView,
+    PagesView,
     StatsView,
     EditorView,
     TemplatesView,
@@ -69,6 +71,8 @@ export default {
           return "HomeView";
         case "folder":
           return "FolderView";
+        case "pages":
+          return "PagesView";
         case "files":
           return "FilesView";
         case "stats":
@@ -117,6 +121,8 @@ export default {
         document.title = folder
           ? t("meta.pageTitle", { title: folder.name })
           : t("meta.home");
+      } else if (current.name === "pages") {
+        document.title = t("meta.pages");
       } else if (current.name === "files") {
         document.title = t("meta.files");
       } else if (current.name === "stats") {

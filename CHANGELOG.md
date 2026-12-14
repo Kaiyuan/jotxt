@@ -23,6 +23,9 @@ when a release spans the two repositories.
 
 ### Navigation and organization
 
+- Made the sidebar **Unfiled** group collapsible like folders. All sidebar note groups now start collapsed, and expanded/collapsed state is stored in account preferences and synced across open tabs and devices.
+- Clicking the **Pages** heading in the sidebar now opens an All pages management view. It lists every note, shows folders at the top as drop targets, supports dragging notes onto folders (or using each row's folder menu) to recategorize them, and opens the folder note list when a folder card is clicked.
+- Added **Set as daily page** / **Remove daily page** to the page actions menu. The chosen note is stored in account preferences and is used by the sidebar Daily Jots shortcut, Home composer default, and Quick Jot default instead of the fixed seeded note.
 - Folder rows in the sidebar now distinguish a single click from a double
   click: a single click expands or collapses the folder, while a double click
   opens a folder view in the right pane.

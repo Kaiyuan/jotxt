@@ -194,13 +194,44 @@ html[data-theme="dark"] .new-page:hover {
   color: var(--faint);
 }
 
-.section-label button {
+.section-label__link {
+  display: inline-flex;
+  align-items: center;
+  height: 1.4rem;
+  margin-left: -0.3rem;
+  padding: 0 0.3rem;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.section-label__link:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.section-label__link.is-active {
+  color: var(--ink);
+  background: var(--surface-active);
+}
+
+.section-label__actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 1.35rem;
   height: 1.35rem;
   color: var(--faint);
+  background: transparent;
+  border: 0;
   border-radius: 5px;
   opacity: 0;
   transition:
@@ -209,12 +240,12 @@ html[data-theme="dark"] .new-page:hover {
     color var(--fast) var(--ease);
 }
 
-.nav-group:hover .section-label button,
-.section-label button:focus-visible {
+.nav-group:hover .section-label__actions button,
+.section-label__actions button:focus-visible {
   opacity: 1;
 }
 
-.section-label button:hover {
+.section-label__actions button:hover {
   color: var(--ink);
   background: var(--surface-hover);
 }
@@ -2972,5 +3003,366 @@ html[data-theme="dark"] .folder-row.is-active::before {
 @media (max-width: 800px) {
   .files-view__inner {
     padding: 2rem 1.2rem 4rem;
+  }
+}
+
+
+/* ---------------------------------------------------------------- all pages view */
+.pages-view {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+.pages-view__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 3.1rem 2.8rem 6rem;
+}
+
+.pages-view__desc {
+  max-width: 680px;
+  margin: 0.6rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pages-view__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.15rem;
+}
+
+.pages-section-head {
+  margin-bottom: 0.75rem;
+}
+
+.pages-section-head h2 {
+  font-size: 1rem;
+  font-weight: 630;
+  letter-spacing: -0.015em;
+}
+
+.pages-section-head p {
+  max-width: 46rem;
+  margin-top: 0.22rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pages-folders,
+.pages-notes {
+  margin-top: 2rem;
+}
+
+.pages-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.pages-folder-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 3.2rem;
+  padding: 0.6rem 0.65rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition:
+    transform var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.pages-folder-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.pages-folder-card.is-drop-target {
+  background: var(--accent-softer);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.pages-folder-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--accent-strong);
+  background: var(--accent-softer);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 8px;
+}
+
+.pages-folder-card__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.pages-folder-card__copy strong {
+  overflow: hidden;
+  font-size: 0.77rem;
+  font-weight: 560;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pages-folder-card__copy small {
+  font-size: 0.62rem;
+  color: var(--faint);
+}
+
+.pages-folder-card__arrow {
+  flex: none;
+  color: var(--faint);
+}
+
+.pages-folders__empty {
+  padding: 0.85rem 0.95rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+
+.pages-table {
+  overflow: hidden;
+}
+
+.pages-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.55rem 0.42rem 0.35rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  transition:
+    background var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+.pages-row:last-child {
+  border-bottom: 0;
+}
+
+.pages-row:hover {
+  background: var(--surface-subtle);
+}
+
+.pages-row.is-dragging {
+  opacity: 0.42;
+}
+
+.pages-row__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.6rem;
+  color: var(--faint);
+  cursor: grab;
+}
+
+.pages-row__open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.16rem 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.pages-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.17rem;
+  min-width: 0;
+}
+
+.pages-row__title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.pages-row__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 510;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pages-row__badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.2rem;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-softer);
+  border-radius: 99px;
+}
+
+.pages-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.62rem;
+  color: var(--faint);
+}
+
+.pages-row__folder {
+  flex: none;
+  max-width: 9rem;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pages-row__time {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pages-row__move {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 8.5rem;
+  height: 1.9rem;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition:
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.pages-row__move:hover {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.pages-row__move select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 1.15rem 0 0.45rem;
+  font-size: 0.65rem;
+  color: inherit;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+}
+
+.pages-row__move select:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.pages-row__move .icon {
+  position: absolute;
+  right: 0.3rem;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.pages-empty {
+  padding: 3rem 1rem;
+}
+
+@media (max-width: 900px) {
+  .pages-view__inner {
+    padding: 2rem 2rem 5rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .pages-view__inner {
+    padding: 2rem 1.1rem 4rem;
+  }
+
+  .pages-folder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pages-row {
+    gap: 0.15rem;
+    padding: 0.42rem 0.35rem 0.42rem 0.15rem;
+  }
+
+  .pages-row__grip {
+    display: none;
+  }
+
+  .pages-row__move {
+    max-width: 6.2rem;
+  }
+
+  .pages-row__time {
+    display: none;
+  }
+
+  .pages-row__meta {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+    overflow: visible;
+  }
+
+  .pages-row__folder {
+    max-width: 7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .pages-folder-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

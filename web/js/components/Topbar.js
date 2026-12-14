@@ -19,6 +19,7 @@ import {
   updatePageMeta,
   askConfirm,
   setPreference,
+  setDailyPage,
   openNewPage,
   setPagePublic,
   publicPageURL,
@@ -44,6 +45,8 @@ export default {
           const folder = state.folders.find((item) => item.id === router.state.id);
           return folder?.name || t("folder.notFound");
         }
+        case "pages":
+          return t("pages.title");
         case "files":
           return t("sidebar.files");
         case "stats":
@@ -67,6 +70,9 @@ export default {
       () => isTemplate.value && state.page?.ownerId && state.page.ownerId === state.user?.id
     );
     const pinned = computed(() => Boolean(state.page?.pinned));
+    const isDailyPage = computed(
+      () => Boolean(state.page?.id) && state.preferences.dailyPageId === state.page.id
+    );
     const isPublic = computed(() => Boolean(state.page?.isPublic));
     const publicLink = computed(() => publicPageURL(state.page));
     const currentFolder = computed(() => state.page?.folderId || "");
@@ -107,6 +113,12 @@ export default {
       state.page.pinned = next;
       updatePageMeta({ pinned: next });
       closeMenu();
+    }
+
+    function toggleDailyCurrent() {
+      closeMenu();
+      if (!state.page || isTemplate.value) return;
+      setDailyPage(isDailyPage.value ? "" : state.page.id);
     }
 
     async function duplicateCurrent() {
@@ -186,6 +198,7 @@ export default {
       isTemplate,
       isOwnTemplate,
       pinned,
+      isDailyPage,
       isPublic,
       publicLink,
       currentFolder,
@@ -200,6 +213,7 @@ export default {
       toggleSidebar,
       closeMenu,
       togglePinCurrent,
+      toggleDailyCurrent,
       duplicateCurrent,
       exportCurrent,
       trashCurrent,
@@ -267,6 +281,9 @@ export default {
           </label>
           <button class="menu-item" type="button" @click="togglePinCurrent">
             <AppIcon name="pin" :size="14" /> {{ pinned ? t('topbar.unpin') : t('topbar.pin') }}
+          </button>
+          <button v-if="!isTemplate" class="menu-item" type="button" @click="toggleDailyCurrent">
+            <AppIcon name="calendar" :size="14" /> {{ isDailyPage ? t('topbar.unsetDaily') : t('topbar.setDaily') }}
           </button>
           <button class="menu-item" type="button" @click="duplicateCurrent">
             <AppIcon name="files" :size="14" /> {{ t('topbar.duplicate') }}

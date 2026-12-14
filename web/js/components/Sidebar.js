@@ -12,6 +12,7 @@ import {
   renameFolder,
   deleteFolder,
   movePageToFolder,
+  setPreference,
   openSettings,
   openQuickJot,
   togglePin,
@@ -36,7 +37,6 @@ export default {
     const isAdmin = computed(() => state.user?.role === "admin");
     const repoUrl = "https://github.com/Kaiyuan/jotxt";
     const folders = computed(() => state.folders);
-    const collapsedFolders = ref({});
     const addingFolder = ref(false);
     const folderDraft = ref("");
     const folderInput = ref(null);
@@ -88,13 +88,26 @@ export default {
       return router.state.name === "page" && router.state.id === id;
     }
 
+    function folderStateKey(id) {
+      return id || "__unfiled";
+    }
+
     function isCollapsed(id) {
-      return Boolean(collapsedFolders.value[id]);
+      const expanded = Array.isArray(state.preferences.expandedFolders)
+        ? state.preferences.expandedFolders
+        : [];
+      return !expanded.includes(folderStateKey(id));
     }
 
     function toggleFolder(id) {
-      const key = id || "__unfiled";
-      collapsedFolders.value = { ...collapsedFolders.value, [key]: !collapsedFolders.value[key] };
+      const key = folderStateKey(id);
+      const expanded = Array.isArray(state.preferences.expandedFolders)
+        ? state.preferences.expandedFolders
+        : [];
+      const next = expanded.includes(key)
+        ? expanded.filter((item) => item !== key)
+        : [...expanded, key];
+      setPreference("expandedFolders", next);
     }
 
     function folderClick(group) {
@@ -183,8 +196,11 @@ export default {
       dragOverFolder.value = null;
     }
 
-    async function dropOnFolder(folderId) {
-      const pageId = dragPageId.value;
+    async function dropOnFolder(folderId, event) {
+      const pageId =
+        dragPageId.value ||
+        event?.dataTransfer?.getData("text/plain") ||
+        "";
       dragOverFolder.value = null;
       if (!pageId) return;
       try {
@@ -209,7 +225,6 @@ export default {
       initials,
       folders,
       groups,
-      collapsedFolders,
       addingFolder,
       folderDraft,
       folderInput,
@@ -302,7 +317,15 @@ export default {
 
     <nav class="nav-group" :aria-label="t('sidebar.pagesAria')">
       <div class="section-label">
-        <span>{{ t('sidebar.pages') }}</span>
+        <button
+          class="section-label__link"
+          :class="{ 'is-active': router.state.name === 'pages' }"
+          type="button"
+          :title="t('pages.title')"
+          @click="go('/pages')"
+        >
+          {{ t('sidebar.pages') }}
+        </button>
         <span class="section-label__actions">
           <button type="button" :title="t('folder.new')" @click="startFolder"><AppIcon name="folder" :size="13" /></button>
           <button type="button" :title="t('sidebar.newPage')" @click="newPage"><AppIcon name="plus" :size="13" /></button>
@@ -330,10 +353,9 @@ export default {
         :class="{ 'is-drop-target': dragOverFolder === group.id }"
         @dragover.prevent="dragOverFolder = group.id"
         @dragleave.self="dragOverFolder = null"
-        @drop.prevent="dropOnFolder(group.id)"
+        @drop.prevent="dropOnFolder(group.id, $event)"
       >
         <div
-          v-if="group.type === 'folder' || folders.length"
           class="folder-row"
           :class="{ 'is-active': router.state.name === 'folder' && router.state.id === group.id }"
           :title="group.type === 'folder' ? t('folder.openHint') : ''"
@@ -356,7 +378,7 @@ export default {
           </template>
         </div>
 
-        <div v-if="group.type === 'unfiled' || !isCollapsed(group.id)" class="nav-list folder-pages">
+        <div v-if="!isCollapsed(group.id)" class="nav-list folder-pages">
           <div
             v-for="page in group.pages"
             :key="page.id"
