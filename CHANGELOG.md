@@ -6,6 +6,10 @@ when a release spans the two repositories.
 
 ## Unreleased
 
+### Toolchain and security
+
+- Updated the required Go version from 1.24 to the latest stable release, Go 1.27.5, including its December 2026 security fixes. `go.mod`, the Docker build image (`golang:1.27.5-alpine`), CI/release setup via `go-version-file`, and native-build documentation now all require Go 1.27.5 or newer.
+
 ### Local attachments and quick preview
 
 - The editor **Insert file** picker now accepts local files from the computer in addition to stored account files. Multiple files can be selected or dropped at once, uploads show progress and per-file errors, and files up to 32 MB are stored under randomized names. Images and videos become media blocks; PDFs, audio, text, and other files become Markdown links.

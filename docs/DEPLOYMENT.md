@@ -40,7 +40,7 @@ installs](#native-and-scripted-installs)).
 
 The root `Dockerfile` is a multi-stage build:
 
-1. `golang:1.24-alpine` compiles a static binary with
+1. `golang:1.27.5-alpine` compiles a static binary with
    `CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w"`.
 2. `alpine` provides CA certificates and timezone data, creates the non-root
    `jotxt` user (UID/GID `10001`), and copies only the binary.
@@ -251,7 +251,7 @@ cd /volume1/docker/jotxt
 sudo docker compose up -d --build
 ```
 
-If the build fails while pulling `golang:1.24-alpine` or `alpine:3.20`, configure a
+If the build fails while pulling `golang:1.27.5-alpine` or `alpine:3.20`, configure a
 Docker registry mirror in Container Manager or pull the images through a mirror
 first. Check the NAS CPU architecture with `uname -m`:
 
@@ -287,7 +287,7 @@ release binary. It never uses `sudo`. Windows uses `scripts/install.ps1` (below)
 | `--port PORT` | Host port or native first-run setup default (default 58680). |
 | `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the `init` and `start` commands. |
 
-Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.24+ is
+Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.27.5+ is
 present in the checkout, it builds from source. Otherwise it downloads a release
 binary from GitHub (default repository `Kaiyuan/jotxt`):
 

@@ -67,7 +67,7 @@ Notes store Markdown source in each block. The editor renders inline Markdown wh
 
 ## Quick start
 
-Requirements: Go 1.24 or newer for native builds. Node.js is not required.
+Requirements: Go 1.27.5 or newer for native builds. Node.js is not required.
 
 ```bash
 GOTOOLCHAIN=local go build -o jotxt .

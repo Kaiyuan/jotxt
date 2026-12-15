@@ -1,7 +1,7 @@
 # Portable multi-stage build for Synology Container Manager and standard Docker.
 # No BuildKit-only frontend or cross-platform syntax is required.
 
-FROM golang:1.24-alpine AS build
+FROM golang:1.27.5-alpine AS build
 
 # Use a China-accessible proxy by default; override with:
 #   docker compose build --build-arg GOPROXY=https://proxy.golang.org,direct

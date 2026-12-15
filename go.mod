@@ -1,6 +1,6 @@
 module jotxt
 
-go 1.24
+go 1.27.5
 
 require modernc.org/sqlite v1.23.1
 
