@@ -46,6 +46,9 @@ function readPrefs() {
 
 const prefs = readPrefs();
 
+const sessions = new Map();
+const EMPTY_BLOCKS = [];
+
 export const state = reactive({
   ready: false,
   loading: true,
@@ -59,15 +62,35 @@ export const state = reactive({
   meta: {},
   aiUsage: { requests: 0, promptChars: 0, replyChars: 0 },
   dailyId: "",
-  page: null,
-  blocks: [],
-  pageLoading: false,
-  pageError: "",
-  saveState: "saved",
-  lastSavedAt: null,
-  saveError: "",
-  historyPast: 0,
-  historyFuture: 0,
+  tabs: [],
+  activeTabId: "",
+  get page() {
+    return sessionFor()?.page || null;
+  },
+  get blocks() {
+    return sessionFor()?.blocks || EMPTY_BLOCKS;
+  },
+  get pageLoading() {
+    return Boolean(sessionFor()?.loading);
+  },
+  get pageError() {
+    return sessionFor()?.error || "";
+  },
+  get saveState() {
+    return sessionFor()?.saveState || "saved";
+  },
+  get lastSavedAt() {
+    return sessionFor()?.lastSavedAt || null;
+  },
+  get saveError() {
+    return sessionFor()?.saveError || "";
+  },
+  get historyPast() {
+    return sessionFor()?.historyPast || 0;
+  },
+  get historyFuture() {
+    return sessionFor()?.historyFuture || 0;
+  },
   searchQuery: "",
   searchResults: [],
   searchLoading: false,
@@ -104,6 +127,9 @@ export const ui = reactive({
 
 export const computedState = {
   activePageId: computed(() => router.state.name === "page" ? router.state.id : ""),
+  activeSession: computed(() => sessionFor()),
+  canUndo: computed(() => Boolean(sessionFor()?.historyPast)),
+  canRedo: computed(() => Boolean(sessionFor()?.historyFuture)),
   pinnedPages: computed(() => state.pages.filter((p) => p.pinned)),
   recentPages: computed(() => state.pages.filter((p) => !p.pinned).slice(0, 8)),
   allPages: computed(() => state.pages),
@@ -297,6 +323,479 @@ export function cycleTheme() {
   toast(t("toast.theme", { theme: t(`theme.${next}`) }), { timeout: 1800 });
 }
 
+/* ---------------------------------------------------------------- note tabs */
+
+function sessionFor(id = state.activeTabId) {
+  return id ? sessions.get(id) || null : null;
+}
+
+function tabStorageKey() {
+  return `jotxt.tabs.v1:${state.user?.id || "local"}`;
+}
+
+function readStoredTabs() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(tabStorageKey()) || "{}");
+    return {
+      ids: Array.isArray(parsed?.ids) ? parsed.ids.filter((id) => typeof id === "string" && id) : [],
+      active: typeof parsed?.active === "string" ? parsed.active : "",
+    };
+  } catch (err) {
+    return { ids: [], active: "" };
+  }
+}
+
+function persistTabs() {
+  try {
+    const ids = state.tabs.map((tab) => tab.id);
+    const active = ids.includes(state.activeTabId) ? state.activeTabId : "";
+    localStorage.setItem(tabStorageKey(), JSON.stringify({ ids, active }));
+  } catch (err) {
+    /* storage may be unavailable */
+  }
+}
+
+function createNoteSession(id) {
+  const history = { past: [], future: [], lastKey: "", lastAt: 0 };
+  let saveTimer = null;
+  let titleTimer = null;
+  let saveSeq = 0;
+  let titleSeq = 0;
+  let loadSeq = 0;
+  let loadPromise = null;
+  let disposed = false;
+  let blocksDirty = false;
+  let titleDirty = false;
+
+  const session = reactive({
+    id,
+    page: null,
+    blocks: [],
+    loading: false,
+    error: "",
+    loaded: false,
+    saveState: "saved",
+    saveError: "",
+    lastSavedAt: null,
+    historyPast: 0,
+    historyFuture: 0,
+
+    applyDetail(detail, { resetHistory = true } = {}) {
+      session.page = detail;
+      session.blocks = (detail.blocks || []).map(normalizeBlock);
+      if (!session.blocks.length) session.blocks = [normalizeBlock({ type: "text" })];
+      session.loaded = true;
+      session.loading = false;
+      session.error = "";
+      session.saveState = "saved";
+      session.saveError = "";
+      session.lastSavedAt = detail.updatedAt || null;
+      blocksDirty = false;
+      titleDirty = false;
+      clearTimeout(saveTimer);
+      clearTimeout(titleTimer);
+      saveTimer = null;
+      titleTimer = null;
+      if (resetHistory) {
+        history.past = [];
+        history.future = [];
+        history.lastKey = "";
+        history.lastAt = 0;
+        session.historyPast = 0;
+        session.historyFuture = 0;
+      }
+    },
+
+    async load({ force = false } = {}) {
+      if (!force && session.loaded) return;
+      if (!force && loadPromise) return loadPromise;
+      const seq = ++loadSeq;
+      session.loading = true;
+      session.error = "";
+      const task = (async () => {
+        try {
+          const detail = await api.page(id);
+          if (disposed || seq !== loadSeq || sessions.get(id) !== session) return;
+          session.applyDetail(detail);
+          syncDailyId();
+          if (ui.quickJotDest === "" && detail.id === state.dailyId) ui.quickJotDest = detail.id;
+          const listItem = state.pages.find((p) => p.id === id);
+          if (listItem) {
+            listItem.title = detail.title;
+            listItem.updatedAt = detail.updatedAt;
+          }
+          if (state.activeTabId === id) {
+            document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+          }
+        } catch (err) {
+          if (disposed || seq !== loadSeq || sessions.get(id) !== session) return;
+          session.error = err.message;
+          if (err.status === 404) {
+            session.page = null;
+            session.blocks = [];
+          }
+        } finally {
+          if (seq === loadSeq && !disposed) {
+            session.loading = false;
+            loadPromise = null;
+          }
+        }
+      })();
+      loadPromise = task;
+      return task;
+    },
+
+    markDirty() {
+      if (disposed) return;
+      blocksDirty = true;
+      session.saveState = "saving";
+      session.saveError = "";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        session.saveNow();
+      }, 620);
+    },
+
+    async saveTitle() {
+      if (!session.page || disposed) return;
+      const pageId = session.id;
+      const sentTitle = session.page.title;
+      const seq = ++titleSeq;
+      titleDirty = false;
+      clearTimeout(titleTimer);
+      titleTimer = null;
+      try {
+        const updated = await api.patchPage(pageId, { title: sentTitle });
+        if (disposed || seq !== titleSeq || session.id !== pageId) return;
+        if (session.page?.id === pageId) session.page.updatedAt = updated.updatedAt;
+        const listItem = state.pages.find((p) => p.id === pageId);
+        if (listItem) {
+          listItem.title = sentTitle;
+          listItem.updatedAt = updated.updatedAt;
+        }
+        if (session.page?.title !== sentTitle) {
+          titleDirty = true;
+          session.scheduleTitleSave();
+        }
+        session.lastSavedAt = new Date().toISOString();
+        if (blocksDirty || saveTimer || titleDirty) session.saveState = "saving";
+        else session.saveState = "saved";
+      } catch (err) {
+        if (disposed || seq !== titleSeq) return;
+        titleDirty = true;
+        session.saveState = "error";
+        session.saveError = err.message;
+      }
+    },
+
+    scheduleTitleSave() {
+      if (disposed) return;
+      titleDirty = true;
+      clearTimeout(titleTimer);
+      titleTimer = setTimeout(() => {
+        titleTimer = null;
+        session.saveTitle();
+      }, 360);
+    },
+
+    async saveNow() {
+      if (!session.page || disposed) return;
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      if (titleDirty) await session.saveTitle();
+      if (disposed || !session.page) return;
+      const pageId = session.id;
+      const seq = ++saveSeq;
+      const payload = session.blocks.map((b) => ({
+        id: b.id,
+        type: b.type,
+        text: b.text,
+        checked: b.checked,
+        props: b.props || {},
+      }));
+      try {
+        await api.saveBlocks(pageId, payload);
+        if (seq !== saveSeq || disposed) return;
+        blocksDirty = false;
+        session.saveError = "";
+        session.lastSavedAt = new Date().toISOString();
+        if (!titleDirty && !saveTimer) session.saveState = "saved";
+        const preview = previewFromBlocks(session.blocks);
+        const listItem = state.pages.find((p) => p.id === pageId);
+        if (listItem) {
+          listItem.preview = preview;
+          listItem.updatedAt = session.lastSavedAt;
+        }
+        if (session.page?.id === pageId) session.page.updatedAt = session.lastSavedAt;
+      } catch (err) {
+        if (seq !== saveSeq || disposed) return;
+        blocksDirty = true;
+        session.saveState = "error";
+        session.saveError = err.message;
+      }
+    },
+
+    async flushSave() {
+      clearTimeout(saveTimer);
+      clearTimeout(titleTimer);
+      saveTimer = null;
+      titleTimer = null;
+      if (!session.page || disposed) return;
+      if (titleDirty) await session.saveTitle();
+      if (blocksDirty || session.saveState !== "saved") await session.saveNow();
+    },
+
+    snapshot(key = "edit") {
+      const now = performance.now();
+      if (key === history.lastKey && now - history.lastAt < 650) {
+        history.lastAt = now;
+        return;
+      }
+      history.past.push(clone(session.blocks));
+      if (history.past.length > 60) history.past.shift();
+      history.future = [];
+      session.historyPast = history.past.length;
+      session.historyFuture = 0;
+      history.lastKey = key;
+      history.lastAt = now;
+    },
+
+    undo() {
+      if (!history.past.length) return;
+      history.future.push(clone(session.blocks));
+      session.blocks = history.past.pop();
+      session.historyPast = history.past.length;
+      session.historyFuture = history.future.length;
+      history.lastKey = "";
+      session.markDirty();
+      toast(t("toast.undone"), { timeout: 1200 });
+    },
+
+    redo() {
+      if (!history.future.length) return;
+      history.past.push(clone(session.blocks));
+      session.blocks = history.future.pop();
+      session.historyPast = history.past.length;
+      session.historyFuture = history.future.length;
+      history.lastKey = "";
+      session.markDirty();
+      toast(t("toast.redone"), { timeout: 1200 });
+    },
+
+    updateTitle(value) {
+      if (!session.page) return;
+      session.page.title = value;
+      const listItem = state.pages.find((p) => p.id === session.id);
+      if (listItem) listItem.title = value;
+      titleDirty = true;
+      session.saveState = "saving";
+      session.saveError = "";
+      if (state.activeTabId === session.id && router.state.name === "page" && router.state.id === session.id) {
+        document.title = t("meta.pageTitle", { title: value || t("common.untitled") });
+      }
+      session.scheduleTitleSave();
+    },
+
+    updatePageMeta(patch) {
+      if (!session.page) return;
+      Object.assign(session.page, patch);
+      const listItem = state.pages.find((p) => p.id === session.id);
+      if (listItem) Object.assign(listItem, patch);
+      api.patchPage(session.id, patch).catch((err) => {
+        toast(err.message, { type: "error" });
+      });
+    },
+
+    updateBlockText(index, text) {
+      const block = session.blocks[index];
+      if (!block || block.text === text) return;
+      session.snapshot(`text:${block.id}`);
+      block.text = text;
+      session.markDirty();
+    },
+
+    updateBlockProps(index, props) {
+      const block = session.blocks[index];
+      if (!block) return;
+      session.snapshot(`props:${block.id}`);
+      block.props = { ...block.props, ...props };
+      session.markDirty();
+    },
+
+    addBlock(index, { type = "text", text = "", focus = true } = {}) {
+      const block = normalizeBlock({ type, text });
+      if (type === "callout") block.props = { icon: "✳", title: t("blocks.note") };
+      if (type === "code") block.props = { language: "text" };
+      session.snapshot("structure");
+      const at = Math.max(0, Math.min(index, session.blocks.length));
+      session.blocks.splice(at, 0, block);
+      session.markDirty();
+      return block.id;
+    },
+
+    removeBlock(index) {
+      session.snapshot("structure");
+      if (session.blocks.length === 1) {
+        session.blocks[0] = normalizeBlock({ type: "text" });
+      } else {
+        session.blocks.splice(index, 1);
+      }
+      session.markDirty();
+    },
+
+    replaceBlockWith(index, items) {
+      if (index < 0 || index >= session.blocks.length || !Array.isArray(items) || !items.length) return null;
+      session.snapshot("structure");
+      const normalized = items.map((item) => normalizeBlock(item));
+      session.blocks.splice(index, 1, ...normalized);
+      session.markDirty();
+      return normalized[0]?.id || null;
+    },
+
+    replaceBlockRange(startIndex, endIndex, text, { asText = false } = {}) {
+      const start = session.blocks[startIndex];
+      if (!start || endIndex < startIndex) return null;
+      session.snapshot("cross-select:replace");
+      if (asText) {
+        start.type = "text";
+        start.props = {};
+      }
+      start.text = text;
+      if (endIndex > startIndex) {
+        session.blocks.splice(startIndex + 1, endIndex - startIndex);
+      }
+      session.markDirty();
+      return start.id;
+    },
+
+    duplicateBlock(index) {
+      const src = session.blocks[index];
+      if (!src) return null;
+      session.snapshot("structure");
+      const copy = normalizeBlock({ ...clone(src), id: uid() });
+      session.blocks.splice(index + 1, 0, copy);
+      session.markDirty();
+      return copy.id;
+    },
+
+    moveBlock(from, to) {
+      if (from === to || from < 0 || to < 0 || from >= session.blocks.length) return;
+      session.snapshot("structure");
+      const [block] = session.blocks.splice(from, 1);
+      const target = Math.max(0, Math.min(to, session.blocks.length));
+      session.blocks.splice(target, 0, block);
+      session.markDirty();
+    },
+
+    setBlockType(index, type) {
+      const block = session.blocks[index];
+      if (!block) return;
+      session.snapshot("structure");
+      block.type = type;
+      if (type === "callout" && !block.props.icon) block.props = { icon: "✳", title: t("blocks.note"), ...block.props };
+      if (type === "code" && !block.props.language) block.props = { ...block.props, language: "text" };
+      if (type === "todo" && typeof block.checked !== "boolean") block.checked = false;
+      session.markDirty();
+    },
+
+    toggleBlockChecked(index) {
+      const block = session.blocks[index];
+      if (!block) return;
+      session.snapshot(`check:${block.id}`);
+      block.checked = !block.checked;
+      session.markDirty();
+    },
+
+    setBlocks(list) {
+      session.blocks = (list || []).map(normalizeBlock);
+      session.markDirty();
+    },
+
+    dispose() {
+      disposed = true;
+      clearTimeout(saveTimer);
+      clearTimeout(titleTimer);
+      saveTimer = null;
+      titleTimer = null;
+    },
+  });
+
+  return session;
+}
+
+function ensureSession(id) {
+  let session = sessions.get(id);
+  if (session) return session;
+  session = createNoteSession(id);
+  sessions.set(id, session);
+  state.tabs.push(session);
+  return session;
+}
+
+function restoreTabs() {
+  const stored = readStoredTabs();
+  const known = new Set([
+    ...state.pages.map((page) => page.id),
+    ...state.templates.map((tpl) => tpl.id),
+  ]);
+  if (router.state.name === "page" && router.state.id) known.add(router.state.id);
+  for (const id of stored.ids) {
+    if (!known.has(id) || sessions.has(id)) continue;
+    ensureSession(id);
+  }
+  if (router.state.name === "page" && router.state.id) {
+    ensureSession(router.state.id);
+    state.activeTabId = router.state.id;
+  } else {
+    state.activeTabId = "";
+  }
+  persistTabs();
+}
+
+function activateTab(id) {
+  const current = sessionFor();
+  if (current && current.id !== id) current.flushSave();
+  state.activeTabId = id;
+  persistTabs();
+}
+
+export function closeTab(id, { skipSave = false, navigateAway = true } = {}) {
+  const session = sessions.get(id);
+  if (!session) return Promise.resolve();
+  const index = state.tabs.findIndex((tab) => tab.id === id);
+  const wasActive = state.activeTabId === id;
+  const task = skipSave ? Promise.resolve() : session.flushSave();
+  sessions.delete(id);
+  const tabIndex = state.tabs.findIndex((tab) => tab.id === id);
+  if (tabIndex >= 0) state.tabs.splice(tabIndex, 1);
+  let nextId = "";
+  if (wasActive) {
+    if (state.tabs.length) {
+      const next = state.tabs[Math.min(index, state.tabs.length - 1)] || state.tabs[state.tabs.length - 1];
+      nextId = next.id;
+      state.activeTabId = nextId;
+    } else {
+      state.activeTabId = "";
+    }
+  }
+  persistTabs();
+  if (wasActive && navigateAway) {
+    if (nextId) navigate(pagePath(nextId), { replace: true });
+    else navigate("/", { replace: true });
+  }
+  return task.finally(() => session.dispose());
+}
+
+export function deactivateActiveTab() {
+  const current = sessionFor();
+  if (state.activeTabId) {
+    state.activeTabId = "";
+    persistTabs();
+  }
+  if (current) current.flushSave();
+}
+
 export function initPreferences() {
   applyPreferences();
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -328,6 +827,7 @@ export async function loadBootstrap() {
     state.aiUsage = data.aiUsage || state.aiUsage;
     syncPreferencesFromBootstrap(data);
     syncDailyId();
+    restoreTabs();
     state.ready = true;
     if (router.state.name === "page" && router.state.id) {
       await openPage(router.state.id, { force: true });
@@ -359,32 +859,12 @@ export async function refreshLists() {
 
 export async function openPage(id, { force = false } = {}) {
   if (!id) return;
-  if (!force && state.page?.id === id) return;
-  await flushSave();
-  state.pageLoading = true;
-  state.pageError = "";
-  try {
-    const detail = await api.page(id);
-    state.page = detail;
-    state.blocks = (detail.blocks || []).map(normalizeBlock);
-    if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
-    state.saveState = "saved";
-    state.lastSavedAt = detail.updatedAt || null;
-    history.past = [];
-    history.future = [];
-    state.historyPast = 0;
-    state.historyFuture = 0;
-    syncDailyId();
-    if (ui.quickJotDest === "" && detail.id === state.dailyId) ui.quickJotDest = detail.id;
-    document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
-  } catch (err) {
-    state.pageError = err.message;
-    if (err.status === 404) {
-      state.page = null;
-      state.blocks = [];
-    }
-  } finally {
-    state.pageLoading = false;
+  const session = ensureSession(id);
+  if (state.activeTabId !== id) activateTab(id);
+  if (force) await session.load({ force: true });
+  else if (!session.loaded) await session.load();
+  if (state.activeTabId === id && session.page) {
+    document.title = t("meta.pageTitle", { title: session.page.title || t("common.untitled") });
   }
 }
 
@@ -392,16 +872,16 @@ export async function createPage({ title = "", icon = "◻", cover = "", templat
   const detail = await api.createPage({ title, icon, cover, templateId, folderId });
   state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
   syncDailyId();
-  navigate(pagePath(detail.id));
-  state.page = detail;
-  state.blocks = (detail.blocks || []).map(normalizeBlock);
-  if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
+  const session = ensureSession(detail.id);
+  session.applyDetail(detail);
   if (!templateId && !note) ui.focusTitle = true;
-  document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
   if (note) {
     await api.saveBlocks(detail.id, [{ type: "text", text: note, checked: false, props: {} }]);
-    await openPage(detail.id, { force: true });
+    await session.load({ force: true });
   }
+  activateTab(detail.id);
+  navigate(pagePath(detail.id));
+  document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
   toast(templateId ? t("toast.templatePage") : t("toast.newPage"));
   return detail;
 }
@@ -415,9 +895,10 @@ export async function createFromTemplate(template, { folderId = "", title = "" }
       title: title || meta.title,
     });
     state.pages = [detail, ...state.pages.filter((p) => p.id !== detail.id)];
+    const session = ensureSession(detail.id);
+    session.applyDetail(detail);
+    activateTab(detail.id);
     navigate(pagePath(detail.id));
-    state.page = detail;
-    state.blocks = (detail.blocks || []).map(normalizeBlock);
     toast(t("toast.templateAdded", { title: meta.title }));
     return detail;
   } catch (err) {
@@ -439,7 +920,8 @@ export async function setPageTemplate(id, isTemplate) {
   if (!id) return null;
   try {
     const updated = await api.patchPage(id, { isTemplate });
-    if (state.page?.id === id) Object.assign(state.page, updated);
+    const session = sessionFor(id);
+    if (session?.page?.id === id) Object.assign(session.page, updated);
     if (isTemplate) {
       state.pages = state.pages.filter((page) => page.id !== id);
     } else if (!state.pages.some((page) => page.id === id)) {
@@ -465,10 +947,10 @@ export async function createTemplate() {
     const tpl = await api.patchPage(page.id, { isTemplate: true });
     state.pages = state.pages.filter((item) => item.id !== tpl.id);
     await refreshTemplates();
+    const session = ensureSession(tpl.id);
+    session.applyDetail(tpl);
+    activateTab(tpl.id);
     navigate(pagePath(tpl.id));
-    state.page = tpl;
-    state.blocks = (tpl.blocks || []).map(normalizeBlock);
-    if (!state.blocks.length) state.blocks = [normalizeBlock({ type: "text" })];
     ui.focusTitle = true;
     toast(t("toast.templateCreated"));
     return tpl;
@@ -567,81 +1049,33 @@ export function closeNewPage() {
 }
 
 /* ---------------------------------------------------------------- dirty versioning */
-let saveTimer = null;
-let titleTimer = null;
-let saveSeq = 0;
-
 export function markDirty() {
-  state.saveState = "saving";
-  state.saveError = "";
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveNow();
-  }, 620);
+  sessionFor()?.markDirty();
 }
 
 export function scheduleTitleSave() {
-  clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => {
-    saveTitle();
-  }, 360);
-}
-
-async function saveTitle() {
-  if (!state.page) return;
-  const id = state.page.id;
-  const title = state.page.title;
-  try {
-    const updated = await api.patchPage(id, { title });
-    if (state.page?.id === id) state.page.updatedAt = updated.updatedAt;
-    const listItem = state.pages.find((p) => p.id === id);
-    if (listItem) {
-      listItem.title = title;
-      listItem.updatedAt = updated.updatedAt;
-    }
-    state.lastSavedAt = new Date().toISOString();
-    state.saveState = saveTimer ? "saving" : "saved";
-  } catch (err) {
-    state.saveState = "error";
-    state.saveError = err.message;
-  }
+  sessionFor()?.scheduleTitleSave();
 }
 
 export async function saveNow() {
-  if (!state.page) return;
-  const id = state.page.id;
-  const seq = ++saveSeq;
-  const payload = state.blocks.map((b) => ({
-    id: b.id,
-    type: b.type,
-    text: b.text,
-    checked: b.checked,
-    props: b.props || {},
-  }));
-  try {
-    await api.saveBlocks(id, payload);
-    if (seq !== saveSeq) return;
-    state.saveState = "saved";
-    state.lastSavedAt = new Date().toISOString();
-    const preview = previewFromBlocks(state.blocks);
-    const listItem = state.pages.find((p) => p.id === id);
-    if (listItem) {
-      listItem.preview = preview;
-      listItem.updatedAt = state.lastSavedAt;
-    }
-    if (state.page?.id === id) state.page.updatedAt = state.lastSavedAt;
-  } catch (err) {
-    if (seq !== saveSeq) return;
-    state.saveState = "error";
-    state.saveError = err.message;
+  await sessionFor()?.saveNow();
+}
+
+export function saveAllTabs() {
+  for (const session of sessions.values()) {
+    if (session.page && session.saveState !== "saved") session.saveNow();
   }
 }
 
+export function hasUnsavedTabs() {
+  for (const session of sessions.values()) {
+    if (session.page && session.saveState !== "saved") return true;
+  }
+  return false;
+}
+
 export async function flushSave() {
-  clearTimeout(saveTimer);
-  clearTimeout(titleTimer);
-  if (!state.page || state.saveState === "saved") return;
-  await saveNow();
+  await sessionFor()?.flushSave();
 }
 
 function previewFromBlocks(blocks) {
@@ -653,176 +1087,76 @@ function previewFromBlocks(blocks) {
 }
 
 /* ---------------------------------------------------------------- history */
-const history = { past: [], future: [], lastKey: "", lastAt: 0 };
-
-function snapshot(key = "edit") {
-  const now = performance.now();
-  if (key === history.lastKey && now - history.lastAt < 650) {
-    history.lastAt = now;
-    return;
-  }
-  history.past.push(clone(state.blocks));
-  if (history.past.length > 60) history.past.shift();
-  history.future = [];
-  state.historyPast = history.past.length;
-  state.historyFuture = 0;
-  history.lastKey = key;
-  history.lastAt = now;
-}
-
 export function canUndo() {
-  return state.historyPast > 0;
+  return Boolean(sessionFor()?.historyPast);
 }
 
 export function canRedo() {
-  return state.historyFuture > 0;
+  return Boolean(sessionFor()?.historyFuture);
 }
 
 export function undo() {
-  if (!history.past.length) return;
-  history.future.push(clone(state.blocks));
-  state.blocks = history.past.pop();
-  state.historyPast = history.past.length;
-  state.historyFuture = history.future.length;
-  history.lastKey = "";
-  markDirty();
-  toast(t("toast.undone"), { timeout: 1200 });
+  sessionFor()?.undo();
 }
 
 export function redo() {
-  if (!history.future.length) return;
-  history.past.push(clone(state.blocks));
-  state.blocks = history.future.pop();
-  state.historyPast = history.past.length;
-  state.historyFuture = history.future.length;
-  history.lastKey = "";
-  markDirty();
-  toast(t("toast.redone"), { timeout: 1200 });
+  sessionFor()?.redo();
 }
 
 /* ---------------------------------------------------------------- block editing */
 export function updateBlockText(index, text) {
-  const block = state.blocks[index];
-  if (!block || block.text === text) return;
-  snapshot(`text:${block.id}`);
-  block.text = text;
-  markDirty();
+  sessionFor()?.updateBlockText(index, text);
 }
 
 export function updateBlockProps(index, props) {
-  const block = state.blocks[index];
-  if (!block) return;
-  snapshot(`props:${block.id}`);
-  block.props = { ...block.props, ...props };
-  markDirty();
+  sessionFor()?.updateBlockProps(index, props);
 }
 
-export function addBlock(index, { type = "text", text = "", focus = true } = {}) {
-  const block = normalizeBlock({ type, text });
-  if (type === "callout") block.props = { icon: "✳", title: t("blocks.note") };
-  if (type === "code") block.props = { language: "text" };
-  snapshot("structure");
-  const at = Math.max(0, Math.min(index, state.blocks.length));
-  state.blocks.splice(at, 0, block);
-  markDirty();
-  return block.id;
+export function addBlock(index, options) {
+  return sessionFor()?.addBlock(index, options) || null;
 }
 
 export function removeBlock(index) {
-  snapshot("structure");
-  if (state.blocks.length === 1) {
-    state.blocks[0] = normalizeBlock({ type: "text" });
-  } else {
-    state.blocks.splice(index, 1);
-  }
-  markDirty();
+  sessionFor()?.removeBlock(index);
 }
 
 // Replace a contiguous text range that may span several blocks. Cross-block
 // selection uses this so the whole operation is a single undo step.
 export function replaceBlockWith(index, items) {
-  if (index < 0 || index >= state.blocks.length || !Array.isArray(items) || !items.length) return null;
-  snapshot("structure");
-  const normalized = items.map((item) => normalizeBlock(item));
-  state.blocks.splice(index, 1, ...normalized);
-  markDirty();
-  return normalized[0]?.id || null;
+  return sessionFor()?.replaceBlockWith(index, items) || null;
 }
 
-export function replaceBlockRange(startIndex, endIndex, text, { asText = false } = {}) {
-  const start = state.blocks[startIndex];
-  if (!start || endIndex < startIndex) return null;
-  snapshot("cross-select:replace");
-  if (asText) {
-    start.type = "text";
-    start.props = {};
-  }
-  start.text = text;
-  if (endIndex > startIndex) {
-    state.blocks.splice(startIndex + 1, endIndex - startIndex);
-  }
-  markDirty();
-  return start.id;
+export function replaceBlockRange(startIndex, endIndex, text, options) {
+  return sessionFor()?.replaceBlockRange(startIndex, endIndex, text, options) || null;
 }
 
 export function duplicateBlock(index) {
-  const src = state.blocks[index];
-  if (!src) return null;
-  snapshot("structure");
-  const copy = normalizeBlock({ ...clone(src), id: uid() });
-  state.blocks.splice(index + 1, 0, copy);
-  markDirty();
-  return copy.id;
+  return sessionFor()?.duplicateBlock(index) || null;
 }
 
 export function moveBlock(from, to) {
-  if (from === to || from < 0 || to < 0 || from >= state.blocks.length) return;
-  snapshot("structure");
-  const [block] = state.blocks.splice(from, 1);
-  const target = Math.max(0, Math.min(to, state.blocks.length));
-  state.blocks.splice(target, 0, block);
-  markDirty();
+  sessionFor()?.moveBlock(from, to);
 }
 
 export function setBlockType(index, type) {
-  const block = state.blocks[index];
-  if (!block) return;
-  snapshot("structure");
-  block.type = type;
-  if (type === "callout" && !block.props.icon) block.props = { icon: "✳", title: t("blocks.note"), ...block.props };
-  if (type === "code" && !block.props.language) block.props = { ...block.props, language: "text" };
-  if (type === "todo" && typeof block.checked !== "boolean") block.checked = false;
-  markDirty();
+  sessionFor()?.setBlockType(index, type);
 }
 
 export function toggleBlockChecked(index) {
-  const block = state.blocks[index];
-  if (!block) return;
-  snapshot(`check:${block.id}`);
-  block.checked = !block.checked;
-  markDirty();
+  sessionFor()?.toggleBlockChecked(index);
 }
 
 export function setBlocks(blocks) {
-  state.blocks = blocks.map(normalizeBlock);
-  markDirty();
+  sessionFor()?.setBlocks(blocks);
 }
 
 /* ---------------------------------------------------------------- page actions */
 export function updateTitle(value) {
-  if (!state.page) return;
-  state.page.title = value;
-  scheduleTitleSave();
+  sessionFor()?.updateTitle(value);
 }
 
 export function updatePageMeta(patch) {
-  if (!state.page) return;
-  Object.assign(state.page, patch);
-  const listItem = state.pages.find((p) => p.id === state.page.id);
-  if (listItem) Object.assign(listItem, patch);
-  api.patchPage(state.page.id, patch).catch((err) => {
-    toast(err.message, { type: "error" });
-  });
+  sessionFor()?.updatePageMeta(patch);
 }
 
 export async function togglePin(id) {
@@ -839,18 +1173,15 @@ export async function togglePin(id) {
 }
 
 export async function trashPage(id) {
-  const page = state.pages.find((p) => p.id === id) || state.page;
+  const session = sessionFor(id);
+  const page = state.pages.find((p) => p.id === id) || session?.page;
   if (!page) return;
   try {
     await api.trashPage(id);
     state.pages = state.pages.filter((p) => p.id !== id);
     state.trash = [{ ...page, trashedAt: new Date().toISOString() }, ...state.trash];
     syncDailyId();
-    if (state.page?.id === id) {
-      state.page = null;
-      state.blocks = [];
-      navigate("/");
-    }
+    if (session) await closeTab(id, { skipSave: true });
     toast(t("toast.trashed"), {
       action: { label: t("toast.undo"), run: () => restorePage(id) },
     });
@@ -923,9 +1254,10 @@ export async function quickJot(text, { pageId = "", tags = [] } = {}) {
   try {
     const block = await api.appendBlock(targetId, { text: clean });
     const target = state.pages.find((p) => p.id === targetId);
-    if (state.page?.id === targetId) {
-      state.blocks.push(normalizeBlock(block));
-      markDirty();
+    const targetSession = sessionFor(targetId);
+    if (targetSession?.loaded && targetSession.page?.id === targetId) {
+      targetSession.blocks.push(normalizeBlock(block));
+      targetSession.markDirty();
     }
     if (target) {
       target.updatedAt = new Date().toISOString();
@@ -1026,13 +1358,16 @@ export async function deleteFolder(id) {
   await api.deleteFolder(id);
   state.folders = state.folders.filter((f) => f.id !== id);
   state.pages = state.pages.map((p) => (p.folderId === id ? { ...p, folderId: "" } : p));
-  if (state.page?.folderId === id) state.page.folderId = "";
+  for (const tab of state.tabs) {
+    if (tab.page?.folderId === id) tab.page.folderId = "";
+  }
   toast(t("toast.folderDeleted"));
 }
 
 export async function movePageToFolder(pageId, folderId) {
   const updated = await api.patchPage(pageId, { folderId: folderId || "" });
-  if (state.page?.id === pageId) Object.assign(state.page, updated);
+  const session = sessionFor(pageId);
+  if (session?.page?.id === pageId) Object.assign(session.page, updated);
   const listItem = state.pages.find((p) => p.id === pageId);
   if (listItem) Object.assign(listItem, updated);
   toast(t("toast.pageMoved"));
@@ -1042,32 +1377,37 @@ export async function movePageToFolder(pageId, folderId) {
 /* ---------------------------------------------------------------- realtime */
 let eventSource = null;
 
+async function handlePageRemoved(pageId, { notify = true } = {}) {
+  const session = sessionFor(pageId);
+  if (!session) return;
+  const wasActive = state.activeTabId === pageId;
+  await closeTab(pageId, { skipSave: true });
+  if (notify && wasActive) toast(t("realtime.pageRemoved"), { type: "error" });
+}
+
 async function refreshPageFromRemote(pageId) {
-  if (!state.page || state.page.id !== pageId) return;
-  if (state.saveState !== "saved") {
+  const session = sessionFor(pageId);
+  if (!session || !session.loaded) return;
+  if (session.saveState !== "saved") {
     toast(t("realtime.conflict"));
     return;
   }
   try {
     const detail = await api.page(pageId);
-    state.page = detail;
-    state.blocks = (detail.blocks || []).map(normalizeBlock);
-    state.saveState = "saved";
-    state.saveError = "";
-    state.lastSavedAt = detail.updatedAt || new Date().toISOString();
+    if (!sessionFor(pageId)) return;
+    session.applyDetail(detail);
     const listItem = state.pages.find((p) => p.id === pageId);
     if (listItem) {
       listItem.title = detail.title;
-      listItem.preview = previewFromBlocks(state.blocks);
+      listItem.preview = previewFromBlocks(session.blocks);
       listItem.updatedAt = detail.updatedAt;
     }
-    document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+    if (state.activeTabId === pageId && router.state.name === "page" && router.state.id === pageId) {
+      document.title = t("meta.pageTitle", { title: detail.title || t("common.untitled") });
+    }
   } catch (err) {
     if (err.status === 404) {
-      state.page = null;
-      state.blocks = [];
-      navigate("/");
-      toast(t("realtime.pageRemoved"), { type: "error" });
+      await handlePageRemoved(pageId);
     }
   }
 }
@@ -1090,12 +1430,7 @@ export function installRealtime() {
     if (message.type === "page.updated") {
       await refreshPageFromRemote(message.pageId);
     } else if (message.type === "page.removed") {
-      if (state.page?.id === message.pageId) {
-        state.page = null;
-        state.blocks = [];
-        navigate("/");
-        toast(t("realtime.pageRemoved"), { type: "error" });
-      }
+      await handlePageRemoved(message.pageId, { notify: true });
       await refreshLists();
     } else if (message.type === "lists") {
       await refreshLists();
@@ -1125,7 +1460,8 @@ export function publicPageURL(page = state.page) {
 export async function setPagePublic(id, isPublic) {
   try {
     const updated = await api.patchPage(id, { isPublic });
-    if (state.page?.id === id) Object.assign(state.page, updated);
+    const session = sessionFor(id);
+    if (session?.page?.id === id) Object.assign(session.page, updated);
     const listItem = state.pages.find((p) => p.id === id);
     if (listItem) Object.assign(listItem, updated);
     const link = publicPageURL(updated);

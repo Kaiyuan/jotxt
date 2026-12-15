@@ -8,8 +8,6 @@ import {
   state,
   ui,
   computedState,
-  canUndo,
-  canRedo,
   undo,
   redo,
   sharePage,
@@ -33,6 +31,8 @@ export default {
   name: "AppTopbar",
   components: { AppIcon },
   setup() {
+    const canUndo = computedState.canUndo;
+    const canRedo = computedState.canRedo;
     const menuOpen = ref(false);
     const menuRef = ref(null);
     const rootRef = ref(null);

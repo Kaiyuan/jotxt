@@ -160,7 +160,8 @@ The editor is set in a narrow 748px measure (920px in wide mode) so line length 
 - **Sidebar:** 282px fixed on desktop; fixed drawer under 960px, opened by the topbar menu button and dismissed by the scrim or `Escape`.
 - **Topbar:** 56px, breadcrumb on the left, save state and utilities on the right. On mobile the breadcrumb collapses to the current view name.
 - **Editor:** centred measure with 4.25rem side padding on desktop, 2rem at ≤900px, 1.1rem at ≤700px. The right-hand outline is hidden below 1280px.
-- **Breakpoints:** `1280px` (outline off), `960px` (drawer navigation), `700px` (single-column cards, compact composer, hidden block gutters).
+- **Note tabs:** the page workspace starts with a compact tab strip (icon, title, close button, unsaved dot) and a trailing new-note button. At ≥1180px, multiple open tabs render as a responsive multi-column pane grid with per-pane headers, save state, close buttons, and independent scrolling; narrower viewports show only the active pane and switch it from the strip.
+- **Breakpoints:** `1180px` (multi-column note panes on), `1280px` (outline off), `960px` (drawer navigation), `700px` (single-column cards, compact composer, hidden block gutters).
 - **Density:** `comfortable` (default) and `wide` (920px editor) are user preferences persisted in `localStorage`.
 
 ---
@@ -220,6 +221,12 @@ Order of elements:
 8. Optional outline on wide screens.
 
 The title is auto-focused on a brand-new blank page, so capture starts immediately. Pressing `Enter` in the title moves to the first block.
+
+### 4.4a Note tabs
+
+- Opening a note adds it to the per-account tab strip; clicking a tab or a pane activates it and updates the URL and top bar. Closing a tab saves, removes it, and selects its neighbor (or returns Home when none remain).
+- Every tab owns an independent editor session: blocks, title and block saves, undo/redo history, loading/error state, and realtime refresh. Switching tabs flushes pending edits, and the restored workspace reopens stored tabs after a reload.
+- The tab strip stays usable on mobile with horizontal scrolling; on wide screens panes sit in columns separated by 1px borders, with page titles scaled slightly down inside split panes.
 
 ### 4.5 Block language
 

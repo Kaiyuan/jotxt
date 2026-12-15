@@ -6,6 +6,12 @@ when a release spans the two repositories.
 
 ## Unreleased
 
+### Note tabs and split panes
+
+- Notes now open in persistent **note tabs** so several notes can stay open at once. Opening another note adds a tab; clicking a tab or pane switches the URL, top bar, and active editor. Tabs can be closed from the tab strip or pane header, closed tabs select their neighbor, and the open tab list is restored after a reload per account.
+- On wide browsers (≥1180px), open notes are shown side by side in a responsive multi-column pane grid with independent scrolling, headers, save indicators, and close buttons. Narrower browsers keep the tab strip and show the active note in a single pane.
+- Each tab has its own editor session: blocks, title autosave, undo/redo history, dirty state, and realtime refresh are independent, and switching tabs or leaving the workspace flushes pending edits without overwriting other open notes.
+
 ### First-run setup and launcher
 
 - Added a guided first-run setup wizard that asks for the interface language first, then continues in that language: data folder (default `Documents/jotxt`), local port (default `58680`), automatic China/global region detection, and an optional China acceleration mode for Go proxies and release downloads. Setup saves `~/jotxt.conf` (overridable with `JOTXT_CONFIG` or `-config`) and creates the data folder.

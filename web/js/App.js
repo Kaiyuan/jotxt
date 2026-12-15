@@ -7,7 +7,7 @@ import FolderView from "./components/FolderView.js";
 import FilesView from "./components/FilesView.js";
 import PagesView from "./components/PagesView.js";
 import StatsView from "./components/StatsView.js";
-import EditorView from "./components/EditorView.js";
+import NoteWorkspace from "./components/NoteWorkspace.js";
 import TemplatesView from "./components/TemplatesView.js";
 import TrashView from "./components/TrashView.js";
 import AdminView from "./components/AdminView.js";
@@ -27,11 +27,12 @@ import {
   loadBootstrap,
   openPage,
   openNewPage,
-  flushSave,
+  deactivateActiveTab,
   initPreferences,
   installShortcuts,
   openQuickJot,
-  saveNow,
+  saveAllTabs,
+  hasUnsavedTabs,
   installRealtime,
   stopRealtime,
 } from "./store.js";
@@ -47,7 +48,7 @@ export default {
     FilesView,
     PagesView,
     StatsView,
-    EditorView,
+    NoteWorkspace,
     TemplatesView,
     TrashView,
     AdminView,
@@ -78,7 +79,7 @@ export default {
         case "stats":
           return "StatsView";
         case "page":
-          return "EditorView";
+          return "NoteWorkspace";
         case "templates":
           return "TemplatesView";
         case "trash":
@@ -100,11 +101,7 @@ export default {
       if (current.name === "page" && current.id) {
         await openPage(current.id);
       } else {
-        await flushSave();
-        state.page = null;
-        state.blocks = [];
-        state.pageError = "";
-        state.pageLoading = false;
+        await deactivateActiveTab();
       }
       applyTitle();
       document.querySelector(".view")?.scrollTo({ top: 0 });
@@ -155,11 +152,11 @@ export default {
     }
 
     function onVisibility() {
-      if (document.visibilityState === "hidden") saveNow();
+      if (document.visibilityState === "hidden") saveAllTabs();
     }
 
     function onBeforeUnload(event) {
-      if (state.saveState === "saving") {
+      if (hasUnsavedTabs()) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -242,7 +239,7 @@ export default {
       <AppIcon name="cloud-off" :size="13" /> {{ t('app.offline') }}
     </div>
 
-    <component v-if="view" :is="view" class="view" :key="router.state.name + ':' + router.state.id" />
+    <component v-if="view" :is="view" class="view" :key="router.state.name === 'page' ? 'page-workspace' : router.state.name + ':' + router.state.id" />
 
     <div v-else class="view">
       <div class="empty-state" style="height:100%;min-height:65vh">

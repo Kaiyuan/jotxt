@@ -1,5 +1,8 @@
 export const EXTRA = {
   en: {
+    "tabs.aria": "Open notes",
+    "tabs.close": "Close tab",
+    "tabs.new": "New note tab",
     "meta.admin": "Admin · JOTXT",
     "palette.plugins": "Plugin commands",
     "topbar.saveAsTemplate": "Save as template",
@@ -457,6 +460,9 @@ export const EXTRA = {
     "settings.files.layout": "File layout",
   },
   "zh-CN": {
+    "tabs.aria": "已打开的笔记",
+    "tabs.close": "关闭标签页",
+    "tabs.new": "新建笔记标签页",
     "meta.admin": "管理 · JOTXT",
     "palette.plugins": "插件命令",
     "topbar.saveAsTemplate": "保存为模板",
@@ -914,6 +920,9 @@ export const EXTRA = {
     "settings.files.layout": "文件布局",
   },
   "zh-TW": {
+    "tabs.aria": "已開啟的筆記",
+    "tabs.close": "關閉分頁",
+    "tabs.new": "新增筆記分頁",
     "meta.admin": "管理 · JOTXT",
     "palette.plugins": "外掛指令",
     "topbar.saveAsTemplate": "儲存為範本",
@@ -1371,6 +1380,9 @@ export const EXTRA = {
     "settings.files.layout": "檔案版面",
   },
   ja: {
+    "tabs.aria": "開いているノート",
+    "tabs.close": "タブを閉じる",
+    "tabs.new": "新しいノートタブ",
     "meta.admin": "管理 · JOTXT",
     "palette.plugins": "プラグインのコマンド",
     "topbar.saveAsTemplate": "テンプレートとして保存",
@@ -1828,6 +1840,9 @@ export const EXTRA = {
     "settings.files.layout": "ファイル表示",
   },
   ko: {
+    "tabs.aria": "열린 노트",
+    "tabs.close": "탭 닫기",
+    "tabs.new": "새 노트 탭",
     "meta.admin": "관리 · JOTXT",
     "palette.plugins": "플러그인 명령",
     "topbar.saveAsTemplate": "템플릿으로 저장",

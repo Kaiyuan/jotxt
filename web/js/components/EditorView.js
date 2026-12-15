@@ -11,7 +11,7 @@ import AppIcon from "./Icon.js";
 import BlockRow from "./BlockRow.js";
 import SlashMenu from "./SlashMenu.js";
 import FileInsertModal from "./FileInsertModal.js";
-import { router, navigate } from "../lib/router.js";
+import { navigate } from "../lib/router.js";
 import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
 import { splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
@@ -21,18 +21,6 @@ import { t } from "../lib/i18n.js";
 import {
   state,
   ui,
-  updateTitle,
-  updateBlockText,
-  addBlock,
-  removeBlock,
-  replaceBlockRange,
-  replaceBlockWith,
-  duplicateBlock,
-  moveBlock,
-  setBlockType,
-  toggleBlockChecked,
-  updatePageMeta,
-  updateBlockProps,
   quickJot,
   openQuickJot,
   toast,
@@ -58,7 +46,13 @@ const COVERS = [
 export default {
   name: "EditorView",
   components: { AppIcon, BlockRow, SlashMenu, FileInsertModal },
-  setup() {
+  props: {
+    session: { type: Object, required: true },
+    active: { type: Boolean, default: true },
+  },
+  setup(props) {
+    const session = props.session;
+    const editorRoot = ref(null);
     const titleEl = ref(null);
     const blockListEl = ref(null);
     const tagInputEl = ref(null);
@@ -79,15 +73,13 @@ export default {
 
     let crossSelection = null;
 
-    const page = computed(() => state.page);
-    const blocks = computed(() => state.blocks);
-    const wordCount = computed(() => countWords(state.blocks.map((b) => b.text)));
-    const showSkeleton = computed(
-      () => state.pageLoading && (!state.page || state.page.id !== router.state.id)
-    );
-    const missing = computed(() => !state.pageLoading && !state.page && Boolean(state.pageError));
+    const page = computed(() => session.page);
+    const blocks = computed(() => session.blocks);
+    const wordCount = computed(() => countWords(session.blocks.map((b) => b.text)));
+    const showSkeleton = computed(() => session.loading && !session.page);
+    const missing = computed(() => !session.loading && !session.page && Boolean(session.error));
     const headings = computed(() =>
-      state.blocks
+      session.blocks
         .filter((b) => ["heading1", "heading2", "heading3"].includes(b.type) && b.text.trim())
         .map((b) => ({ id: b.id, type: b.type, text: b.text.trim() }))
     );
@@ -105,7 +97,7 @@ export default {
         if (!url.startsWith("/media/") && !url.startsWith("/assets/")) return;
         out.push(url);
       };
-      for (const block of state.blocks) {
+      for (const block of session.blocks) {
         if (block.type === "image") {
           add(block.props?.src);
         } else if (block.type === "video") {
@@ -128,7 +120,7 @@ export default {
     function ordinalFor(index) {
       let n = 1;
       for (let i = index - 1; i >= 0; i--) {
-        if (state.blocks[i].type === "numbered") n += 1;
+        if (session.blocks[i].type === "numbered") n += 1;
         else break;
       }
       return n;
@@ -136,7 +128,7 @@ export default {
 
     async function focusBlock(id, position = "end") {
       await nextTick();
-      const el = document.querySelector(`[data-block-id="${id}"] .block-input, [data-block-id="${id}"] .media-caption`);
+      const el = editorRoot.value?.querySelector(`[data-block-id="${id}"] .block-input, [data-block-id="${id}"] .media-caption`);
       if (el) {
         el.focus({ preventScroll: false });
         setCaret(el, position);
@@ -144,9 +136,9 @@ export default {
     }
 
     function syncActiveBlockText(index, text) {
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       if (!block) return;
-      const el = document.querySelector(`[data-block-id="${block.id}"] .block-input`);
+      const el = editorRoot.value?.querySelector(`[data-block-id="${block.id}"] .block-input`);
       if (el && document.activeElement === el && el.textContent !== text) {
         el.textContent = text;
       }
@@ -154,15 +146,26 @@ export default {
 
     function setTitleText() {
       if (!titleEl.value) return;
-      const value = state.page?.title || "";
+      const value = session.page?.title || "";
       if (titleEl.value.textContent !== value) titleEl.value.textContent = value;
     }
 
+    async function maybeFocusTitle() {
+      if (!props.active || !ui.focusTitle || !session.page) return;
+      ui.focusTitle = false;
+      await nextTick();
+      if (titleEl.value && !session.page?.title) {
+        titleEl.value.focus();
+        setCaret(titleEl.value, "end");
+      }
+    }
+
     watch(
-      () => state.page?.id,
+      () => session.page?.id,
       async () => {
         await nextTick();
         setTitleText();
+        maybeFocusTitle();
       },
       { immediate: true }
     );
@@ -175,7 +178,7 @@ export default {
         if (!el) return;
         crossSelection = createCrossSelection({
           root: el,
-          getBlocks: () => state.blocks,
+          getBlocks: () => session.blocks,
           onReplace: onCrossReplace,
         });
       },
@@ -183,14 +186,14 @@ export default {
     );
 
     watch(
-      () => state.page?.title,
+      () => session.page?.title,
       () => {
         if (titleEl.value && document.activeElement !== titleEl.value) setTitleText();
       }
     );
 
     watch(
-      () => state.page?.id,
+      () => session.page?.id,
       () => {
         slash.open = false;
         blockMenu.open = false;
@@ -213,13 +216,13 @@ export default {
     function onTitleInput() {
       if (!titleEl.value) return;
       const text = (titleEl.value.innerText || "").replace(/\n+/g, " ").replace(/\u00a0/g, " ");
-      updateTitle(text);
+      session.updateTitle(text);
     }
 
     function onTitleKeydown(event) {
       if (event.key === "Enter") {
         event.preventDefault();
-        const first = state.blocks[0];
+        const first = session.blocks[0];
         if (first) focusBlock(first.id, "start");
       } else if (event.key === "Escape") {
         titleEl.value?.blur();
@@ -236,8 +239,8 @@ export default {
     /* ---------------------------------------------------------------- blocks */
     function onBlockInput(index, payload) {
       const text = payload.text;
-      updateBlockText(index, text);
-      const block = state.blocks[index];
+      session.updateBlockText(index, text);
+      const block = session.blocks[index];
       if (!block) return;
       if (block.type === "image" || block.type === "video") return;
       if (text.startsWith("/") && !text.includes("\n")) {
@@ -270,10 +273,10 @@ export default {
       const count = list.length;
       if (event.key === "Escape") {
         event.preventDefault();
-        const block = state.blocks[slash.blockIndex];
+        const block = session.blocks[slash.blockIndex];
         slash.open = false;
         if (block) {
-          if (block.text.startsWith("/")) updateBlockText(slash.blockIndex, "");
+          if (block.text.startsWith("/")) session.updateBlockText(slash.blockIndex, "");
           syncActiveBlockText(slash.blockIndex, "");
           focusBlock(block.id, "start");
         }
@@ -300,17 +303,17 @@ export default {
 
     async function chooseCommand(cmd) {
       const index = slash.blockIndex;
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       if (!block || !cmd) return;
       slash.open = false;
-      updateBlockText(index, "");
+      session.updateBlockText(index, "");
       syncActiveBlockText(index, "");
-      setBlockType(index, cmd.type);
+      session.setBlockType(index, cmd.type);
       if (cmd.type === "table") {
-        updateBlockText(index, TABLE_SKELETON);
+        session.updateBlockText(index, TABLE_SKELETON);
       }
       if (cmd.type === "divider") {
-        const id = addBlock(index + 1, { type: "text" });
+        const id = session.addBlock(index + 1, { type: "text" });
         focusBlock(id, "start");
       } else {
         focusBlock(block.id, "start");
@@ -319,7 +322,7 @@ export default {
 
     function applyMarkdownShortcut(event, el, index) {
       if (event.key !== " " || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       if (!block) return false;
       const offset = getCaretOffset(el);
       const text = (el.textContent || "").replace(/\u200B/g, "");
@@ -327,9 +330,9 @@ export default {
       const type = MARKDOWN_PREFIXES[text];
       if (!type) return false;
       event.preventDefault();
-      updateBlockText(index, "");
+      session.updateBlockText(index, "");
       syncActiveBlockText(index, "");
-      setBlockType(index, type);
+      session.setBlockType(index, type);
       focusBlock(block.id, "start");
       return true;
     }
@@ -341,12 +344,12 @@ export default {
       }
       if (applyMarkdownShortcut(event, el, index)) return;
 
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       if (!block) return;
 
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && block.type === "todo") {
         event.preventDefault();
-        toggleBlockChecked(index);
+        session.toggleBlockChecked(index);
         return;
       }
 
@@ -358,33 +361,33 @@ export default {
 
       if (event.key === "Backspace" && !hasSelection(el) && isAtStart(el)) {
         if (index === 0) return;
-        const previous = state.blocks[index - 1];
+        const previous = session.blocks[index - 1];
         if (!previous) return;
         event.preventDefault();
-        const current = state.blocks[index];
+        const current = session.blocks[index];
         if (!current.text && previous.type !== "divider") {
-          removeBlock(index);
+          session.removeBlock(index);
           focusBlock(previous.id, "end");
           return;
         }
         if (previous.type === "divider") return;
         const before = previous.text;
         const merged = before + current.text;
-        updateBlockText(index - 1, merged);
-        removeBlock(index);
+        session.updateBlockText(index - 1, merged);
+        session.removeBlock(index);
         focusBlock(previous.id, "end");
         return;
       }
 
       if (event.key === "ArrowUp" && isAtStart(el) && index > 0) {
         event.preventDefault();
-        focusBlock(state.blocks[index - 1].id, "end");
+        focusBlock(session.blocks[index - 1].id, "end");
         return;
       }
 
-      if (event.key === "ArrowDown" && isAtEnd(el) && index < state.blocks.length - 1) {
+      if (event.key === "ArrowDown" && isAtEnd(el) && index < session.blocks.length - 1) {
         event.preventDefault();
-        focusBlock(state.blocks[index + 1].id, "start");
+        focusBlock(session.blocks[index + 1].id, "start");
         return;
       }
 
@@ -396,31 +399,31 @@ export default {
     }
 
     function insertAfterCaret(index, el) {
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       const isEmptyList = !block.text.trim() && ["bullet", "numbered", "todo", "quote"].includes(block.type);
       if (isEmptyList) {
-        setBlockType(index, "text");
+        session.setBlockType(index, "text");
         focusBlock(block.id, "start");
         return;
       }
       const { before, after } = block.type === "code" ? splitAtCaret(el) : splitMarkdownAtCaret(el);
-      if (before !== block.text) updateBlockText(index, before);
+      if (before !== block.text) session.updateBlockText(index, before);
       let nextType = "text";
       if (["bullet", "numbered", "todo"].includes(block.type)) nextType = block.type;
-      const id = addBlock(index + 1, { type: nextType, text: after });
+      const id = session.addBlock(index + 1, { type: nextType, text: after });
       focusBlock(id, "start");
     }
 
     function addBlockAtEnd() {
-      const last = state.blocks[state.blocks.length - 1];
-      const id = addBlock(state.blocks.length, { type: "text" });
+      const last = session.blocks[session.blocks.length - 1];
+      const id = session.addBlock(session.blocks.length, { type: "text" });
       focusBlock(id, "start");
       if (last && last.type === "divider") focusBlock(id, "start");
     }
 
     function addBlockAfter(index) {
-      const block = state.blocks[index];
-      const id = addBlock(index + 1, { type: "text" });
+      const block = session.blocks[index];
+      const id = session.addBlock(index + 1, { type: "text" });
       focusBlock(id, "start");
       if (block?.type === "callout" && !block.text) {
         /* keep the callout intact */
@@ -428,28 +431,28 @@ export default {
     }
 
     function onBlockToggle(index) {
-      toggleBlockChecked(index);
+      session.toggleBlockChecked(index);
     }
 
     function onBlockPaste(index, payload) {
       const source = typeof payload === "string" ? { text: payload } : (payload || {});
       const parsed = parseClipboardBlocks(source);
       if (!parsed.length) return;
-      const current = state.blocks[index];
+      const current = session.blocks[index];
       const replaceCurrent = Boolean(
         current && !current.text && !["divider", "image", "video", "webclip"].includes(current.type)
       );
       let insertAt = replaceCurrent ? index : index + 1;
       for (const item of parsed) {
-        addBlock(insertAt, { type: item.type, text: item.text });
-        if (item.props && Object.keys(item.props).length) updateBlockProps(insertAt, item.props);
-        if (item.checked) toggleBlockChecked(insertAt);
+        session.addBlock(insertAt, { type: item.type, text: item.text });
+        if (item.props && Object.keys(item.props).length) session.updateBlockProps(insertAt, item.props);
+        if (item.checked) session.toggleBlockChecked(insertAt);
         insertAt += 1;
       }
       // The empty placeholder row is replaced by the pasted blocks. Removing it
       // after insertion keeps every pasted block mounted with its real content.
-      if (replaceCurrent) removeBlock(insertAt);
-      const target = state.blocks[insertAt - 1];
+      if (replaceCurrent) session.removeBlock(insertAt);
+      const target = session.blocks[insertAt - 1];
       if (target) focusBlock(target.id, "end");
     }
 
@@ -472,19 +475,19 @@ export default {
 
     function convertCurrentBlock(type) {
       const index = blockMenu.index;
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       blockMenu.open = false;
       if (!block || block.type === type) return;
-      setBlockType(index, type);
+      session.setBlockType(index, type);
       if (type === "table" && !block.text.trim()) {
-        updateBlockText(index, TABLE_SKELETON);
+        session.updateBlockText(index, TABLE_SKELETON);
       }
       if (type === "divider") return;
       focusBlock(block.id, "end");
     }
 
     async function copyBlock() {
-      const block = state.blocks[blockMenu.index];
+      const block = session.blocks[blockMenu.index];
       blockMenu.open = false;
       if (!block) return;
       const ok = await copyText(block.text || "");
@@ -492,7 +495,7 @@ export default {
     }
 
     function duplicateCurrentBlock() {
-      const id = duplicateBlock(blockMenu.index);
+      const id = session.duplicateBlock(blockMenu.index);
       blockMenu.open = false;
       if (id) focusBlock(id, "end");
     }
@@ -500,14 +503,14 @@ export default {
     function deleteCurrentBlock() {
       const index = blockMenu.index;
       blockMenu.open = false;
-      removeBlock(index);
-      const at = state.blocks[Math.min(index, state.blocks.length - 1)];
+      session.removeBlock(index);
+      const at = session.blocks[Math.min(index, session.blocks.length - 1)];
       if (at) focusBlock(at.id, "end");
     }
 
     function convertCurrentClip() {
       const index = blockMenu.index;
-      const block = state.blocks[index];
+      const block = session.blocks[index];
       blockMenu.open = false;
       if (!block || block.type !== "webclip") return;
       const parsed = parseClipboardBlocks({
@@ -521,16 +524,16 @@ export default {
         toast(t("toast.nothingToCopy"), { type: "error" });
         return;
       }
-      const id = replaceBlockWith(index, parsed);
+      const id = session.replaceBlockWith(index, parsed);
       if (id) focusBlock(id, "start");
       toast(t("toast.clipConverted"));
     }
 
     function moveCurrent(direction) {
       const to = blockMenu.index + direction;
-      if (to < 0 || to >= state.blocks.length) return;
-      const id = state.blocks[blockMenu.index].id;
-      moveBlock(blockMenu.index, to);
+      if (to < 0 || to >= session.blocks.length) return;
+      const id = session.blocks[blockMenu.index].id;
+      session.moveBlock(blockMenu.index, to);
       blockMenu.open = false;
       focusBlock(id, "end");
     }
@@ -550,7 +553,7 @@ export default {
       if (dragIndex.value === null) return;
       const from = dragIndex.value;
       const to = index > from ? index - 1 : index;
-      if (from !== to) moveBlock(from, to);
+      if (from !== to) session.moveBlock(from, to);
       dragIndex.value = null;
       dragOver.value = null;
     }
@@ -569,7 +572,7 @@ export default {
     }
 
     function chooseEmoji(emoji) {
-      updatePageMeta({ icon: emoji });
+      session.updatePageMeta({ icon: emoji });
       iconPicker.open = false;
       emojiDraft.value = "";
     }
@@ -583,7 +586,7 @@ export default {
     }
 
     function chooseCover(cover) {
-      updatePageMeta({ cover });
+      session.updatePageMeta({ cover });
       coverPicker.open = false;
     }
 
@@ -613,7 +616,7 @@ export default {
     async function commitTag(keepOpen = false) {
       const raw = tagDraft.value.trim().replace(/^#/, "").replace(/\s+/g, "-");
       if (raw && page.value && !(page.value.tags || []).includes(raw)) {
-        updatePageMeta({ tags: [...(page.value.tags || []), raw] });
+        session.updatePageMeta({ tags: [...(page.value.tags || []), raw] });
       }
       tagDraft.value = "";
       if (keepOpen) {
@@ -632,12 +635,12 @@ export default {
 
     function removeTag(tag) {
       if (!page.value) return;
-      updatePageMeta({ tags: (page.value.tags || []).filter((t) => t !== tag) });
+      session.updatePageMeta({ tags: (page.value.tags || []).filter((t) => t !== tag) });
     }
 
     /* ---------------------------------------------------------------- misc */
     function scrollToBlock(id) {
-      const row = document.querySelector(`[data-block-id="${id}"]`);
+      const row = editorRoot.value?.querySelector(`[data-block-id="${id}"]`);
       row?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -659,7 +662,7 @@ export default {
       }
       if (slash.open) {
         const row = target.closest(".block-row");
-        const slashBlockId = state.blocks[slash.blockIndex]?.id;
+        const slashBlockId = session.blocks[slash.blockIndex]?.id;
         if (!target.closest(".slash-menu") && (!row || row.dataset.blockId !== slashBlockId)) {
           slash.open = false;
         }
@@ -674,7 +677,7 @@ export default {
     function rememberBlockFocus(event) {
       const row = event.target?.closest?.(".block-row");
       if (!row) return;
-      const index = state.blocks.findIndex((block) => block.id === row.dataset.blockId);
+      const index = session.blocks.findIndex((block) => block.id === row.dataset.blockId);
       if (index >= 0) activeBlockIndex.value = index;
     }
 
@@ -685,19 +688,19 @@ export default {
     function insertFile(file) {
       if (!file?.url) return;
       const index = activeBlockIndex.value >= 0
-        ? Math.min(activeBlockIndex.value + 1, state.blocks.length)
-        : state.blocks.length;
+        ? Math.min(activeBlockIndex.value + 1, session.blocks.length)
+        : session.blocks.length;
       const lower = String(file.name || "").toLowerCase();
       let id = "";
       if (/\.(png|jpe?g|webp|gif)$/.test(lower)) {
-        id = addBlock(index, { type: "image", text: "", focus: false });
-        updateBlockProps(index, { src: file.url, alt: file.name || "" });
+        id = session.addBlock(index, { type: "image", text: "", focus: false });
+        session.updateBlockProps(index, { src: file.url, alt: file.name || "" });
       } else if (/\.(mp4|webm|mov|ogv|ogg)$/.test(lower)) {
-        id = addBlock(index, { type: "video", text: "", focus: false });
-        updateBlockProps(index, { src: file.url });
+        id = session.addBlock(index, { type: "video", text: "", focus: false });
+        session.updateBlockProps(index, { src: file.url });
       } else {
         const name = String(file.name || "").replace(/[\[\]]/g, "");
-        id = addBlock(index, { type: "text", text: `[${name}](${file.url})`, focus: false });
+        id = session.addBlock(index, { type: "text", text: `[${name}](${file.url})`, focus: false });
       }
       activeBlockIndex.value = index;
       filePickerOpen.value = false;
@@ -708,7 +711,7 @@ export default {
     }
 
     function onCrossReplace({ startIndex, endIndex, startType, before, after, inserted }) {
-      const id = replaceBlockRange(
+      const id = session.replaceBlockRange(
         startIndex,
         endIndex,
         `${before || ""}${inserted || ""}${after || ""}`,
@@ -719,15 +722,9 @@ export default {
 
     onMounted(async () => {
       document.addEventListener("pointerdown", onDocumentPointer);
+      if (!session.loaded && !session.loading) session.load();
       await nextTick();
-      if (ui.focusTitle) {
-        ui.focusTitle = false;
-        await nextTick();
-        if (titleEl.value && !state.page?.title) {
-          titleEl.value.focus();
-          setCaret(titleEl.value, "end");
-        }
-      }
+      maybeFocusTitle();
     });
     onBeforeUnmount(() => {
       document.removeEventListener("pointerdown", onDocumentPointer);
@@ -738,7 +735,8 @@ export default {
     return {
       state,
       ui,
-      router,
+      session,
+      editorRoot,
       page,
       blocks,
       wordCount,
@@ -784,7 +782,6 @@ export default {
       addBlockAfter,
       onBlockToggle,
       onBlockPaste,
-      updateBlockProps,
       openBlockMenu,
       copyBlock,
       duplicateCurrentBlock,
@@ -818,7 +815,7 @@ export default {
     };
   },
   template: `
-<div class="editor view" v-if="page && !showSkeleton">
+<div class="editor" ref="editorRoot" v-if="page && !showSkeleton">
   <div class="cover" v-if="page.cover">
     <img :src="page.cover" alt="">
     <div class="cover__actions">
@@ -917,7 +914,7 @@ export default {
           @input="onBlockInput(index, $event)"
           @keydown="onBlockKeydown($event, $event.target, index)"
           @paste-blocks="onBlockPaste(index, $event)"
-          @props="updateBlockProps(index, $event)"
+          @props="session.updateBlockProps(index, $event)"
           @toggle="onBlockToggle(index)"
           @add-after="addBlockAfter(index)"
           @menu="openBlockMenu($event, index)"
@@ -1049,7 +1046,7 @@ export default {
   </aside>
 </div>
 
-<div v-else-if="showSkeleton" class="editor view editor--loading">
+<div v-else-if="showSkeleton" class="editor editor--loading">
   <div class="editor__inner">
     <div style="padding-top:2.4rem">
       <div class="skeleton" style="height:10px;width:180px;margin-bottom:1.6rem"></div>
@@ -1064,11 +1061,11 @@ export default {
   </div>
 </div>
 
-<div v-else-if="missing" class="view" style="overflow-y:auto">
+<div v-else-if="missing" class="editor-missing">
   <div class="empty-state" style="height:100%;min-height:60vh">
     <img src="/assets/illustrations/not-found.svg" alt="">
     <h2>{{ t('editor.missingTitle') }}</h2>
-    <p>{{ state.pageError || t('editor.missingBody') }}</p>
+    <p>{{ session.error || t('editor.missingBody') }}</p>
     <button class="btn" type="button" @click="goHome">
       <AppIcon name="arrow-left" :size="13" /> {{ t('editor.back') }}
     </button>
