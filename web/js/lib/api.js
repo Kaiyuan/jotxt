@@ -127,6 +127,7 @@ export const api = {
   createAPIKey: (name) => request("/me/api-keys", { method: "POST", body: { name } }),
   revokeAPIKey: (id) => request(`/me/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
   upload: (file) => postFile("/uploads", file),
+  attachment: (file) => postFile("/attachments", file),
 
   aiPresets: () => request("/ai/presets"),
   aiConfig: () => request("/me/ai"),

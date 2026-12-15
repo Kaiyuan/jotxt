@@ -204,7 +204,7 @@ data/
 ├── jotxt.db-wal    write-ahead log while running
 ├── jotxt.db-shm    shared-memory index while running
 ├── secret.key      encryption key for stored AI/SMTP secrets (0600)
-└── files/          uploaded images, grouped by user ID
+└── files/          uploaded images and attachments, grouped by user ID
 ```
 
 Back up the whole folder, including `secret.key`; without it, encrypted AI/SMTP credentials cannot be decrypted. The admin data page can download a consistent SQLite snapshot, and the deployment guide covers quiesced `tar` backups and restore.
@@ -227,7 +227,8 @@ The complete walkthrough with screenshots — workspace basics, the browser exte
 
 ### Files and statistics
 
-- **Files** in the sidebar is the account storage manager, with a remembered Grid/List switch. Grid cards show image thumbnails, file-type labels, size, usage, and note references; unused files can be removed in one confirmed action. The editor's **Insert file** picker reuses stored files, and deleting a note can optionally clean up files used only by it.
+- **Files** in the sidebar is the account storage manager, with a remembered Grid/List switch. Grid cards show image thumbnails, file-type labels, size, usage, and note references; unused files can be removed in one confirmed action.
+- The editor's **Insert file** picker reuses stored files and also accepts local uploads from the computer (choose or drop multiple files, up to 32 MB each). Images and videos become media blocks, while other files become Markdown links. Each note shows an **Attachments** list at the bottom with a quick preview for images, video, audio, PDFs, and text files; unsupported or active file types offer a safe download instead. Deleting a note can optionally clean up files used only by it.
 - **Statistics** shows pages, words, blocks, writing streak, a words chart, tag distribution, a month calendar with a daily agenda, and a sixteen-week activity heatmap.
 
 | Files grid | Statistics |
@@ -426,6 +427,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 | `POST` | `/api/me/ai/test` | Test the configured provider |
 | `POST` | `/api/ai/chat` | Run an AI chat completion |
 | `POST` | `/api/uploads` | Upload a JPEG/PNG/WebP/GIF image |
+| `POST` | `/api/attachments` | Upload a local attachment (image, video, audio, PDF, text, or other file; up to 32 MB) |
 
 ### Pages
 
@@ -495,6 +497,7 @@ All JSON responses use camelCase fields. Authenticated browser requests use the 
 - Web-clip HTML is sanitized on storage and again when a public page is rendered. Scripts, event handlers, forms, iframes, SVG, unsafe URLs, fixed positioning, and URL-loading CSS are removed. Styles are kept inline, so clips do not inject global CSS into JOTXT.
 - Clipped pages may reference remote images when a file cannot be downloaded. The image host can see requests when the note is viewed; `img-src` allows those images and adds `referrerpolicy="no-referrer"` to image tags.
 - Extension media is content-sniffed and limited to common image and video types; files are written under the signed-in user's folder in `data/files`. Image and video block sources are validated on storage, and unsafe URLs degrade to a text block.
+- Local attachments are stored under randomized filenames in `data/files/<userID>/`. `/media/` only serves an allowlist of image, video, audio, PDF, and plain-text types inline with `X-Content-Type-Options: nosniff`; HTML, SVG, scripts, and unknown files are always forced to download as `application/octet-stream` attachments.
 - Login attempts are rate-limited per IP and locked with exponential backoff per account; general APIs and extension capture have separate limits.
 - SMTP passwords and AI API keys are encrypted with AES-256-GCM using `data/secret.key` or `JOTXT_SECRET`.
 - Public pages escape all note content; public HTML is server-rendered with `html/template`.

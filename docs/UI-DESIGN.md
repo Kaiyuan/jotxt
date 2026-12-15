@@ -215,10 +215,11 @@ Order of elements:
 2. Meta line: date, “Edited …”, tags, `+ Tag`. Pressing Enter in the tag input commits the tag and keeps a fresh tag input focused for continuous entry.
 3. Page icon button (dashed border when empty) and title.
 4. Byline: word count, block count, updated time.
-5. Toolbar: add cover, add icon, add tag, insert an existing file, quick jot. The insert-file picker is searchable and embeds images/videos or links other files.
+5. Toolbar: add cover, add icon, add tag, insert file, quick jot. The insert-file picker is searchable, reuses stored files, and accepts local computer uploads (multi-select or drag/drop, 32 MB each). It embeds images/videos or links other files as Markdown links.
 6. Block list with hover gutter (`+` add, drag handle, block menu).
-7. Footer: autosave note, Markdown export readiness, tags, version.
-8. Optional outline on wide screens.
+7. Attachments section (when the note references `/media/` files): a compact header with a paperclip and count, then responsive cards with a thumbnail or type icon, original label, extension/size metadata, and a hover eye affordance. Clicking a card opens the quick-preview modal for images, video, audio, PDF, or text, with a safe download fallback for unsupported/active types.
+8. Footer: autosave note, Markdown export readiness, tags, version.
+9. Optional outline on wide screens.
 
 The title is auto-focused on a brand-new blank page, so capture starts immediately. Pressing `Enter` in the title moves to the first block.
 
@@ -251,8 +252,9 @@ Hovering a block reveals the gutter. The drag handle opens a menu for duplicate,
 - **Command palette:** 41rem, search field, grouped results, keyboard hints, footer legend. Results show page/block context and highlighted matches.
 - **Slash menu:** anchored under the caret, grouped by “Basic blocks” and “Blocks”, filters by aliases.
 - **Quick jot:** 37rem overlay with destination picker, `Enter` to save as a block, `⌘Enter` to create a new page.
-- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys. The standalone **Files** view in the sidebar lists stored media, its note references, unused files, and one-click cleanup.
+- **Settings:** tabs for appearance, account, AI, API, shortcuts, workspace, and about. Appearance exposes interface language, theme, palette, density, text size, reduced motion, and sidebar state; these preferences are stored per account and synced across devices. Account covers email, password, profile URL, and sign-out; AI and API cover provider credentials and personal keys. The standalone **Files** view in the sidebar lists stored media, its note references, unused files, and one-click cleanup. The insert-file picker mirrors the file manager's image/video thumbnails and adds a dashed local-upload drop zone with progress and error feedback.
 - **Confirm modal:** destructive actions use a quiet danger tone rather than a red panel.
+- **Quick preview:** centered modal up to 56rem wide with a filename header, download action, and a type-specific body (image contain, video/audio controls, PDF frame, or monospace text preview with a truncation note). The fallback view explains the file must be downloaded. Escape, overlay click, and the close button dismiss it; it uses `data-pane-no-activate` so interacting with a preview in split panes does not switch the active note.
 - **Toasts:** bottom-centre charcoal pill with icon; success/error variants; auto-dismiss.
 
 ### 4.7 Templates and Trash

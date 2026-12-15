@@ -133,6 +133,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/me/ai", a.saveAIConfig)
 	mux.HandleFunc("POST /api/me/ai/test", a.testAI)
 	mux.HandleFunc("POST /api/uploads", a.upload)
+	mux.HandleFunc("POST /api/attachments", a.attachmentUpload)
 
 	mux.HandleFunc("GET /api/bootstrap", a.bootstrap)
 	mux.HandleFunc("GET /api/events", a.events)

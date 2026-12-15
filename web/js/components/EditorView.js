@@ -11,8 +11,9 @@ import AppIcon from "./Icon.js";
 import BlockRow from "./BlockRow.js";
 import SlashMenu from "./SlashMenu.js";
 import FileInsertModal from "./FileInsertModal.js";
+import QuickPreview from "./QuickPreview.js";
 import { navigate } from "../lib/router.js";
-import { formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
+import { formatBytes, formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
 import { splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
 import { parseClipboardBlocks } from "../lib/paste.js";
@@ -36,6 +37,7 @@ import {
 } from "../lib/caret.js";
 import { copyText } from "../lib/clipboard.js";
 import { api } from "../lib/api.js";
+import { attachmentExtension, attachmentKind, collectNoteAttachments } from "../lib/attachments.js";
 
 const COVERS = [
   "/assets/covers/cover-dawn.svg",
@@ -45,7 +47,7 @@ const COVERS = [
 
 export default {
   name: "EditorView",
-  components: { AppIcon, BlockRow, SlashMenu, FileInsertModal },
+  components: { AppIcon, BlockRow, SlashMenu, FileInsertModal, QuickPreview },
   props: {
     session: { type: Object, required: true },
     active: { type: Boolean, default: true },
@@ -65,6 +67,8 @@ export default {
     const uploadingCover = ref(false);
     const filePickerOpen = ref(false);
     const activeBlockIndex = ref(-1);
+    const fileMeta = ref({});
+    const previewItem = ref(null);
 
     const slash = reactive({ open: false, index: 0, query: "", top: 0, left: 0, blockIndex: -1 });
     const blockMenu = reactive({ open: false, index: 0, top: 0, left: 0 });
@@ -114,6 +118,14 @@ export default {
       }
       return out.slice(0, 12);
     }
+    const attachments = computed(() =>
+      collectNoteAttachments({
+        cover: session.page?.cover || "",
+        blocks: session.blocks,
+        fileMeta: fileMeta.value,
+        coverLabel: t("attachments.cover"),
+      })
+    );
     const filteredCommands = computed(() => filterCommands(slash.query));
     const turnIntoCommands = computed(() => filterCommands(""));
 
@@ -202,6 +214,7 @@ export default {
         addingTag.value = false;
         filePickerOpen.value = false;
         activeBlockIndex.value = -1;
+        previewItem.value = null;
         crossSelection?.clear();
       }
     );
@@ -681,33 +694,114 @@ export default {
       if (index >= 0) activeBlockIndex.value = index;
     }
 
+    function rememberFileMeta(file) {
+      if (!file?.url) return;
+      const previous = fileMeta.value[file.url] || {};
+      const nextSize = Number(file.size);
+      fileMeta.value = {
+        ...fileMeta.value,
+        [file.url]: {
+          url: file.url,
+          name: previous.name || file.filename || file.name || "",
+          size: Number.isFinite(nextSize) ? Math.max(0, nextSize) : (previous.size || 0),
+          contentType: file.contentType || previous.contentType || "",
+        },
+      };
+    }
+
+    async function loadAttachmentFiles() {
+      try {
+        const data = await api.files();
+        const next = { ...fileMeta.value };
+        for (const file of data.files || []) {
+          if (!file?.url) continue;
+          const previous = next[file.url] || {};
+          next[file.url] = {
+            url: file.url,
+            name: previous.name || file.name || "",
+            size: Number(file.size) || previous.size || 0,
+            contentType: file.contentType || previous.contentType || "",
+          };
+        }
+        fileMeta.value = next;
+      } catch (err) {
+        /* Attachment labels from note content still work without the index. */
+      }
+    }
+
+    function attachmentIcon(kind) {
+      if (kind === "video") return "play";
+      if (kind === "audio") return "music";
+      if (kind === "pdf" || kind === "text") return "file-text";
+      return "paperclip";
+    }
+
+    function attachmentMeta(item) {
+      const parts = [];
+      if (item?.ext) parts.push(String(item.ext).toUpperCase());
+      if (Number(item?.size) > 0) parts.push(formatBytes(item.size));
+      return parts.join(" · ") || t("attachments.file");
+    }
+
+    function openPreview(item) {
+      if (item?.url) previewItem.value = item;
+    }
+
+    function closePreview() {
+      previewItem.value = null;
+    }
+
     function openFilePicker() {
       filePickerOpen.value = true;
     }
 
-    function insertFile(file) {
-      if (!file?.url) return;
-      const index = activeBlockIndex.value >= 0
+    function markdownLinkLabel(value) {
+      const clean = String(value || "")
+        .replace(/[\[\]\\]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return clean || t("attachments.file");
+    }
+
+    function insertFiles(files) {
+      const list = Array.from(files || []).filter((file) => file?.url);
+      if (!list.length) return;
+      let index = activeBlockIndex.value >= 0
         ? Math.min(activeBlockIndex.value + 1, session.blocks.length)
         : session.blocks.length;
-      const lower = String(file.name || "").toLowerCase();
-      let id = "";
-      if (/\.(png|jpe?g|webp|gif)$/.test(lower)) {
-        id = session.addBlock(index, { type: "image", text: "", focus: false });
-        session.updateBlockProps(index, { src: file.url, alt: file.name || "" });
-      } else if (/\.(mp4|webm|mov|ogv|ogg)$/.test(lower)) {
-        id = session.addBlock(index, { type: "video", text: "", focus: false });
-        session.updateBlockProps(index, { src: file.url });
-      } else {
-        const name = String(file.name || "").replace(/[\[\]]/g, "");
-        id = session.addBlock(index, { type: "text", text: `[${name}](${file.url})`, focus: false });
+      let lastId = "";
+      for (const file of list) {
+        rememberFileMeta(file);
+        const displayName = String(file.filename || file.name || "").trim() || t("attachments.file");
+        const ext = attachmentExtension(displayName, file.url);
+        const kind = attachmentKind(ext, file.contentType || "");
+        let id = "";
+        if (kind === "image") {
+          id = session.addBlock(index, { type: "image", text: "", focus: false });
+          session.updateBlockProps(index, { src: file.url, alt: displayName, name: displayName });
+        } else if (kind === "video") {
+          id = session.addBlock(index, { type: "video", text: "", focus: false });
+          session.updateBlockProps(index, { src: file.url, name: displayName, alt: displayName });
+        } else {
+          id = session.addBlock(index, {
+            type: "text",
+            text: `[${markdownLinkLabel(displayName)}](${file.url})`,
+            focus: false,
+          });
+        }
+        if (id) lastId = id;
+        index += 1;
       }
-      activeBlockIndex.value = index;
+      activeBlockIndex.value = Math.max(0, index - 1);
       filePickerOpen.value = false;
       nextTick(() => {
-        if (id) focusBlock(id, "end");
+        if (lastId) focusBlock(lastId, "end");
       });
       toast(t("files.inserted"));
+    }
+
+    function insertFile(file) {
+      insertFiles([file]);
     }
 
     function onCrossReplace({ startIndex, endIndex, startType, before, after, inserted }) {
@@ -723,6 +817,7 @@ export default {
     onMounted(async () => {
       document.addEventListener("pointerdown", onDocumentPointer);
       if (!session.loaded && !session.loading) session.load();
+      loadAttachmentFiles();
       await nextTick();
       maybeFocusTitle();
     });
@@ -747,6 +842,8 @@ export default {
       blockListEl,
       activeBlockIndex,
       filePickerOpen,
+      previewItem,
+      attachments,
       tagInputEl,
       blockMenuEl,
       addingTag,
@@ -770,6 +867,11 @@ export default {
       rememberBlockFocus,
       openFilePicker,
       insertFile,
+      insertFiles,
+      attachmentIcon,
+      attachmentMeta,
+      openPreview,
+      closePreview,
       onTitleInput,
       onTitleKeydown,
       onTitlePaste,
@@ -928,6 +1030,33 @@ export default {
         </button>
       </div>
 
+      <section v-if="attachments.length" class="attachments" :aria-label="t('attachments.title')">
+        <div class="attachments__head">
+          <span class="attachments__title"><AppIcon name="paperclip" :size="13" /> {{ t('attachments.title') }}</span>
+          <span class="attachments__count">{{ attachments.length }}</span>
+        </div>
+        <div class="attachments__list">
+          <button
+            v-for="item in attachments"
+            :key="item.url"
+            class="attachment-card"
+            type="button"
+            :title="item.name"
+            @click="openPreview(item)"
+          >
+            <span class="attachment-card__thumb" :class="'attachment-card__thumb--' + item.kind">
+              <img v-if="item.kind === 'image'" :src="item.url" alt="" loading="lazy" decoding="async">
+              <AppIcon v-else :name="attachmentIcon(item.kind)" :size="18" />
+            </span>
+            <span class="attachment-card__copy">
+              <span class="attachment-card__name">{{ item.name }}</span>
+              <span class="attachment-card__meta">{{ attachmentMeta(item) }}</span>
+            </span>
+            <span class="attachment-card__eye" aria-hidden="true"><AppIcon name="eye" :size="13" /></span>
+          </button>
+        </div>
+      </section>
+
       <div class="editor__footer">
         <div class="foot-left">
           <span class="save-hint"><AppIcon name="check-circle" :size="12" /> {{ t('editor.autosave') }}</span>
@@ -1031,7 +1160,9 @@ export default {
     </label>
   </div>
 
-  <FileInsertModal v-if="filePickerOpen" @close="filePickerOpen = false" @select="insertFile" />
+  <FileInsertModal v-if="filePickerOpen" @close="filePickerOpen = false" @select="insertFile" @select-many="insertFiles" />
+
+  <QuickPreview v-if="previewItem" :item="previewItem" @close="closePreview" />
 
   <aside v-if="headings.length > 2" class="outline" :aria-label="t('editor.outline')">
     <div class="outline__label">{{ t('editor.outline') }}</div>

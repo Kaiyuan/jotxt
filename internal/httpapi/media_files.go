@@ -22,12 +22,13 @@ type mediaFileNote struct {
 }
 
 type mediaFile struct {
-	Name     string          `json:"name"`
-	URL      string          `json:"url"`
-	Size     int64           `json:"size"`
-	Modified time.Time       `json:"modified"`
-	Used     bool            `json:"used"`
-	Notes    []mediaFileNote `json:"notes"`
+	Name        string          `json:"name"`
+	URL         string          `json:"url"`
+	Size        int64           `json:"size"`
+	ContentType string          `json:"contentType"`
+	Modified    time.Time       `json:"modified"`
+	Used        bool            `json:"used"`
+	Notes       []mediaFileNote `json:"notes"`
 }
 
 type mediaFileSummary struct {
@@ -149,9 +150,10 @@ func (a *API) scanUserMedia(ownerID string) ([]mediaFile, mediaFileSummary, erro
 		if notes == nil {
 			notes = []mediaFileNote{}
 		}
+		contentType, _ := mediaContentType(name)
 		file := mediaFile{
 			Name: name, URL: "/media/" + ownerID + "/" + name,
-			Size: info.Size(), Modified: info.ModTime().UTC(),
+			Size: info.Size(), ContentType: contentType, Modified: info.ModTime().UTC(),
 			Used: len(notes) > 0, Notes: notes,
 		}
 		if !file.Used {

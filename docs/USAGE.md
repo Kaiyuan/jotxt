@@ -72,9 +72,14 @@ thumbnail **Grid** and **List** views; the choice is remembered in the browser.
 Each file shows whether any note uses it, and files used by no note are marked
 **Unused** and can be deleted in one confirmed action.
 
-- Upload images from the editor or choose **Insert file** in the toolbar to pick
-  a file already stored on the account. Images and videos become media blocks;
-  other files become links.
+- Choose **Insert file** in the editor toolbar to pick a file already stored on
+  the account, or upload files from your computer (choose several or drop them
+  onto the upload area, up to 32 MB each). Images and videos become media blocks;
+  other files become Markdown links.
+- The **Attachments** section at the bottom of each note lists the files it
+  references. Click a card to open a quick preview for images, video, audio,
+  PDFs, and text files; HTML, SVG, and other active or binary files offer a
+  download instead of running in the page.
 - Permanently deleting a note can also delete files used only by that note.
   Shared files are always kept.
 - Moving a note to Trash does not delete its files.

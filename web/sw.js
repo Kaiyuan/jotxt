@@ -1,7 +1,7 @@
 /* JOTXT service worker: installable PWA plus an offline shell. */
 "use strict";
 
-const CACHE_NAME = "jotxt-static-v34";
+const CACHE_NAME = "jotxt-static-v35";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
@@ -24,6 +24,7 @@ const PRECACHE = [
   "/js/App.js",
   "/js/store.js",
   "/js/lib/api.js",
+  "/js/lib/attachments.js",
   "/js/lib/router.js",
   "/js/lib/format.js",
   "/js/lib/i18n.js",
@@ -58,6 +59,7 @@ const PRECACHE = [
   "/js/components/PagesView.js",
   "/js/components/StatsView.js",
   "/js/components/FileInsertModal.js",
+  "/js/components/QuickPreview.js",
   "/js/components/AIModal.js",
   "/js/components/ToastStack.js",
   "/js/components/ConfirmModal.js",

@@ -6,6 +6,15 @@ when a release spans the two repositories.
 
 ## Unreleased
 
+### Local attachments and quick preview
+
+- The editor **Insert file** picker now accepts local files from the computer in addition to stored account files. Multiple files can be selected or dropped at once, uploads show progress and per-file errors, and files up to 32 MB are stored under randomized names. Images and videos become media blocks; PDFs, audio, text, and other files become Markdown links.
+- Added a `POST /api/attachments` endpoint for signed-in users. The response preserves the original filename and content type for insertion labels, while `/api/me/files` now includes `contentType` so attachment lists and previews know how to render stored files.
+- Every note now shows an **Attachments** section at the bottom listing the deduplicated media referenced by its cover, blocks, props, and Markdown links. Cards show an image thumbnail or type icon, original label, extension, and size.
+- Clicking an attachment opens a **quick preview** modal for images, video, audio, PDFs, and plain-text files. Text previews show the first part of the file; unsupported or active file types (HTML, SVG, archives, etc.) show a clear download fallback. Escape, overlay click, and the close button dismiss it.
+- Media serving from `/media/` now uses a strict inline allowlist for images, video, audio, PDF, and plain text with `nosniff`; HTML, SVG, scripts, and unknown files are always served as opaque `application/octet-stream` downloads so uploaded local files cannot execute on the JOTXT origin.
+- Added five-language strings for local uploads, attachment lists, and quick previews, updated the service worker precache, and documented the new endpoint and UI behavior.
+
 ### Note tabs and split panes
 
 - Notes now open in persistent **note tabs** so several notes can stay open at once. Opening another note adds a tab; clicking a tab or pane switches the URL, top bar, and active editor. Tabs can be closed from the tab strip or pane header, closed tabs select their neighbor, and the open tab list is restored after a reload per account.
