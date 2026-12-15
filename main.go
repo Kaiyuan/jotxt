@@ -1,19 +1,19 @@
 package main
 
 import (
+	"context"
 	"embed"
-	"flag"
+	"errors"
+	"fmt"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
-	"os/signal"
-	"path/filepath"
-	"strings"
-	"syscall"
 	"time"
 
 	"jotxt/internal/httpapi"
+	"jotxt/internal/launcher"
 	"jotxt/internal/secure"
 	"jotxt/internal/store"
 	"jotxt/internal/version"
@@ -22,60 +22,40 @@ import (
 //go:embed all:web
 var embeddedWeb embed.FS
 
-func env(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
-}
-
-func envBool(key string) bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
-	case "1", "true", "yes", "on":
-		return true
-	}
-	return false
-}
-
-func main() {
-	dataDir := env("JOTXT_DATA_DIR", "./data")
-	addr := flag.String("addr", env("JOTXT_ADDR", ":58680"), "HTTP listen address")
-	dbPath := flag.String("db", env("JOTXT_DB", filepath.Join(dataDir, "jotxt.db")), "path to the SQLite database")
-	flag.Parse()
-
+func runServer(ctx context.Context, rt launcher.RuntimeConfig) error {
 	logger := log.New(os.Stdout, "jotxt ", log.LstdFlags)
-
-	if err := os.MkdirAll(dataDir, 0o750); err != nil {
-		logger.Fatalf("create data directory: %v", err)
+	if err := os.MkdirAll(rt.DataDir, 0o750); err != nil {
+		return fmt.Errorf("create data directory: %w", err)
 	}
-	filesDir := filepath.Join(dataDir, "files")
+	filesDir := rt.DataDir + string(os.PathSeparator) + "files"
 	if err := os.MkdirAll(filesDir, 0o750); err != nil {
-		logger.Fatalf("create files directory: %v", err)
+		return fmt.Errorf("create files directory: %w", err)
 	}
-	secret, err := secure.LoadOrCreateKey(dataDir)
+	secret, err := secure.LoadOrCreateKey(rt.DataDir)
 	if err != nil {
-		logger.Fatalf("load encryption key: %v", err)
+		return fmt.Errorf("load encryption key: %w", err)
 	}
-
 	webFS, err := fs.Sub(embeddedWeb, "web")
 	if err != nil {
-		logger.Fatalf("mount web assets: %v", err)
+		return fmt.Errorf("mount web assets: %w", err)
 	}
-
-	db, err := store.Open(*dbPath, secret)
+	db, err := store.Open(rt.DBPath, secret)
 	if err != nil {
-		logger.Fatalf("open database: %v", err)
+		return fmt.Errorf("open database: %w", err)
 	}
 	defer db.Close()
-
-	api, err := httpapi.New(db, webFS, logger, dataDir, filesDir, envBool("JOTXT_TRUST_PROXY"))
+	api, err := httpapi.New(db, webFS, logger, rt.DataDir, filesDir, rt.TrustProxy)
 	if err != nil {
-		logger.Fatalf("initialize http api: %v", err)
+		return fmt.Errorf("initialize http api: %w", err)
 	}
-	api.AllowPrivateAI = envBool("JOTXT_ALLOW_PRIVATE_AI")
+	api.AllowPrivateAI = rt.AllowPrivateAI
 
+	ln, err := net.Listen("tcp", rt.Addr)
+	if err != nil {
+		return fmt.Errorf("listen %s: %w", rt.Addr, err)
+	}
 	server := &http.Server{
-		Addr:              *addr,
+		Addr:              rt.Addr,
 		Handler:           api.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
@@ -83,17 +63,39 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 		MaxHeaderBytes:    1 << 20,
 	}
+	logger.Printf("JOTXT %s listening on %s (data: %s, db: %s)", version.Version, rt.Addr, rt.DataDir, rt.DBPath)
 
+	serveErr := make(chan error, 1)
 	go func() {
-		logger.Printf("JOTXT %s listening on %s (data: %s, db: %s)", version.Version, *addr, dataDir, *dbPath)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			logger.Fatalf("serve: %v", err)
-		}
+		serveErr <- server.Serve(ln)
 	}()
 
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	<-stop
-	logger.Println("shutting down")
-	_ = server.Close()
+	select {
+	case <-ctx.Done():
+		logger.Println("shutting down")
+		_ = server.Close()
+		select {
+		case err := <-serveErr:
+			if err != nil && !errors.Is(err, http.ErrServerClosed) {
+				return fmt.Errorf("serve: %w", err)
+			}
+		case <-time.After(2 * time.Second):
+		}
+		return nil
+	case err := <-serveErr:
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			return fmt.Errorf("serve: %w", err)
+		}
+		return nil
+	}
+}
+
+func main() {
+	var iconPNG []byte
+	if webFS, err := fs.Sub(embeddedWeb, "web"); err == nil {
+		iconPNG, _ = fs.ReadFile(webFS, "assets/icons/jotxt-icon-charcoal-32.png")
+	}
+	if code := launcher.Main(runServer, version.Version, iconPNG); code != 0 {
+		os.Exit(code)
+	}
 }

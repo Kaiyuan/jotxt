@@ -4,6 +4,23 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
+## Unreleased
+
+### First-run setup and launcher
+
+- Added a guided first-run setup wizard that asks for the interface language first, then continues in that language: data folder (default `Documents/jotxt`), local port (default `58680`), automatic China/global region detection, and an optional China acceleration mode for Go proxies and release downloads. Setup saves `~/jotxt.conf` (overridable with `JOTXT_CONFIG` or `-config`) and creates the data folder.
+- Added `jotxt init` / `init --web` to re-run the wizard, either in the terminal or in a local browser setup page. The browser page uses the same saving flow and shows the saved configuration path and desktop shortcut.
+- Added launcher commands `start`, `stop`, `restart`, `status`, `run`/default, `update`, `version`, and `help`. Background services wait for `/api/health`, show the URL and PID, and keep `jotxt.pid` and `jotxt.log` in the data folder. Legacy `-addr`, `-db`, and `JOTXT_ADDR`/`JOTXT_DATA_DIR`/`JOTXT_DB` overrides remain supported, and Docker/non-interactive runs without a config keep the `./data` and `:58680` defaults.
+- Added `jotxt update` (and `--check`): checks GitHub Releases, compares semantic versions, downloads only when newer, and uses the configured mirror with direct fallback. Tracked processes are stopped before replacing the binary and restarted afterwards when they were running.
+- Region detection uses an explicit `JOTXT_REGION` override, a short network lookup, then timezone/locale heuristics.
+
+### Windows desktop integration and installers
+
+- Added Windows binaries built with the GUI subsystem (`-H=windowsgui`) so JOTXT runs without a CMD window. The tray icon opens JOTXT in the browser on double-click and shows a localized right-click menu with **Open**, **Check for updates**, and **Exit**; update checks download a newer release, replace `jotxt.exe`, and restart the tray process.
+- Completing the setup wizard on Windows creates a `JOTXT.url` desktop shortcut pointing at the local port. Terminal launches attach to the existing console; double-click launches open the browser setup wizard instead.
+- Added `scripts/install.ps1` for one-key Windows installation: downloads the matching amd64/arm64 release (with mirror fallback), installs to `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds it to the user PATH, runs first-run setup when needed, and starts JOTXT in the tray. Updated `scripts/install.sh` to seed the wizard defaults and use `~/jotxt.conf`.
+- Updated the release workflow and `make cross` to build Windows amd64/arm64 binaries and attach `install.ps1`. Updated the README, deployment guide, and five-language project site.
+
 ## 0.0.4 — 2026-12-15
 
 ### Appearance and navigation

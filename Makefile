@@ -8,7 +8,11 @@ CROSS_BINS := \
 	$(DIST)/jotxt-linux-amd64 \
 	$(DIST)/jotxt-linux-arm64 \
 	$(DIST)/jotxt-darwin-amd64 \
-	$(DIST)/jotxt-darwin-arm64
+	$(DIST)/jotxt-darwin-arm64 \
+	$(DIST)/jotxt-windows-amd64.exe \
+	$(DIST)/jotxt-windows-arm64.exe
+
+WINDOWS_LDFLAGS ?= $(LDFLAGS) -H=windowsgui
 
 .PHONY: all build test vet run docker-build docker-up docker-down cross clean
 
@@ -52,6 +56,14 @@ $(DIST)/jotxt-darwin-amd64:
 $(DIST)/jotxt-darwin-arm64:
 	@mkdir -p $(DIST)
 	CGO_ENABLED=0 GOTOOLCHAIN=local GOOS=darwin GOARCH=arm64 $(GO) build $(GOFLAGS_BUILD) -ldflags="$(LDFLAGS)" -o $@ .
+
+$(DIST)/jotxt-windows-amd64.exe:
+	@mkdir -p $(DIST)
+	CGO_ENABLED=0 GOTOOLCHAIN=local GOOS=windows GOARCH=amd64 $(GO) build $(GOFLAGS_BUILD) -ldflags="$(WINDOWS_LDFLAGS)" -o $@ .
+
+$(DIST)/jotxt-windows-arm64.exe:
+	@mkdir -p $(DIST)
+	CGO_ENABLED=0 GOTOOLCHAIN=local GOOS=windows GOARCH=arm64 $(GO) build $(GOFLAGS_BUILD) -ldflags="$(WINDOWS_LDFLAGS)" -o $@ .
 
 clean:
 	rm -rf $(DIST)

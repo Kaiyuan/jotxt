@@ -352,7 +352,8 @@
           <h2 data-i18n="deploy.title" style="margin-top:.6rem;font-size:clamp(1.85rem,3.6vw,2.8rem);line-height:1.06;letter-spacing:-.045em">Yours in a few minutes.</h2>
           <p data-i18n="deploy.body" style="max-width:42rem;margin-top:.85rem;font-size:.92rem;line-height:1.7;color:var(--muted)">
             The installer picks Docker Compose when it is available and falls back to a native
-            build. Prebuilt binaries cover Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
+            build. Prebuilt binaries cover Linux x86_64/aarch64, macOS Intel/Apple Silicon, and
+            Windows x64/ARM64, with install.sh and install.ps1 one-key installers.
           </p>
           <ul class="check-list">
             <li>
@@ -385,6 +386,7 @@
             <div class="terminal__tabs" role="tablist" data-i18n-aria-label="terminal.method" aria-label="Deployment method">
               <button class="is-active" type="button" data-code-tab="install" role="tab" aria-selected="true" data-i18n="terminal.installer">Installer</button>
               <button type="button" data-code-tab="docker" role="tab" aria-selected="false" data-i18n="terminal.docker">Docker</button>
+              <button type="button" data-code-tab="windows" role="tab" aria-selected="false" data-i18n="terminal.windows">Windows</button>
             </div>
             <button class="terminal__copy" type="button" data-copy-code data-i18n="terminal.copy">Copy</button>
           </div>
@@ -393,7 +395,9 @@ cd jotxt
 ./scripts/install.sh</code><code data-code-panel="docker" hidden>docker run -d --name jotxt --restart unless-stopped \
   -p 58680:58680 \
   -v "$PWD/data:/data" \
-  kaiyuan/jotxt:latest</code></pre>
+  kaiyuan/jotxt:latest</code><code data-code-panel="windows" hidden>git clone https://github.com/Kaiyuan/jotxt.git
+cd jotxt
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1</code></pre>
           <div class="terminal__foot" data-i18n-html="terminal.foot">Default port <code>58680</code> · back up the whole <code>./data</code> folder</div>
         </div>
       </div>

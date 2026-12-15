@@ -16,6 +16,7 @@ MODE=auto
 START=yes
 PORT=$DEFAULT_PORT
 DATA_DIR=""
+DATA_DIR_SET=no
 TMP_DIR=""
 
 usage() {
@@ -27,8 +28,10 @@ Usage: scripts/install.sh [options]
 Options:
   --docker              Use Docker Compose (requires a source checkout).
   --native              Build with Go or download a release binary.
-  --data-dir DIR        Data directory. Default: ./data for Docker,
-                        ${XDG_DATA_HOME:-$HOME/.local/share}/jotxt for native.
+  --data-dir DIR        Data directory. Default: ./data for Docker. Native
+                        runs default the setup wizard to Documents/jotxt;
+                        non-interactive runs fall back to
+                        ${XDG_DATA_HOME:-$HOME/.local/share}/jotxt.
   --port PORT           Host port. Default: 58680.
   --no-start            Install/build only; do not start JOTXT.
   -h, --help            Show this help.
@@ -43,7 +46,12 @@ Environment:
                           Use ./dist to keep the binary in the checkout.
 
 Supported platforms: Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
-Native (non-Docker) runs use JOTXT_ADDR, JOTXT_DATA_DIR, and JOTXT_DB.
+Windows uses scripts/install.ps1 (PowerShell) instead.
+
+Native first run asks for the interface language, data folder, and port, then
+saves ~/jotxt.conf (set JOTXT_CONFIG to use another path). --data-dir and
+--port seed the setup defaults. Later runs use the saved configuration;
+JOTXT_ADDR, JOTXT_DATA_DIR, and JOTXT_DB remain available as overrides.
 EOF
 }
 
@@ -81,10 +89,12 @@ while [ $# -gt 0 ]; do
     --data-dir)
       [ $# -ge 2 ] || die "--data-dir requires a directory"
       DATA_DIR=$2
+      DATA_DIR_SET=yes
       shift
       ;;
     --data-dir=*)
       DATA_DIR=${1#*=}
+      DATA_DIR_SET=yes
       ;;
     --port)
       [ $# -ge 2 ] || die "--port requires a number"
@@ -195,13 +205,19 @@ if [ -z "$DATA_DIR" ]; then
   fi
 fi
 
-mkdir -p "$DATA_DIR" || die "cannot create data directory: $DATA_DIR"
-DATA_DIR=$(cd "$DATA_DIR" && pwd)
+if [ "$MODE" = docker ] || [ "$DATA_DIR_SET" = yes ]; then
+  mkdir -p "$DATA_DIR" || die "cannot create data directory: $DATA_DIR"
+  DATA_DIR=$(cd "$DATA_DIR" && pwd)
+fi
 
 log "JOTXT installer"
 log "  platform: $OS_LABEL/$ARCH"
 log "  mode:     $MODE"
-log "  data:     $DATA_DIR"
+if [ "$MODE" = docker ] || [ "$DATA_DIR_SET" = yes ]; then
+  log "  data:     $DATA_DIR"
+else
+  log "  data:     setup wizard (first-run default Documents/jotxt; fallback: $DATA_DIR)"
+fi
 log "  port:     $PORT"
 
 if [ "$MODE" = docker ]; then
@@ -304,11 +320,40 @@ fi
 
 log "Installed $BIN"
 
+CONFIG_PATH="${JOTXT_CONFIG:-}"
+if [ -z "$CONFIG_PATH" ] && [ -n "${HOME:-}" ]; then
+  CONFIG_PATH="$HOME/jotxt.conf"
+fi
+
 if [ "$START" = no ]; then
-  log "Not starting (--no-start). Start it with:"
-  printf '  JOTXT_ADDR=:%s JOTXT_DATA_DIR="%s" JOTXT_DB="%s" "%s"\n' \
-    "$PORT" "$DATA_DIR" "$DATA_DIR/jotxt.db" "$BIN"
+  log "Not starting (--no-start). Next steps:"
+  printf '  "%s" init    # first-run setup, writes %s\n' "$BIN" "${CONFIG_PATH:-~/jotxt.conf}"
+  printf '  "%s" start   # start JOTXT in the background\n' "$BIN"
+  printf '  "%s" status  # show URL, PID, data folder, and log\n' "$BIN"
   exit 0
+fi
+
+NEED_SETUP=yes
+if [ -n "$CONFIG_PATH" ] && [ -f "$CONFIG_PATH" ]; then
+  NEED_SETUP=no
+fi
+
+if [ "$NEED_SETUP" = yes ] && [ -t 0 ] && [ "${JOTXT_NONINTERACTIVE:-}" != 1 ]; then
+  log "First-run setup: choose language, data folder, and port (saved to ${CONFIG_PATH:-~/jotxt.conf})"
+  if [ "$DATA_DIR_SET" = yes ]; then
+    JOTXT_ADDR=":$PORT" \
+      JOTXT_DATA_DIR="$DATA_DIR" \
+      JOTXT_DB="$DATA_DIR/jotxt.db" \
+      "$BIN" init || die "first-run setup failed"
+  else
+    JOTXT_ADDR=":$PORT" "$BIN" init || die "first-run setup failed"
+  fi
+fi
+
+if [ -n "$CONFIG_PATH" ] && [ -f "$CONFIG_PATH" ]; then
+  log "Starting JOTXT from $CONFIG_PATH"
+  log "Press Ctrl+C to stop."
+  exec "$BIN"
 fi
 
 log "Starting JOTXT at http://localhost:$PORT"

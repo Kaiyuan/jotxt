@@ -41,7 +41,8 @@ COPY --from=build /out/jotxt /usr/local/bin/jotxt
 
 ENV JOTXT_ADDR=:58680 \
     JOTXT_DATA_DIR=/data \
-    JOTXT_DB=/data/jotxt.db
+    JOTXT_DB=/data/jotxt.db \
+    JOTXT_NONINTERACTIVE=1
 
 VOLUME ["/data"]
 EXPOSE 58680

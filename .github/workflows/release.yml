@@ -79,6 +79,12 @@ jobs:
             arch: amd64
           - os: darwin
             arch: arm64
+          - os: windows
+            arch: amd64
+            ext: .exe
+          - os: windows
+            arch: arm64
+            ext: .exe
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -97,19 +103,24 @@ jobs:
         env:
           GOOS: ${{ matrix.os }}
           GOARCH: ${{ matrix.arch }}
+          EXT: ${{ matrix.ext }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p dist
+          GUI_FLAG=""
+          if [ "${GOOS}" = "windows" ]; then
+            GUI_FLAG=" -H=windowsgui"
+          fi
           CGO_ENABLED=0 go build \
             -trimpath \
-            -ldflags "-s -w -X jotxt/internal/version.Version=${VERSION}" \
-            -o "dist/jotxt-${GOOS}-${GOARCH}" .
+            -ldflags "-s -w${GUI_FLAG} -X jotxt/internal/version.Version=${VERSION}" \
+            -o "dist/jotxt-${GOOS}-${GOARCH}${EXT}" .
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: jotxt-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/jotxt-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/jotxt-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}
           if-no-files-found: error
 
   release:
@@ -129,9 +140,10 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - name: Add installer and checksums
+      - name: Add installers and checksums
         run: |
           cp scripts/install.sh dist/install.sh
+          cp scripts/install.ps1 dist/install.ps1
           chmod +x dist/install.sh
           cd dist
           sha256sum * > SHA256SUMS

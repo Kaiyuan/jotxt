@@ -61,8 +61,9 @@ docker run -d --name jotxt \
   jotxt:local
 ```
 
-The image already sets `JOTXT_ADDR=:58680`, `JOTXT_DATA_DIR=/data`, and
-`JOTXT_DB=/data/jotxt.db`, so the `-e` flags above are optional. Running with
+The image already sets `JOTXT_ADDR=:58680`, `JOTXT_DATA_DIR=/data`,
+`JOTXT_DB=/data/jotxt.db`, and `JOTXT_NONINTERACTIVE=1`, so the `-e` flags above
+are optional. Running with
 `--user "$(id -u):$(id -g)"` keeps the host bind mount writable; without it the
 container uses UID/GID `10001` and the host directory must be writable by that user
 (for example `sudo chown -R 10001:10001 data`).
@@ -82,16 +83,45 @@ docker pull kaiyuan/jotxt:0.0.4
 The GitHub Actions workflow `.github/workflows/release.yml` runs on `v*` tags and
 pushes `linux/amd64` and `linux/arm64`. Configure `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN` (Read/Write access token) as repository secrets. The same run
-builds the four release binaries and attaches them, `install.sh`, and
-`SHA256SUMS` to the GitHub Release.
+builds the six release binaries (Linux/macOS/Windows on amd64 and arm64; the
+Windows builds use `-H=windowsgui` so no console window appears) and attaches
+them, `install.sh`, `install.ps1`, and `SHA256SUMS` to the GitHub Release.
 
 ## Configuration
 
+Interactive first runs (terminal or browser) guide the user through language,
+data folder, port, and region detection, and save `~/jotxt.conf` (override with
+`JOTXT_CONFIG` or `-config`). Docker, CI, and other non-interactive runs without
+a config file fall back to `./data` and `:58680`, so existing deployments keep
+working. The config file uses simple `key=value` lines:
+
+```ini
+language=zh-CN
+data_dir=/home/you/Documents/jotxt
+port=58680
+region=CN
+accelerate=true
+mirror=https://ghfast.top/https://github.com
+```
+
+The launcher commands are `jotxt` / `run` (foreground; Windows: server + tray),
+`start`, `stop`, `restart`, `status`, `init` (re-run the wizard; `--web` opens the
+browser setup page), `update` (semantic-version check of GitHub Releases; only
+downloads when newer; restarts a running service; `--check` checks only),
+`version`, and `help`. PID and logs live in the data folder as `jotxt.pid` and
+`jotxt.log`.
+
+Precedence: flags (`-addr`, `-db`, `-config`) > environment > `jotxt.conf` >
+non-interactive fallback defaults.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `JOTXT_ADDR` | `:58680` | HTTP listen address (`host:port`). Use `127.0.0.1:58680` when a local reverse proxy terminates TLS. |
-| `JOTXT_DATA_DIR` | `./data` (`/data` in the image) | Base directory for state. The Docker volume and installer use this. |
+| `JOTXT_CONFIG` | `~/jotxt.conf` | Launcher configuration file path (`-config` overrides it). |
+| `JOTXT_ADDR` | `:<port>` from config, else `:58680` | HTTP listen address (`host:port`). Use `127.0.0.1:58680` when a local reverse proxy terminates TLS. |
+| `JOTXT_DATA_DIR` | `data_dir` from config, else `./data` (`/data` in the image) | Base directory for state. The Docker volume and installer use this. |
 | `JOTXT_DB` | `./data/jotxt.db` (`$JOTXT_DATA_DIR/jotxt.db` when set) | Explicit SQLite database path. |
+| `JOTXT_REGION` | auto-detected | Force region detection to `CN` or `GLOBAL` for the setup wizard. |
+| `JOTXT_NONINTERACTIVE` | unset | Set to `1` to skip the interactive setup wizard (the Docker image sets this). |
 | `JOTXT_SECRET` | generated | 32-byte AES-256-GCM key material for stored SMTP/AI secrets. If unset, JOTXT reads or creates `$JOTXT_DATA_DIR/secret.key`. Keep it stable across restarts and backups. |
 | `JOTXT_ALLOW_PRIVATE_AI` | `false` | Permit AI provider endpoints on private/local networks. Leave `false` unless you intentionally connect to a LAN-hosted model; enabling it widens SSRF exposure. |
 | `JOTXT_TRUST_PROXY` | `false` | Trust `X-Forwarded-For` / `X-Forwarded-Proto`. Enable only when JOTXT is reachable exclusively through your proxy. |
@@ -99,7 +129,9 @@ builds the four release binaries and attaches them, `install.sh`, and
 | `TZ` | host/container default | Optional timezone for logs, e.g. `TZ=Asia/Shanghai`. |
 
 The server also accepts `-addr` and `-db` flags; environment variables are enough
-for containers.
+for containers. On Windows, `scripts/install.ps1` writes `%USERPROFILE%\jotxt.conf`,
+creates a `JOTXT.url` desktop shortcut during setup, and starts JOTXT in the
+system tray without a console window.
 
 ## Data directory
 
@@ -230,14 +262,14 @@ first. Check the NAS CPU architecture with `uname -m`:
   Alpine base image, or run JOTXT natively instead of Docker.
 
 The Go application is pure Go (modernc SQLite, `CGO_ENABLED=0`), so native binaries
-for Linux/macOS and amd64/arm64 can be produced with `make cross` (output in
-`dist/`).
+for Linux/macOS/Windows on amd64/arm64 can be produced with `make cross` (output in
+`dist/`; Windows binaries use `.exe` and `-H=windowsgui`).
 
 ## Native and scripted installs
 
 `scripts/install.sh` supports Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
 It uses Docker Compose when available, otherwise it builds with Go or downloads a
-release binary. It never uses `sudo`.
+release binary. It never uses `sudo`. Windows uses `scripts/install.ps1` (below).
 
 ```bash
 ./scripts/install.sh                    # auto: Compose if available, else native
@@ -251,9 +283,9 @@ release binary. It never uses `sudo`.
 | --- | --- |
 | `--docker` | Build and start with Docker Compose (requires the source checkout). |
 | `--native` | Build/download and run the binary directly. |
-| `--data-dir DIR` | Data directory. Native default: `${XDG_DATA_HOME:-$HOME/.local/share}/jotxt`; Docker default: `./data`. |
-| `--port PORT` | Host port (default 58680). |
-| `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the start command. |
+| `--data-dir DIR` | Data directory. Docker default: `./data`. Native runs seed the first-run wizard with this folder; without the flag the wizard defaults to `Documents/jotxt` (non-interactive fallback: `${XDG_DATA_HOME:-$HOME/.local/share}/jotxt`). |
+| `--port PORT` | Host port or native first-run setup default (default 58680). |
+| `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the `init` and `start` commands. |
 
 Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.24+ is
 present in the checkout, it builds from source. Otherwise it downloads a release
@@ -265,6 +297,41 @@ JOTXT_VERSION=v0.0.4 ./scripts/install.sh --native # specific tag
 JOTXT_REPO=owner/jotxt ./scripts/install.sh --native
 ```
 
+When run in an interactive terminal and `~/jotxt.conf` is missing, the native
+installer runs the first-run setup wizard (language first, then data folder,
+port, region detection, and China acceleration) and saves `~/jotxt.conf` before
+starting JOTXT in the foreground. Later launches use that config; use
+`jotxt init` to change it or `jotxt start` / `stop` / `status` to manage the
+background service.
+
+### Windows one-key install
+
+Run in PowerShell 5.1+ or PowerShell 7+:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
+The script downloads the matching Windows release (`jotxt-windows-amd64.exe` or
+`jotxt-windows-arm64.exe`, trying the GitHub mirror if direct download fails),
+installs `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds that folder to the user
+PATH, runs `init` when `%USERPROFILE%\jotxt.conf` is missing, and runs `start`.
+Options: `-Version v0.0.4` (specific tag), `-InstallDir DIR`, `-NoStart` (install
+only), `-NoPath` (do not touch the user PATH). `JOTXT_VERSION`, `JOTXT_REPO`,
+`JOTXT_RELEASE_BASE_URL`, `JOTXT_BIN_DIR`, and `JOTXT_MIRROR` are also recognized.
+
+You can also download `jotxt-windows-amd64.exe` (or arm64) from the Releases page
+and double-click it. The executable uses the Windows GUI subsystem: there is no
+CMD window. On first run the setup page opens in the default browser; saving it
+writes `%USERPROFILE%\jotxt.conf`, creates `JOTXT.url` on the desktop pointing at
+`http://127.0.0.1:<port>/`, and starts the server with a system-tray icon.
+Double-click the tray icon to open JOTXT; right-click for the localized menu
+**Open / Check for updates / Exit**. **Check for updates** checks GitHub Releases,
+downloads a newer release through the configured mirror or directly, replaces
+`jotxt.exe`, and restarts the tray process. If JOTXT was launched from cmd,
+PowerShell, or Windows Terminal, CLI commands attach to that console instead of
+opening a new window.
+
 For a custom mirror, set `JOTXT_RELEASE_BASE_URL`; the installer requests:
 
 ```
@@ -272,6 +339,8 @@ ${JOTXT_RELEASE_BASE_URL}/jotxt-linux-amd64
 ${JOTXT_RELEASE_BASE_URL}/jotxt-linux-arm64
 ${JOTXT_RELEASE_BASE_URL}/jotxt-darwin-amd64
 ${JOTXT_RELEASE_BASE_URL}/jotxt-darwin-arm64
+${JOTXT_RELEASE_BASE_URL}/jotxt-windows-amd64.exe
+${JOTXT_RELEASE_BASE_URL}/jotxt-windows-arm64.exe
 ```
 
 The downloaded file must be an executable JOTXT binary for that OS/architecture.
@@ -284,7 +353,16 @@ CGO_ENABLED=0 GOTOOLCHAIN=local \
   go build -trimpath -ldflags="-s -w" -o jotxt .
 ```
 
-Start a native install manually with:
+Start a native install manually with the wizard or background commands:
+
+```bash
+~/.local/bin/jotxt init    # first-run setup; writes ~/jotxt.conf
+~/.local/bin/jotxt start   # background service; prints URL and PID
+~/.local/bin/jotxt status
+~/.local/bin/jotxt stop
+```
+
+The storage environment overrides remain available for scripts and services:
 
 ```bash
 JOTXT_ADDR=127.0.0.1:58680 \
@@ -309,7 +387,8 @@ WorkingDirectory=/var/lib/jotxt
 Environment=JOTXT_ADDR=127.0.0.1:58680
 Environment=JOTXT_DATA_DIR=/var/lib/jotxt
 Environment=JOTXT_DB=/var/lib/jotxt/jotxt.db
-ExecStart=/usr/local/bin/jotxt
+Environment=JOTXT_NONINTERACTIVE=1
+ExecStart=/usr/local/bin/jotxt run
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true

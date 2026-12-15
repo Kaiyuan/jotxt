@@ -32,7 +32,9 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Bring your own AI.** Users can connect OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Zhipu, Qwen, Baidu, Doubao, xAI, Mistral, Groq, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Keys are encrypted server-side. Administrators can set defaults, a system key, and monthly quotas.
 - **Browser clipper.** [JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) is available on the **Chrome Web Store** and **[Firefox Add-ons](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/)** (source: [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)). The Manifest V3 extension for Chrome, Edge, and Firefox saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten, and the language choice follows the account across devices.
-- **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and a POSIX installer for Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
+- **Guided first-run setup and service commands.** The first launch asks for the interface language first, then walks through the data folder, port, and automatic China/global region detection (with an optional China acceleration mode) in the chosen language. Settings are saved to `~/jotxt.conf`; `jotxt start`, `stop`, `restart`, `status`, `init`, and `update` manage the background service, and `update` only downloads a newer GitHub release.
+- **Windows desktop app and one-key installer.** On Windows the single `jotxt.exe` runs without a console window, shows a system-tray icon (double-click to open; right-click **Open / Check for updates / Exit**), runs the setup wizard in the terminal or browser, and creates a `JOTXT.url` desktop shortcut pointing at the local port. `scripts/install.ps1` installs and launches it in one step.
+- **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and installers for Linux/macOS (`scripts/install.sh`) and Windows (`scripts/install.ps1`).
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
 - **Warm, cool, or grayscale, light or dark.** Settings → Appearance offers the original warm paper palette (charcoal, ivory, sand), a cool slate-and-mist palette with an ice-blue accent, and a graphite grayscale palette. All three work in light, dark, system, desktop, and OLED mobile modes; the choice is saved to your account and synced across devices.
 - **Block editor with Markdown.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images, video, and tables, with slash commands, drag-and-drop, and undo/redo. Existing blocks can change format from their **Turn into** menu without losing content. Inline Markdown renders while editing new text-block content too: **bold**, *italic*, ~~strikethrough~~, `inline code`, and [links](https://example.com). Code blocks have an editable language picker that accepts custom language names and live syntax highlighting for JavaScript, TypeScript, Python, Go, Java, C/C++/C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown. Every block is editable: media and web clips have inline captions, web clips can be converted to blocks, and dividers expose a style control. Drag selection spans blocks for copy, cut, delete, and typing replacement. Pressing Enter while adding a tag keeps the tag input open and focused so several tags can be entered in a row. Paste a Markdown document or a whole HTML article and JOTXT splits headings, paragraphs, lists, tasks, quotes, code fences, tables, and media into separate blocks. Any image already in the note can be chosen as the cover from the cover picker.
@@ -68,10 +70,29 @@ Requirements: Go 1.24 or newer for native builds. Node.js is not required.
 
 ```bash
 GOTOOLCHAIN=local go build -o jotxt .
-./jotxt -addr 127.0.0.1:58680
+./jotxt
 ```
 
-Open <http://127.0.0.1:58680>. On a fresh data directory JOTXT shows the first-run setup screen. Create the administrator with a username, email, and password; the existing demo pages are assigned to that account.
+On first run the terminal wizard asks for the interface language first, then continues in that language: the data folder (default `Documents/jotxt`), port (default `58680`), automatically detected region (`CN` or `GLOBAL`), and whether to enable China acceleration for Go module proxies and release downloads. It saves `~/jotxt.conf` (override with `JOTXT_CONFIG` or `-config`) and creates the data folder. On a console-less Windows launch the same wizard opens in the default browser instead. Open the printed URL, e.g. <http://127.0.0.1:58680>, and create the administrator with a username, email, and password; the existing demo pages are assigned to that account.
+
+Legacy `-addr`, `-db`, and `JOTXT_ADDR` / `JOTXT_DATA_DIR` / `JOTXT_DB` overrides still work. Docker and other non-interactive runs without a config file keep the historical `./data` and `:58680` defaults.
+
+### Launcher commands
+
+Run `jotxt` with no command (or `jotxt run`) to run in the foreground. On Windows this starts the server plus the system-tray icon and never opens a CMD window.
+
+| Command | What it does |
+| --- | --- |
+| `jotxt` / `jotxt run` | Run in the foreground (Windows: server + tray icon). Runs first-run setup if `~/jotxt.conf` is missing. |
+| `jotxt start` | Start in the background, wait for `/api/health`, and print the URL and PID. Logs go to `<data folder>/jotxt.log`. |
+| `jotxt stop` | Stop the background JOTXT process recorded in `<data folder>/jotxt.pid`. |
+| `jotxt restart` | Stop and start again. |
+| `jotxt status` | Show version, running state, PID, URL, data folder, and log path. |
+| `jotxt init` | Re-run the setup wizard. `jotxt init --web` opens the browser setup page. |
+| `jotxt update` | Check GitHub for the latest release and download/install only when it is newer; restarts a running service. `jotxt update --check` only checks. |
+| `jotxt version` / `jotxt help` | Print the version or command help. |
+
+On Windows the tray menu contains **Open**, **Check for updates**, and **Exit** in the chosen interface language (double-clicking the icon also opens the app). Completing the setup wizard creates a `JOTXT.url` desktop shortcut pointing at `http://127.0.0.1:<port>/`. When China acceleration is enabled, updates try the GitHub release mirror first and fall back to direct GitHub downloads.
 
 ### Docker Compose
 
@@ -95,8 +116,8 @@ docker pull kaiyuan/jotxt:latest
 Push a tag such as `v0.0.4` and GitHub Actions will:
 
 1. Build and push a multi-arch Docker image (`linux/amd64`, `linux/arm64`) to `kaiyuan/jotxt` with tags `0.0.4` and `latest`.
-2. Build `jotxt-linux-amd64`, `jotxt-linux-arm64`, `jotxt-darwin-amd64`, and `jotxt-darwin-arm64`.
-3. Attach the binaries, `install.sh`, and `SHA256SUMS` to the GitHub Release for that tag.
+2. Build `jotxt-linux-amd64`, `jotxt-linux-arm64`, `jotxt-darwin-amd64`, `jotxt-darwin-arm64`, `jotxt-windows-amd64.exe`, and `jotxt-windows-arm64.exe` (the Windows builds use the GUI subsystem so no CMD window appears).
+3. Attach the binaries, `install.sh`, `install.ps1`, and `SHA256SUMS` to the GitHub Release for that tag.
 
 The workflow is `.github/workflows/release.yml`. It needs two repository secrets:
 
@@ -113,13 +134,23 @@ JOTXT_VERSION=v0.0.4 ./scripts/install.sh --native
 
 `JOTXT_REPO` defaults to `Kaiyuan/jotxt`; override it for forks.
 
-### One-key installer
+### One-key installers
 
 ```bash
-./scripts/install.sh              # Docker Compose when available, otherwise native
+./scripts/install.sh              # Linux/macOS: Docker Compose when available, otherwise native
 ./scripts/install.sh --native    # build with Go or download a release binary
 ./scripts/install.sh --docker --port 9090 --data-dir /srv/jotxt
 ```
+
+On Linux/macOS, the native installer seeds the first-run setup wizard defaults from `--data-dir` and `--port`, saves the chosen values to `~/jotxt.conf`, and runs JOTXT in the foreground (the printed `start` command runs it in the background). `--no-start` installs only and prints the `init` / `start` commands.
+
+On Windows, run PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
+It downloads the matching release binary to `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds that folder to your user PATH, runs the first-run wizard when `%USERPROFILE%\jotxt.conf` is missing, starts JOTXT in the system tray, and creates the desktop shortcut after the wizard. `-NoStart` installs only. You can also download `jotxt-windows-amd64.exe` (or `jotxt-windows-arm64.exe`) directly from the [Releases](https://github.com/Kaiyuan/jotxt/releases) page and double-click it; the wizard opens in your browser and then the tray icon appears.
 
 See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for Docker, systemd, Caddy/nginx TLS, multi-arch builds, backups, and restore.
 
@@ -129,16 +160,40 @@ Serve JOTXT over HTTPS (or use `localhost`), open it in Chrome/Safari, and choos
 
 ## Configuration
 
+The setup wizard writes `~/jotxt.conf` (or `JOTXT_CONFIG` / `-config PATH`). It is a simple `key=value` file:
+
+```ini
+# JOTXT configuration
+language=zh-CN
+data_dir=/home/you/Documents/jotxt
+port=58680
+region=CN
+accelerate=true
+mirror=https://ghfast.top/https://github.com
+```
+
+- `language` — `en`, `zh-CN`, `zh-TW`, `ja`, or `ko`.
+- `data_dir` — base folder for the database, `secret.key`, uploaded `files/`, and plugins; the wizard default is `Documents/jotxt`.
+- `port` — local listening port (default `58680`).
+- `region` — `CN` or `GLOBAL`; detected from the network, timezone/locale, or `JOTXT_REGION`.
+- `accelerate` — China acceleration (Go proxy and GitHub release download mirror).
+- `mirror` — release mirror prefix (default `https://ghfast.top/https://github.com`).
+
+Precedence is flags (`-addr`, `-db`, `-config`) over environment variables over `jotxt.conf` over the non-interactive fallback (`./data`, `:58680`). Docker and non-interactive runs without a config file behave as before.
+
 | Flag | Environment variable | Default | Purpose |
 | --- | --- | --- | --- |
-| `-addr` | `JOTXT_ADDR` | `:58680` | HTTP listen address |
+| `-config PATH` | `JOTXT_CONFIG` | `~/jotxt.conf` | Configuration file path |
+| `-addr` | `JOTXT_ADDR` | `:<port>` from config, else `:58680` | HTTP listen address |
 | `-db` | `JOTXT_DB` | `$JOTXT_DATA_DIR/jotxt.db` | SQLite database path |
-| — | `JOTXT_DATA_DIR` | `./data` | Base folder for the database, `secret.key`, and `files/` |
-| — | `JOTXT_SECRET` | generated | 32-byte hex/base64 key used to encrypt stored SMTP and AI secrets. If unset, JOTXT creates `data/secret.key` (0600). |
+| — | `JOTXT_DATA_DIR` | `data_dir` from config, else `./data` | Base folder for the database, `secret.key`, and `files/` |
+| — | `JOTXT_REGION` | auto-detected | Force the setup wizard region: `CN` or `GLOBAL` |
+| — | `JOTXT_NONINTERACTIVE` | unset | Set to `1` to never run the interactive wizard (used by the Docker image and CI) |
+| — | `JOTXT_SECRET` | generated | 32-byte hex/base64 key used to encrypt stored SMTP and AI secrets. If unset, JOTXT creates `<data>/secret.key` (0600). |
 | — | `JOTXT_ALLOW_PRIVATE_AI` | `false` | Allow AI endpoints on loopback/private networks. Prefer the admin toggle for intentional local models. |
 | — | `JOTXT_TRUST_PROXY` | `false` | Trust `X-Forwarded-For` / `X-Forwarded-Proto` behind a reverse proxy. |
 
-The server creates the data directory, the SQLite database, and `files/` on startup.
+The server creates the data directory, the SQLite database, and `files/` on startup. The launcher also stores `jotxt.pid` and `jotxt.log` in the data directory.
 
 ### Data folder and backup
 
@@ -301,7 +356,10 @@ Go binary
   data/  jotxt.db + secret.key + files/
 ```
 
-- `main.go` embeds `web/`, loads or creates the encryption key, opens the store, and starts the server.
+- `main.go` embeds `web/`, loads or creates the encryption key, opens the store, and starts the server through the launcher.
+- `internal/launcher` implements `jotxt.conf`, the five-language first-run terminal/browser wizard, region detection, service commands (`start`/`stop`/`restart`/`status`/`init`/`update`), and PID/log handling.
+- `internal/platform` contains OS integration: documents/desktop folders, terminal detection, detached processes, browser launching, desktop shortcuts, and the Windows tray icon/menu.
+- `internal/updater` checks GitHub Releases, compares semantic versions, and downloads release binaries through the mirror or directly.
 - `internal/store` owns the SQLite schema, migrations, users, sessions, API keys, invites, audit log, scoped pages, public pages, AI usage, and backups.
 - `internal/secure` provides Argon2id password hashing, hashed session/API tokens, AES-256-GCM secret encryption, validation, and slug generation.
 - `internal/httpapi` owns routing, authentication middleware, CSRF, security headers, rate limiting, admin endpoints, public rendering, and extension capture.
@@ -313,7 +371,10 @@ Go binary
 ### Project layout
 
 ```
-main.go                     server entry point and embedded assets
+main.go                     server entry point, launcher hook, embedded assets
+internal/launcher/          config, setup wizard, service commands, updates
+internal/platform/          OS integration: detach, browser, shortcut, tray
+internal/updater/           GitHub release check, semver compare, download
 internal/store/             schema, users, pages, settings, public data, AI usage
 internal/httpapi/           auth, admin, pages, public HTML, AI, uploads, extension
 internal/htmlsanitize/      safe inline-styled web-clip fragments
@@ -328,6 +389,7 @@ web/js/                     Vue app, components, i18n, API client
 web/css/                    tokens, shell, editor, overlays, auth, public, admin
 ../jotxt-extension/         Chrome/Edge web clipper (sibling of this folder)
 scripts/install.sh          Linux/macOS one-key installer
+scripts/install.ps1         Windows one-key installer (PowerShell 5.1+)
 Dockerfile, docker-compose.yml, Makefile
 docs/USAGE.md               user guide in Markdown (English)
 docs/USAGE.zh-CN.md         user guide in Markdown (Simplified Chinese)
@@ -457,7 +519,7 @@ For future releases, update the default application version file and the extensi
 - Frontend changes require rebuilding the Go binary because `web/` is embedded.
 - `GOTOOLCHAIN=local go build .` builds the root package. Avoid `go build ./...` in this checkout because the optional local `gomodcache/` folder contains vendored Go sources.
 - `GOTOOLCHAIN=local go test . ./internal/...` runs the test suite.
-- `make cross` builds Linux/macOS amd64/arm64 binaries into `dist/`.
+- `make cross` builds Linux/macOS/Windows amd64/arm64 binaries into `dist/`; Windows builds use `-H=windowsgui`.
 - `make docker-build` builds the local image; use `docker buildx` for multi-arch releases.
 - The server logs requests and startup details to stdout.
 
