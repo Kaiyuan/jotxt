@@ -1,5 +1,7 @@
 # JOTXT
 
+![2026-12-15-jotxt](./docs/screenshots/2026-12-15-jotxt.png)
+
 **Just jot it down.**
 
 JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, private workspaces, public notes, AI assistance, and a browser clipper. The server is a single Go binary; the authenticated interface is Vue 3 running directly in the browser. Public note pages are rendered by Go for instant, crawlable reading. There is no Node.js runtime, no bundler, and no frontend build step.
