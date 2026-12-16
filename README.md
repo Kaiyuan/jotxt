@@ -34,8 +34,8 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 - **Browser clipper.** [JOTXT Web Clipper](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) is available on the **Chrome Web Store** and **[Firefox Add-ons](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/)** (source: [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)). The Manifest V3 extension for Chrome, Edge, and Firefox saves the current page or selection into JOTXT using a personal API key. Clips are converted into native note blocks — headings, lists, quotes, code, dividers, images, and video — and downloaded media is stored in the data folder instead of being hotlinked.
 - **Five interface languages.** English, Simplified and Traditional Chinese, Japanese, and Korean for the app, authentication, settings, admin, and public-page chrome. Notes themselves are never rewritten, and the language choice follows the account across devices.
 - **Guided first-run setup and service commands.** The first launch asks for the interface language first, then walks through the data folder, port, and automatic China/global region detection (with an optional China acceleration mode) in the chosen language. Settings are saved to `~/jotxt.conf`; `jotxt start`, `stop`, `restart`, `status`, `init`, and `update` manage the background service, and `update` only downloads a newer GitHub release.
-- **Windows desktop app and one-key installer.** On Windows the single `jotxt.exe` runs without a console window, shows a system-tray icon (double-click to open; right-click **Open / Check for updates / Exit**), runs the setup wizard in the terminal or browser, and creates a `JOTXT.url` desktop shortcut pointing at the local port. `scripts/install.ps1` installs and launches it in one step.
-- **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and installers for Linux/macOS (`scripts/install.sh`) and Windows (`scripts/install.ps1`).
+- **Windows desktop app and one-key installer.** On Windows the single `jotxt.exe` runs without a console window, shows a system-tray icon (double-click to open; right-click **Open / Check for updates / Exit**), runs the setup wizard in the terminal or browser, and creates a `JOTXT.url` desktop shortcut pointing at the local port. The downloadable `install.ps1` script installs and launches it in one step.
+- **Docker and native deployment.** Multi-stage Dockerfile, Compose volume for the data folder, and downloadable installers for Linux/macOS (`install.sh`) and Windows (`install.ps1`).
 - **Installable PWA.** A manifest, service worker, offline shell, maskable icons, and standalone display mode let phones and tablets install JOTXT as an app. The mobile viewport locks page scaling; text size remains adjustable in Settings. On phones and tablets, dark mode uses a true-black OLED palette with soft-grey text and quiet primary actions.
 - **Warm, cool, or grayscale, light or dark.** Settings → Appearance offers the original warm paper palette (charcoal, ivory, sand), a cool slate-and-mist palette with an ice-blue accent, and a graphite grayscale palette. All three work in light, dark, system, desktop, and OLED mobile modes; the choice is saved to your account and synced across devices.
 - **Block editor with Markdown.** Text, headings, to-dos, bulleted/numbered lists, quotes, callouts, code, dividers, images, video, and tables, with slash commands, drag-and-drop, and undo/redo. Existing blocks can change format from their **Turn into** menu without losing content. Inline Markdown renders while editing new text-block content too: **bold**, *italic*, ~~strikethrough~~, `inline code`, and [links](https://example.com). Code blocks have an editable language picker that accepts custom language names and live syntax highlighting for JavaScript, TypeScript, Python, Go, Java, C/C++/C#, JSON, YAML, HTML, CSS, SQL, Shell, and Markdown. Every block is editable: media and web clips have inline captions, web clips can be converted to blocks, and dividers expose a style control. Drag selection spans blocks for copy, cut, delete, and typing replacement. Pressing Enter while adding a tag keeps the tag input open and focused so several tags can be entered in a row. Paste a Markdown document or a whole HTML article and JOTXT splits headings, paragraphs, lists, tasks, quotes, code fences, tables, and media into separate blocks. Any image already in the note can be chosen as the cover from the cover picker.
@@ -125,30 +125,34 @@ The workflow is `.github/workflows/release.yml`. It needs two repository secrets
 - `DOCKERHUB_USERNAME` — Docker Hub account name (`kaiyuan`)
 - `DOCKERHUB_TOKEN` — Docker Hub access token with Read/Write permission
 
-The binary version is injected from the tag (`v0.0.5` → `0.0.5`). The installer can download a specific release:
+The binary version is injected from the tag (`v0.0.5` → `0.0.5`). Download the installer script directly from the release and choose a version if needed:
 
 ```bash
-JOTXT_VERSION=v0.0.5 ./scripts/install.sh --native
-# or automatically use the latest release when Go is not installed
-./scripts/install.sh --native
+curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+JOTXT_VERSION=v0.0.5 sh install.sh
+# or automatically use the latest release
+sh install.sh
 ```
 
 `JOTXT_REPO` defaults to `Kaiyuan/jotxt`; override it for forks.
 
 ### One-key installers
 
+Linux/macOS — download the installer script from the release link and run it without cloning the repository:
+
 ```bash
-./scripts/install.sh              # Linux/macOS: Docker Compose when available, otherwise native
-./scripts/install.sh --native    # build with Go or download a release binary
-./scripts/install.sh --docker --port 9090 --data-dir /srv/jotxt
+curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+sh install.sh                                    # release binary + first-run wizard
+sh install.sh --data-dir /srv/jotxt --port 9090  # optional overrides
 ```
 
-On Linux/macOS, the native installer seeds the first-run setup wizard defaults from `--data-dir` and `--port`, saves the chosen values to `~/jotxt.conf`, and runs JOTXT in the foreground (the printed `start` command runs it in the background). `--no-start` installs only and prints the `init` / `start` commands.
+The downloaded script installs the matching release binary to `~/.local/bin/jotxt` and seeds the first-run setup wizard defaults from `--data-dir` and `--port`, saves the chosen values to `~/jotxt.conf`, and runs JOTXT in the foreground (the printed `start` command runs it in the background). `--no-start` installs only and prints the `init` / `start` commands. Running `scripts/install.sh` from a source checkout can additionally use Docker Compose when Docker is available; a downloaded copy installs natively.
 
-On Windows, run PowerShell:
+On Windows, download and run the PowerShell installer script:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 It downloads the matching release binary to `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds that folder to your user PATH, runs the first-run wizard when `%USERPROFILE%\jotxt.conf` is missing, starts JOTXT in the system tray, and creates the desktop shortcut after the wizard. `-NoStart` installs only. You can also download `jotxt-windows-amd64.exe` (or `jotxt-windows-arm64.exe`) directly from the [Releases](https://github.com/Kaiyuan/jotxt/releases) page and double-click it; the wizard opens in your browser and then the tray icon appears.

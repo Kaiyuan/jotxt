@@ -5,36 +5,63 @@ directory on the host: the SQLite database, a generated secret, and uploaded fil
 This guide covers Docker, Docker Compose, native installs, backups, multi-arch
 builds, TLS, and configuration.
 
-## Quick start with Docker Compose
+## Quick start with the one-key installer
+
+Linux and macOS (no repository clone needed):
+
+```bash
+curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+sh install.sh
+```
+
+The script detects the OS and architecture, downloads the matching release
+binary (`jotxt-linux-*` or `jotxt-darwin-*`), installs it to
+`~/.local/bin/jotxt`, runs the first-run setup wizard when `~/jotxt.conf` is
+missing, and starts JOTXT. It never uses `sudo`.
+
+Windows (PowerShell 5.1+ or PowerShell 7+):
+
+```powershell
+Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The Windows script downloads the matching release binary, installs it to
+`%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds that folder to the user PATH,
+runs the first-run wizard when needed, and starts JOTXT in the system tray.
+
+Open <http://localhost:58680> (or the port chosen in the wizard). See
+[Native and scripted installs](#native-and-scripted-installs) for options such
+as `--data-dir`, `--port`, `--no-start`, and specific release versions.
+
+## Quick start with Docker
 
 Requirements: Docker Engine 24+ with the Compose plugin (or `docker-compose`).
 
 ```bash
-git clone <your-jotxt-repo> jotxt
-cd jotxt
-
-# Optional: run the container as your own UID so the bind mount is writable.
-export JOTXT_UID="$(id -u)"
-export JOTXT_GID="$(id -g)"
-
-docker compose up -d --build
+mkdir -p data
+docker run -d --name jotxt --restart unless-stopped \
+  -p 58680:58680 \
+  -v "$PWD/data:/data" \
+  --user "$(id -u):$(id -g)" \
+  kaiyuan/jotxt:latest
 ```
 
-Open <http://localhost:58680>. Compose builds the image as `jotxt:local`, maps
-`${JOTXT_PORT:-58680}` to port 58680, and bind-mounts
-`${JOTXT_DATA_DIR:-./data}` to `/data`.
+Open <http://localhost:58680>. The `./data` folder is mounted at `/data`; the
+database, generated `secret.key`, uploaded files, and installed plugins
+(`/data/plugins`) stay there.
 
 Useful commands:
 
 ```bash
-docker compose logs -f jotxt     # follow logs
-docker compose ps                # health and ports
-docker compose down              # stop and remove the container (data is kept)
-docker compose up -d --build     # rebuild after an update
+docker logs -f jotxt                                       # follow logs
+docker inspect --format '{{.State.Health.Status}}' jotxt   # health
+docker stop jotxt                                          # stop (data is kept)
+docker rm jotxt                                            # remove stopped container
 ```
 
-The repository's `scripts/install.sh` wraps this flow (see [Native and scripted
-installs](#native-and-scripted-installs)).
+To build the image from a source checkout instead, see [Docker image](#docker-image)
+and use `docker compose up -d --build`.
 
 ## Docker image
 
@@ -129,7 +156,7 @@ non-interactive fallback defaults.
 | `TZ` | host/container default | Optional timezone for logs, e.g. `TZ=Asia/Shanghai`. |
 
 The server also accepts `-addr` and `-db` flags; environment variables are enough
-for containers. On Windows, `scripts/install.ps1` writes `%USERPROFILE%\jotxt.conf`,
+for containers. On Windows, `install.ps1` writes `%USERPROFILE%\jotxt.conf`,
 creates a `JOTXT.url` desktop shortcut during setup, and starts JOTXT in the
 system tray without a console window.
 
@@ -267,34 +294,43 @@ for Linux/macOS/Windows on amd64/arm64 can be produced with `make cross` (output
 
 ## Native and scripted installs
 
-`scripts/install.sh` supports Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
-It uses Docker Compose when available, otherwise it builds with Go or downloads a
-release binary. It never uses `sudo`. Windows uses `scripts/install.ps1` (below).
+Download the one-key installer script directly from the latest GitHub Release
+(no repository clone required):
 
 ```bash
-./scripts/install.sh                    # auto: Compose if available, else native
-./scripts/install.sh --native           # force native
-./scripts/install.sh --docker           # force Compose
-./scripts/install.sh --native --no-start
-./scripts/install.sh --data-dir /srv/jotxt --port 9090
+curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+sh install.sh
+```
+
+The script supports Linux x86_64/aarch64 and macOS Intel/Apple Silicon. A
+downloaded copy installs the matching release binary natively, installs it to
+`~/.local/bin/jotxt`, runs the first-run setup wizard, and starts JOTXT. It
+never uses `sudo`. Running `scripts/install.sh` from a source checkout can
+additionally use Docker Compose when Docker is available.
+
+```bash
+sh install.sh                           # release binary + first-run wizard
+sh install.sh --native                  # force native release install
+sh install.sh --native --no-start
+sh install.sh --data-dir /srv/jotxt --port 9090
 ```
 
 | Flag | Meaning |
 | --- | --- |
-| `--docker` | Build and start with Docker Compose (requires the source checkout). |
-| `--native` | Build/download and run the binary directly. |
+| `--native` | Download and run a release binary directly (the default for a downloaded script). |
+| `--docker` | Build and start with Docker Compose from a source checkout (`scripts/install.sh` only). |
 | `--data-dir DIR` | Data directory. Docker default: `./data`. Native runs seed the first-run wizard with this folder; without the flag the wizard defaults to `Documents/jotxt` (non-interactive fallback: `${XDG_DATA_HOME:-$HOME/.local/share}/jotxt`). |
 | `--port PORT` | Host port or native first-run setup default (default 58680). |
 | `--no-start` | Install/build only. Docker mode runs `compose build`; native mode prints the `init` and `start` commands. |
 
-Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt`. If Go 1.27.5+ is
-present in the checkout, it builds from source. Otherwise it downloads a release
-binary from GitHub (default repository `Kaiyuan/jotxt`):
+Native mode installs to `${JOTXT_BIN_DIR:-$HOME/.local/bin}/jotxt` and downloads
+the release binary from GitHub (default repository `Kaiyuan/jotxt`). Select a
+specific version or fork with environment variables:
 
 ```bash
-./scripts/install.sh --native                      # latest release
-JOTXT_VERSION=v0.0.5 ./scripts/install.sh --native # specific tag
-JOTXT_REPO=owner/jotxt ./scripts/install.sh --native
+curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+JOTXT_VERSION=v0.0.5 sh install.sh          # specific tag
+JOTXT_REPO=owner/jotxt sh install.sh        # fork
 ```
 
 When run in an interactive terminal and `~/jotxt.conf` is missing, the native
@@ -306,10 +342,12 @@ background service.
 
 ### Windows one-key install
 
-Run in PowerShell 5.1+ or PowerShell 7+:
+Download and run the installer script directly from the latest release in
+PowerShell 5.1+ or PowerShell 7+:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 The script downloads the matching Windows release (`jotxt-windows-amd64.exe` or

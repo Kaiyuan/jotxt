@@ -351,9 +351,9 @@
           <p class="eyebrow"><span class="eyebrow__dot"></span> <span data-i18n="deploy.eyebrow">One-key deployment</span></p>
           <h2 data-i18n="deploy.title" style="margin-top:.6rem;font-size:clamp(1.85rem,3.6vw,2.8rem);line-height:1.06;letter-spacing:-.045em">Yours in a few minutes.</h2>
           <p data-i18n="deploy.body" style="max-width:42rem;margin-top:.85rem;font-size:.92rem;line-height:1.7;color:var(--muted)">
-            The installer picks Docker Compose when it is available and falls back to a native
-            build. Prebuilt binaries cover Linux x86_64/aarch64, macOS Intel/Apple Silicon, and
-            Windows x64/ARM64, with install.sh and install.ps1 one-key installers.
+            Download and run the one-key installer script for Linux, macOS, or Windows — it
+            fetches the matching release binary and starts the first-run setup wizard. Docker
+            users can pull the prebuilt multi-arch image directly; no repository clone is required.
           </p>
           <ul class="check-list">
             <li>
@@ -390,14 +390,12 @@
             </div>
             <button class="terminal__copy" type="button" data-copy-code data-i18n="terminal.copy">Copy</button>
           </div>
-          <pre><code data-code-panel="install">git clone https://github.com/Kaiyuan/jotxt.git
-cd jotxt
-./scripts/install.sh</code><code data-code-panel="docker" hidden>docker run -d --name jotxt --restart unless-stopped \
+          <pre><code data-code-panel="install">curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+sh install.sh</code><code data-code-panel="docker" hidden>docker run -d --name jotxt --restart unless-stopped \
   -p 58680:58680 \
   -v "$PWD/data:/data" \
-  kaiyuan/jotxt:latest</code><code data-code-panel="windows" hidden>git clone https://github.com/Kaiyuan/jotxt.git
-cd jotxt
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1</code></pre>
+  kaiyuan/jotxt:latest</code><code data-code-panel="windows" hidden>Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1</code></pre>
           <div class="terminal__foot" data-i18n-html="terminal.foot">Default port <code>58680</code> · back up the whole <code>./data</code> folder</div>
         </div>
       </div>

@@ -47,6 +47,7 @@ JOTXT 0.0.5 adds persistent note tabs with responsive side-by-side split panes, 
 ### Documentation and packaging
 
 - Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.5`. The companion browser extension remains at version `0.0.3`.
+- Deployment guides and the project site now show direct release download links for `install.sh` and `install.ps1` instead of instructing users to clone the repository.
 
 ## 0.0.4 — 2026-12-15
 

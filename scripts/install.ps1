@@ -10,10 +10,11 @@ setup wizard when ~/jotxt.conf is missing, and starts JOTXT minimized to the
 system tray. No console window stays open.
 
 .EXAMPLE
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/releases/latest/download/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 .EXAMPLE
-.\scripts\install.ps1 -Version v0.0.5 -NoStart
+.\install.ps1 -Version v0.0.5 -NoStart
 #>
 [CmdletBinding()]
 param(

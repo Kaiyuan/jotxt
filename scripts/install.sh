@@ -2,9 +2,11 @@
 #
 # JOTXT one-key installer for Linux and macOS.
 #
-#   ./scripts/install.sh            # Docker Compose when available, else native
-#   ./scripts/install.sh --native   # build/download and run the binary
-#   ./scripts/install.sh --docker   # docker compose up -d --build
+# Download and run without cloning the repository:
+#   curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
+#   sh install.sh                   # download release binary and run first-run setup
+#   sh install.sh --native          # force native install
+#   sh install.sh --docker          # docker compose up -d --build (source checkout only)
 #
 # POSIX sh; no sudo is used.
 
@@ -23,7 +25,7 @@ usage() {
   cat <<'EOF'
 JOTXT installer for Linux and macOS.
 
-Usage: scripts/install.sh [options]
+Usage: install.sh [options]
 
 Options:
   --docker              Use Docker Compose (requires a source checkout).
@@ -46,7 +48,7 @@ Environment:
                           Use ./dist to keep the binary in the checkout.
 
 Supported platforms: Linux x86_64/aarch64 and macOS Intel/Apple Silicon.
-Windows uses scripts/install.ps1 (PowerShell) instead.
+Windows uses install.ps1 (PowerShell) instead.
 
 Native first run asks for the interface language, data folder, and port, then
 saves ~/jotxt.conf (set JOTXT_CONFIG to use another path). --data-dir and
