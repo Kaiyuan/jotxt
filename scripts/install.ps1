@@ -13,7 +13,7 @@ system tray. No console window stays open.
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 
 .EXAMPLE
-.\scripts\install.ps1 -Version v0.0.4 -NoStart
+.\scripts\install.ps1 -Version v0.0.5 -NoStart
 #>
 [CmdletBinding()]
 param(

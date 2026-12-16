@@ -4,7 +4,11 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
-## Unreleased
+## 0.0.5 — 2026-12-16
+
+### Release summary
+
+JOTXT 0.0.5 adds persistent note tabs with responsive side-by-side split panes, local file insertion with a per-note attachments list and quick preview, a complete first-run setup and service launcher experience with Windows tray integration, and an upgraded Go 1.27.5 toolchain with the latest security fixes. It also strengthens `/media/` serving so uploaded HTML, SVG, scripts, and unknown files are always downloaded as opaque files instead of running on the JOTXT origin.
 
 ### Toolchain and security
 
@@ -39,6 +43,10 @@ when a release spans the two repositories.
 - Completing the setup wizard on Windows creates a `JOTXT.url` desktop shortcut pointing at the local port. Terminal launches attach to the existing console; double-click launches open the browser setup wizard instead.
 - Added `scripts/install.ps1` for one-key Windows installation: downloads the matching amd64/arm64 release (with mirror fallback), installs to `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds it to the user PATH, runs first-run setup when needed, and starts JOTXT in the tray. Updated `scripts/install.sh` to seed the wizard defaults and use `~/jotxt.conf`.
 - Updated the release workflow and `make cross` to build Windows amd64/arm64 binaries and attach `install.ps1`. Updated the README, deployment guide, and five-language project site.
+
+### Documentation and packaging
+
+- Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.5`. The companion browser extension remains at version `0.0.3`.
 
 ## 0.0.4 — 2026-12-15
 
