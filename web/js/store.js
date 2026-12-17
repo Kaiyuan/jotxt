@@ -29,7 +29,7 @@ function normalizeBlock(block, index = 0) {
 }
 
 const PREFS_KEY = "jotxt.preferences";
-const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale", "expandedFolders", "dailyPageId"];
+const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale", "expandedFolders", "dailyPageId", "maxPanes"];
 let preferencesSynced = false;
 let suppressPreferenceSave = false;
 let preferenceSaveQueue = Promise.resolve();
@@ -104,6 +104,7 @@ export const state = reactive({
     locale: prefs.locale || detectLocale(),
     expandedFolders: Array.isArray(prefs.expandedFolders) ? prefs.expandedFolders.filter((key) => typeof key === "string") : [],
     dailyPageId: typeof prefs.dailyPageId === "string" ? prefs.dailyPageId : "",
+    maxPanes: [1, 2, 3, 4].includes(Number(prefs.maxPanes)) ? Number(prefs.maxPanes) : 2,
   },
   online: navigator.onLine,
   toast: null,
@@ -206,6 +207,7 @@ function preferencePayload() {
     locale: state.preferences.locale,
     expandedFolders: Array.isArray(state.preferences.expandedFolders) ? [...state.preferences.expandedFolders] : [],
     dailyPageId: String(state.preferences.dailyPageId || ""),
+    maxPanes: [1, 2, 3, 4].includes(Number(state.preferences.maxPanes)) ? Number(state.preferences.maxPanes) : 2,
   };
 }
 
@@ -260,6 +262,11 @@ function applyRemotePreferences(prefs) {
       }
       if (key === "dailyPageId") {
         if (typeof prefs.dailyPageId === "string") state.preferences.dailyPageId = prefs.dailyPageId;
+        continue;
+      }
+      if (key === "maxPanes") {
+        const panes = Number(prefs.maxPanes);
+        if ([1, 2, 3, 4].includes(panes)) state.preferences.maxPanes = panes;
         continue;
       }
       if (allowed[key] && allowed[key].includes(prefs[key])) {

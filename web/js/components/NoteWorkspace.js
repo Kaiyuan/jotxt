@@ -15,13 +15,25 @@ export default {
     let mediaQuery = null;
 
     const tabs = computed(() => state.tabs);
-    const isSplit = computed(() => wide.value && tabs.value.length > 1);
+    const maxPanes = computed(() => ([1, 2, 3, 4].includes(Number(state.preferences.maxPanes)) ? Number(state.preferences.maxPanes) : 2));
+    const isSplit = computed(() => wide.value && maxPanes.value > 1 && tabs.value.length > 1);
     const activeTab = computed(() => tabs.value.find((tab) => tab.id === state.activeTabId) || null);
     const visibleTabs = computed(() => {
-      if (isSplit.value) return tabs.value;
-      const active = activeTab.value;
-      return active ? [active] : tabs.value.slice(0, 1);
+      if (!isSplit.value) {
+        const active = activeTab.value;
+        return active ? [active] : tabs.value.slice(0, 1);
+      }
+      return paneWindow(tabs.value, state.activeTabId, maxPanes.value);
     });
+
+    function paneWindow(list, activeId, limit) {
+      if (list.length <= limit) return list;
+      let index = list.findIndex((tab) => tab.id === activeId);
+      if (index < 0) index = 0;
+      let start = index - Math.floor((limit - 1) / 2);
+      start = Math.max(0, Math.min(start, list.length - limit));
+      return list.slice(start, start + limit);
+    }
 
     function syncWidth(event) {
       if (typeof event?.matches === "boolean") wide.value = event.matches;

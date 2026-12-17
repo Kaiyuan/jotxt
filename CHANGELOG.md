@@ -27,6 +27,7 @@ JOTXT 0.0.5 adds persistent note tabs with responsive side-by-side split panes, 
 
 - Notes now open in persistent **note tabs** so several notes can stay open at once. Opening another note adds a tab; clicking a tab or pane switches the URL, top bar, and active editor. Tabs can be closed from the tab strip or pane header, closed tabs select their neighbor, and the open tab list is restored after a reload per account.
 - On wide browsers (≥1180px), open notes are shown side by side in a responsive multi-column pane grid with independent scrolling, headers, save indicators, and close buttons. Narrower browsers keep the tab strip and show the active note in a single pane.
+- The multi-column view has a **Maximum notes side by side** setting (1–4 panes, default 2). The active note is always included, the visible pane window shifts to keep it in view when it changes, and choosing 1 keeps a single-pane layout even on wide screens.
 - Each tab has its own editor session: blocks, title autosave, undo/redo history, dirty state, and realtime refresh are independent, and switching tabs or leaving the workspace flushes pending edits without overwriting other open notes.
 
 ### First-run setup and launcher

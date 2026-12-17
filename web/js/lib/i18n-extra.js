@@ -1,5 +1,7 @@
 export const EXTRA = {
   en: {
+    "settings.maxPanes": "Maximum notes side by side",
+    "settings.maxPanesDesc": "On wide screens, show at most this many open notes at once. Choose 1 for a single pane.",
     "tabs.aria": "Open notes",
     "tabs.close": "Close tab",
     "tabs.new": "New note tab",
@@ -478,6 +480,8 @@ export const EXTRA = {
     "settings.files.layout": "File layout",
   },
   "zh-CN": {
+    "settings.maxPanes": "多列最多显示笔记数",
+    "settings.maxPanesDesc": "在宽屏上最多并排显示这么多已打开的笔记。选择 1 可始终只显示一篇。",
     "tabs.aria": "已打开的笔记",
     "tabs.close": "关闭标签页",
     "tabs.new": "新建笔记标签页",
@@ -956,6 +960,8 @@ export const EXTRA = {
     "settings.files.layout": "文件布局",
   },
   "zh-TW": {
+    "settings.maxPanes": "多欄最多顯示筆記數",
+    "settings.maxPanesDesc": "在寬螢幕上最多並排顯示這麼多已開啟的筆記。選擇 1 可始終只顯示一篇。",
     "tabs.aria": "已開啟的筆記",
     "tabs.close": "關閉分頁",
     "tabs.new": "新增筆記分頁",
@@ -1434,6 +1440,8 @@ export const EXTRA = {
     "settings.files.layout": "檔案版面",
   },
   ja: {
+    "settings.maxPanes": "並列表示するノートの最大数",
+    "settings.maxPanesDesc": "広い画面で、開いているノートを最大何件まで並べて表示するかを選びます。1 を選ぶと常に 1 件だけ表示します。",
     "tabs.aria": "開いているノート",
     "tabs.close": "タブを閉じる",
     "tabs.new": "新しいノートタブ",
@@ -1912,6 +1920,8 @@ export const EXTRA = {
     "settings.files.layout": "ファイル表示",
   },
   ko: {
+    "settings.maxPanes": "나란히 표시할 최대 노트 수",
+    "settings.maxPanesDesc": "넓은 화면에서 열린 노트를 최대 몇 개까지 나란히 표시할지 선택합니다. 1을 선택하면 항상 하나만 표시합니다.",
     "tabs.aria": "열린 노트",
     "tabs.close": "탭 닫기",
     "tabs.new": "새 노트 탭",

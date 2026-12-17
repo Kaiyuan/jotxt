@@ -211,6 +211,22 @@ export default {
             <div class="settings-group__title">{{ t('settings.layout') }}</div>
             <div class="setting-row">
               <div class="setting-row__copy">
+                <div class="setting-row__title">{{ t('settings.maxPanes') }}</div>
+                <div class="setting-row__desc">{{ t('settings.maxPanesDesc') }}</div>
+              </div>
+              <div class="segmented" role="group" :aria-label="t('settings.maxPanes')">
+                <button
+                  v-for="count in 4"
+                  :key="count"
+                  type="button"
+                  :class="{ 'is-active': prefs.maxPanes === count }"
+                  :aria-pressed="prefs.maxPanes === count"
+                  @click="set('maxPanes', count)"
+                >{{ count }}</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-row__copy">
                 <div class="setting-row__title">{{ t('settings.hideSidebar') }}</div>
                 <div class="setting-row__desc">{{ t('settings.hideSidebarDesc') }}</div>
               </div>

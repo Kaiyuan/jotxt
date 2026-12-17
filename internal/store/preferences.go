@@ -20,6 +20,7 @@ type Preferences struct {
 	Locale           string   `json:"locale"`
 	ExpandedFolders  []string `json:"expandedFolders"`
 	DailyPageID      string   `json:"dailyPageId"`
+	MaxPanes         int      `json:"maxPanes"`
 }
 
 func DefaultPreferences() Preferences {
@@ -29,6 +30,7 @@ func DefaultPreferences() Preferences {
 		Density:         "comfortable",
 		Text:            "default",
 		ExpandedFolders: []string{},
+		MaxPanes:        2,
 	}
 }
 
@@ -77,6 +79,9 @@ func (p *Preferences) Normalize() {
 	p.DailyPageID = strings.TrimSpace(p.DailyPageID)
 	if len(p.DailyPageID) > 80 {
 		p.DailyPageID = ""
+	}
+	if p.MaxPanes < 1 || p.MaxPanes > 4 {
+		p.MaxPanes = 2
 	}
 }
 
