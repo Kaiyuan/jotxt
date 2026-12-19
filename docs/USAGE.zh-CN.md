@@ -85,7 +85,7 @@ JOTXT Web Clipper 是面向 Chrome、Edge（以及同类 Chromium 浏览器）�
 
 1. 克隆或下载 [`Kaiyuan/jotxt-extension`](https://github.com/Kaiyuan/jotxt-extension)。
 2. Chrome / Edge：打开 `chrome://extensions`（或 `edge://extensions`），开启 **开发者模式 / Developer mode**，点击 **加载已解压的扩展程序 / Load unpacked**，选择 `jotxt-extension/` 文件夹。
-3. Firefox：打开 `about:debugging#/runtime/this-firefox`，点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。临时附加组件会在 Firefox 重启后移除；在扩展仓库运行 `tools/sign-extension.sh --zip-only` 可生成 `dist/jotxt-extension-0.0.3-firefox.zip` 用于 Firefox Add-ons 签名。
+3. Firefox：打开 `about:debugging#/runtime/this-firefox`，点击 **临时载入附加组件 / Load Temporary Add-on**，选择 `jotxt-extension/` 文件夹中的 `manifest.json`。临时附加组件会在 Firefox 重启后移除；在扩展仓库运行 `tools/sign-extension.sh --zip-only` 可生成 `dist/jotxt-extension-0.0.4-firefox.zip` 用于 Firefox Add-ons 签名。
 
 ### 在 JOTXT 中创建 API 密钥
 

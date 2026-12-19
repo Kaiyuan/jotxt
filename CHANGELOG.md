@@ -4,6 +4,18 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
+## Companion extension 0.0.4 — 2026-12-19
+
+### Appearance
+
+- Added selectable **Warm**, **Cool**, and **Gray** color palettes to JOTXT Web Clipper settings. The choice applies to both the popup and settings pages, follows the browser's light/dark preference, and is stored locally. Existing installs default to Warm.
+- Localized the palette labels and hints in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean.
+
+### Compatibility
+
+- Added an explicit extension-pages content security policy so Firefox can reach HTTP JOTXT servers on local and LAN addresses without upgrading requests to HTTPS.
+- Updated the extension documentation and packaging scripts for the new palette stylesheet and version `0.0.4`.
+
 ## 0.0.5 — 2026-12-16
 
 ### Release summary

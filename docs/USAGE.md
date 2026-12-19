@@ -142,7 +142,7 @@ For development installs (optional):
    **Load Temporary Add-on**, and select `manifest.json` in the
    `jotxt-extension/` folder. Temporary add-ons stay until Firefox restarts;
    run `tools/sign-extension.sh --zip-only` to build
-   `dist/jotxt-extension-0.0.3-firefox.zip` for Firefox Add-ons signing.
+   `dist/jotxt-extension-0.0.4-firefox.zip` for Firefox Add-ons signing.
 
 ### Create an API key in JOTXT
 
