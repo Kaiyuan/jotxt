@@ -166,6 +166,7 @@ Extension options*).
 | **Service URL** | Base URL of your JOTXT server, e.g. `https://notes.example.com` or `http://localhost:58680`. A trailing slash is removed automatically. |
 | **Username (optional)** | A local display label only; it is never sent to the server. |
 | **API key** | The key from **Settings → API**. It is sent as `Authorization: Bearer <key>`. |
+| **Color palette** | Warm (paper and sand), Cool (slate and mist), or Gray (graphite and ash). Applies to the popup and settings pages and follows the browser's light/dark mode. |
 | **Language** | English, Simplified Chinese, Traditional Chinese, Japanese, or Korean. Stored locally. |
 
 Choose **Save settings**, then **Test connection**. This calls

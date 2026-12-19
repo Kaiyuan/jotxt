@@ -106,6 +106,7 @@ JOTXT Web Clipper 是面向 Chrome、Edge（以及同类 Chromium 浏览器）�
 | **Service URL** | JOTXT 服务地址，例如 `https://notes.example.com` 或 `http://localhost:58680`，末尾斜杠会自动去掉。 |
 | **Username (optional)** | 仅作为本地显示标签，不会发送到服务器。 |
 | **API key** | 在 **Settings → API** 创建的密钥，以 `Authorization: Bearer <key>` 发送。 |
+| **Color palette** | 暖色（纸张与沙色）、冷色（石板灰与雾蓝）或灰度（石墨与灰烬色）。应用于扩展弹窗和设置页，并跟随浏览器的浅色/深色模式。 |
 | **Language** | English / 简体中文 / 繁體中文 / 日本語 / 한국어，保存在本地。 |
 
 点击 **Save settings** 保存，再点 **Test connection**，它会请求 `GET /api/extension/v1/me` 验证地址和密钥。
