@@ -16,6 +16,7 @@ import { navigate } from "../lib/router.js";
 import { formatBytes, formatLongDate, formatRelative, countWords, plural } from "../lib/format.js";
 import { filterCommands, MARKDOWN_PREFIXES, EMOJI_CHOICES, BLOCK_LABEL_KEYS } from "../lib/blocks.js";
 import { splitMarkdownAtCaret, TABLE_SKELETON } from "../lib/markdown.js";
+import { applyInlineFormat } from "../lib/inline-format.js";
 import { parseClipboardBlocks } from "../lib/paste.js";
 import { createCrossSelection } from "../lib/cross-selection.js";
 import { t } from "../lib/i18n.js";
@@ -24,6 +25,7 @@ import {
   ui,
   quickJot,
   openQuickJot,
+  setPreference,
   toast,
 } from "../store.js";
 import {
@@ -79,6 +81,8 @@ export default {
 
     const page = computed(() => session.page);
     const blocks = computed(() => session.blocks);
+    const editorMode = computed(() => (state.preferences.editorMode === "plain" ? "plain" : "rich"));
+    const plainText = computed(() => editorMode.value === "plain");
     const wordCount = computed(() => countWords(session.blocks.map((b) => b.text)));
     const showSkeleton = computed(() => session.loading && !session.page);
     const missing = computed(() => !session.loading && !session.page && Boolean(session.error));
@@ -128,6 +132,19 @@ export default {
     );
     const filteredCommands = computed(() => filterCommands(slash.query));
     const turnIntoCommands = computed(() => filterCommands(""));
+    const targetIndex = computed(() => {
+      const index = activeBlockIndex.value;
+      return index >= 0 && index < blocks.value.length ? index : 0;
+    });
+    const activeBlock = computed(() => blocks.value[targetIndex.value] || null);
+    const activeBlockType = computed(() => activeBlock.value?.type || "text");
+    const formatSelectValue = computed(() => (
+      turnIntoCommands.value.some((cmd) => cmd.type === activeBlockType.value) ? activeBlockType.value : ""
+    ));
+    const inlineDisabled = computed(() => (
+      !activeBlock.value ||
+      !["text", "heading1", "heading2", "heading3", "bullet", "numbered", "todo", "quote", "callout"].includes(activeBlockType.value)
+    ));
 
     function ordinalFor(index) {
       let n = 1;
@@ -249,6 +266,79 @@ export default {
       onTitleInput();
     }
 
+    /* ---------------------------------------------------------------- formatting */
+    function currentBlockInput() {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount) {
+        const node = sel.anchorNode;
+        const element = node && node.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+        const el = element?.closest?.(".block-input");
+        if (el && editorRoot.value?.contains(el)) return el;
+      }
+      const block = blocks.value[targetIndex.value];
+      if (!block) return null;
+      return editorRoot.value?.querySelector(`[data-block-id="${block.id}"] .block-input`) || null;
+    }
+
+    function setEditorMode(mode) {
+      const next = mode === "plain" ? "plain" : "rich";
+      setPreference("editorMode", next);
+      nextTick(() => {
+        const block = blocks.value[targetIndex.value];
+        if (block && editorRoot.value) focusBlock(block.id, "end");
+      });
+    }
+
+    function applyBlockStyle(type) {
+      const index = targetIndex.value;
+      const block = blocks.value[index];
+      if (!block || !type || block.type === type) return;
+      activeBlockIndex.value = index;
+      session.setBlockType(index, type);
+      if (type === "table" && !block.text.trim()) {
+        session.updateBlockText(index, TABLE_SKELETON);
+      }
+      if (type === "divider") {
+        const id = session.addBlock(index + 1, { type: "text" });
+        focusBlock(id, "start");
+        return;
+      }
+      focusBlock(block.id, "end");
+    }
+
+    function formatInline(format) {
+      const el = currentBlockInput();
+      const row = el?.closest?.(".block-row");
+      const index = row
+        ? blocks.value.findIndex((block) => block.id === row.dataset.blockId)
+        : targetIndex.value;
+      const block = blocks.value[index];
+      if (!el || !block) return;
+      if (!["text", "heading1", "heading2", "heading3", "bullet", "numbered", "todo", "quote", "callout"].includes(block.type)) {
+        return;
+      }
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) {
+        activeBlockIndex.value = index;
+        el.focus({ preventScroll: true });
+        setCaret(el, "end");
+      }
+      let href = "";
+      if (format === "link") {
+        href = window.prompt(t("editor.linkPrompt"), "https://") || "";
+        if (!href) return;
+      }
+      const labelKey = format === "link" ? "editor.linkText" : `editor.${format}`;
+      const ok = applyInlineFormat(el, format, {
+        plain: plainText.value,
+        href,
+        label: t(labelKey),
+      });
+      if (!ok) return;
+      el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "format" }));
+      el.focus({ preventScroll: true });
+    }
+
     /* ---------------------------------------------------------------- blocks */
     function onBlockInput(index, payload) {
       const text = payload.text;
@@ -355,7 +445,7 @@ export default {
       if (slash.open && slash.blockIndex === index) {
         if (handleSlashKey(event)) return;
       }
-      if (applyMarkdownShortcut(event, el, index)) return;
+      if (!plainText.value && applyMarkdownShortcut(event, el, index)) return;
 
       const block = session.blocks[index];
       if (!block) return;
@@ -411,6 +501,25 @@ export default {
       }
     }
 
+    function splitPlainAtCaret(el) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return { before: "", after: "" };
+      const range = sel.getRangeAt(0);
+      if (!range.collapsed) range.deleteContents();
+      const start = range.startContainer;
+      const startOffset = range.startOffset;
+      const beforeRange = document.createRange();
+      beforeRange.selectNodeContents(el);
+      beforeRange.setEnd(start, startOffset);
+      const afterRange = document.createRange();
+      afterRange.selectNodeContents(el);
+      afterRange.setStart(start, startOffset);
+      return {
+        before: beforeRange.cloneContents().textContent || "",
+        after: afterRange.cloneContents().textContent || "",
+      };
+    }
+
     function insertAfterCaret(index, el) {
       const block = session.blocks[index];
       const isEmptyList = !block.text.trim() && ["bullet", "numbered", "todo", "quote"].includes(block.type);
@@ -419,7 +528,11 @@ export default {
         focusBlock(block.id, "start");
         return;
       }
-      const { before, after } = block.type === "code" ? splitAtCaret(el) : splitMarkdownAtCaret(el);
+      const { before, after } = block.type === "code"
+        ? splitAtCaret(el)
+        : plainText.value
+          ? splitPlainAtCaret(el)
+          : splitMarkdownAtCaret(el);
       if (before !== block.text) session.updateBlockText(index, before);
       let nextType = "text";
       if (["bullet", "numbered", "todo"].includes(block.type)) nextType = block.type;
@@ -835,6 +948,8 @@ export default {
       page,
       blocks,
       wordCount,
+      editorMode,
+      plainText,
       showSkeleton,
       missing,
       headings,
@@ -858,6 +973,10 @@ export default {
       coverPicker,
       filteredCommands,
       turnIntoCommands,
+      activeBlock,
+      activeBlockType,
+      formatSelectValue,
+      inlineDisabled,
       COVERS,
       pageImages,
       EMOJI_CHOICES,
@@ -875,6 +994,9 @@ export default {
       onTitleInput,
       onTitleKeydown,
       onTitlePaste,
+      setEditorMode,
+      applyBlockStyle,
+      formatInline,
       onBlockInput,
       onBlockKeydown,
       handleSlashKey,
@@ -917,7 +1039,7 @@ export default {
     };
   },
   template: `
-<div class="editor" ref="editorRoot" v-if="page && !showSkeleton">
+<div class="editor" :class="{ 'is-plain': plainText }" ref="editorRoot" v-if="page && !showSkeleton">
   <div class="cover" v-if="page.cover">
     <img :src="page.cover" alt="">
     <div class="cover__actions">
@@ -1003,6 +1125,64 @@ export default {
         </button>
       </div>
 
+      <div class="format-bar" :class="{ 'is-plain': plainText }" role="toolbar" :aria-label="t('editor.formatting')">
+        <div class="format-bar__group">
+          <AppIcon class="format-bar__lead-icon" name="edit-3" :size="13" />
+          <select
+            class="format-select"
+            :value="formatSelectValue"
+            :disabled="!formatSelectValue"
+            :aria-label="t('editor.blockStyle')"
+            :title="t('editor.blockStyle')"
+            @change="applyBlockStyle($event.target.value)"
+          >
+            <option v-if="!formatSelectValue" value="" disabled>{{ t('editor.blockStyle') }}</option>
+            <option v-for="cmd in turnIntoCommands" :key="cmd.type" :value="cmd.type">{{ cmd.name }}</option>
+          </select>
+        </div>
+        <span class="format-bar__sep" aria-hidden="true"></span>
+        <div class="format-bar__group" role="group" :aria-label="t('editor.formatting')">
+          <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.bold')" :title="t('editor.bold') + ' (⌘B)'" @mousedown.prevent @click="formatInline('bold')">
+            <AppIcon name="bold" :size="14" />
+          </button>
+          <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.italic')" :title="t('editor.italic') + ' (⌘I)'" @mousedown.prevent @click="formatInline('italic')">
+            <AppIcon name="italic" :size="14" />
+          </button>
+          <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.strike')" :title="t('editor.strike') + ' (⇧⌘X)'" @mousedown.prevent @click="formatInline('strike')">
+            <AppIcon name="strikethrough" :size="14" />
+          </button>
+          <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.inlineCode')" :title="t('editor.inlineCode') + ' (⌘E)'" @mousedown.prevent @click="formatInline('code')">
+            <AppIcon name="code" :size="14" />
+          </button>
+          <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.link')" :title="t('editor.link') + ' (⌘K)'" @mousedown.prevent @click="formatInline('link')">
+            <AppIcon name="link" :size="14" />
+          </button>
+        </div>
+        <span class="format-bar__sep" aria-hidden="true"></span>
+        <div class="format-modes" role="group" :aria-label="t('editor.editMode')">
+          <button
+            class="format-mode"
+            :class="{ 'is-active': !plainText }"
+            type="button"
+            :aria-pressed="!plainText"
+            :title="t('editor.richText')"
+            @click="setEditorMode('rich')"
+          >
+            <AppIcon name="edit-3" :size="12" /> {{ t('editor.richText') }}
+          </button>
+          <button
+            class="format-mode"
+            :class="{ 'is-active': plainText }"
+            type="button"
+            :aria-pressed="plainText"
+            :title="t('editor.plainModeHint')"
+            @click="setEditorMode('plain')"
+          >
+            <AppIcon name="text" :size="12" /> {{ t('editor.plainText') }}
+          </button>
+        </div>
+      </div>
+
       <div ref="blockListEl" class="block-list" :data-block-count="blocks.length" @focusin="rememberBlockFocus">
         <BlockRow
           v-for="(block, index) in blocks"
@@ -1011,6 +1191,7 @@ export default {
           :index="index"
           :ordinal="ordinalFor(index)"
           :menu-open="blockMenu.open && blockMenu.index === index"
+          :plain-text="plainText"
           :is-dragging="dragIndex === index"
           :is-drop-target="dragOver === index && dragIndex !== null && dragIndex !== index"
           @input="onBlockInput(index, $event)"

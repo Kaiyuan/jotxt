@@ -2,9 +2,10 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import AppIcon from "./Icon.js";
 import WebClip from "./WebClip.js";
 import { placeholderFor } from "../lib/blocks.js";
-import { renderInline, htmlToMarkdown, matchInlineMarkdownAtEnd, renderMarkdownTable, safeLink } from "../lib/markdown.js";
+import { renderInline, htmlToMarkdown, matchInlineMarkdownAtEnd, renderMarkdownTable } from "../lib/markdown.js";
 import { CODE_LANGUAGES, highlightCode } from "../lib/highlight.js";
 import { getCaretOffset, insertTextAtCaret, setCaretOffset } from "../lib/caret.js";
+import { applyInlineFormat } from "../lib/inline-format.js";
 import { copyText } from "../lib/clipboard.js";
 import { t } from "../lib/i18n.js";
 import { toast } from "../store.js";
@@ -17,6 +18,7 @@ export default {
     index: { type: Number, required: true },
     ordinal: { type: Number, default: 1 },
     menuOpen: { type: Boolean, default: false },
+    plainText: { type: Boolean, default: false },
     isDragging: { type: Boolean, default: false },
     isDropTarget: { type: Boolean, default: false },
   },
@@ -73,6 +75,7 @@ export default {
 
     const rowClass = computed(() => ({
       [`block-row--${props.block.type}`]: true,
+      "is-plain-text": props.plainText,
       "is-checked": isChecked.value,
       "is-menu-open": props.menuOpen,
       "is-dragging": props.isDragging,
@@ -89,6 +92,10 @@ export default {
         const html = highlightCode(value, language.value);
         if (el.innerHTML !== html) el.innerHTML = html;
         if (active) setCaretOffset(el, Math.min(offset, value.length));
+        return;
+      }
+      if (props.plainText) {
+        if (el.textContent !== value) el.textContent = value;
         return;
       }
       const html = renderEditableInline(value);
@@ -186,7 +193,7 @@ export default {
         }
         // The editor owns the caret while focused. Only re-render when the
         // stored text diverges, which happens on undo, redo, or a remote save.
-        if (props.block.type === "code") {
+        if (props.block.type === "code" || props.plainText) {
           const expected = String(value || "").replace(/\n$/, "");
           if (readText() !== expected) applyText();
         }
@@ -214,6 +221,14 @@ export default {
       }
     );
 
+    watch(
+      () => props.plainText,
+      async () => {
+        await nextTick();
+        applyText();
+      }
+    );
+
     watch(calloutTitle, (value) => {
       if (titleEl.value && document.activeElement !== titleEl.value) titleEl.value.textContent = value;
     });
@@ -222,11 +237,14 @@ export default {
       if (props.block.type === "code") {
         return (inputEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
       }
+      if (props.plainText) {
+        return (inputEl.value?.innerText || "").replace(/\u00a0/g, " ").replace(/\n$/, "");
+      }
       return htmlToMarkdown(inputEl.value);
     }
 
     function onInput(event) {
-      if (props.block.type !== "code" && !event?.isComposing) autoFormatInline();
+      if (!props.plainText && props.block.type !== "code" && !event?.isComposing) autoFormatInline();
       const text = readText();
       emit("update", text);
       emit("input", { text, el: inputEl.value });
@@ -261,8 +279,18 @@ export default {
 
     function onKeydown(event) {
       if (applyInlineCommand(event)) return;
-      if (maybeInlineRule(event)) return;
+      if (!props.plainText && maybeInlineRule(event)) return;
       emit("keydown", event, inputEl.value);
+    }
+
+    function runInlineFormat(format, href = "") {
+      const ok = applyInlineFormat(inputEl.value, format, {
+        plain: props.plainText,
+        href,
+        label: t(`editor.${format === "link" ? "linkText" : format}`),
+      });
+      if (ok) onInput();
+      return ok;
     }
 
     function applyInlineCommand(event) {
@@ -271,53 +299,31 @@ export default {
       const key = String(event.key || "").toLowerCase();
       if (key === "b") {
         event.preventDefault();
-        wrapSelection("strong");
+        runInlineFormat("bold");
         return true;
       }
       if (key === "i") {
         event.preventDefault();
-        wrapSelection("em");
+        runInlineFormat("italic");
         return true;
       }
       if (key === "x" && event.shiftKey) {
         event.preventDefault();
-        wrapSelection("del");
+        runInlineFormat("strike");
         return true;
       }
       if (key === "e") {
         event.preventDefault();
-        wrapSelection("code");
+        runInlineFormat("code");
         return true;
       }
       if (key === "k") {
         event.preventDefault();
         const url = window.prompt(t("editor.linkPrompt"), "https://");
-        if (url) wrapSelection("a", url);
+        if (url) runInlineFormat("link", url);
         return true;
       }
       return false;
-    }
-
-    function wrapSelection(tagName, href = "") {
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0) return;
-      const range = sel.getRangeAt(0);
-      if (range.collapsed) return;
-      const wrapper = document.createElement(tagName);
-      if (tagName === "a") {
-        const safe = safeLink(href);
-        if (!safe) return;
-        wrapper.setAttribute("href", safe);
-      }
-      const fragment = range.extractContents();
-      wrapper.appendChild(fragment);
-      range.insertNode(wrapper);
-      const after = document.createRange();
-      after.setStartAfter(wrapper);
-      after.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(after);
-      onInput();
     }
 
     function replaceInlinePattern(node, offset, pattern) {
@@ -386,7 +392,7 @@ export default {
     }
 
     function autoFormatInline() {
-      if (props.block.type === "code") return;
+      if (props.block.type === "code" || props.plainText) return;
       const el = inputEl.value;
       if (!el) return;
       const found = patternAtCaret(el);
@@ -458,7 +464,7 @@ export default {
       const html = (event.clipboardData?.getData("text/html") || "").slice(0, 2_000_000);
       const text = (event.clipboardData?.getData("text/plain") || "").replace(/\r/g, "");
       if (!text && !html) return;
-      if (props.block.type === "code") {
+      if (props.block.type === "code" || props.plainText) {
         if (text) {
           insertTextAtCaret(text);
           onInput();

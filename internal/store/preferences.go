@@ -15,6 +15,7 @@ type Preferences struct {
 	Tone             string   `json:"tone"`
 	Density          string   `json:"density"`
 	Text             string   `json:"text"`
+	EditorMode       string   `json:"editorMode"`
 	ReduceMotion     bool     `json:"reduceMotion"`
 	SidebarCollapsed bool     `json:"sidebarCollapsed"`
 	Locale           string   `json:"locale"`
@@ -29,6 +30,7 @@ func DefaultPreferences() Preferences {
 		Tone:            "warm",
 		Density:         "comfortable",
 		Text:            "default",
+		EditorMode:      "rich",
 		ExpandedFolders: []string{},
 		MaxPanes:        2,
 	}
@@ -56,6 +58,11 @@ func (p *Preferences) Normalize() {
 	case "default", "large":
 	default:
 		p.Text = "default"
+	}
+	switch p.EditorMode {
+	case "rich", "plain":
+	default:
+		p.EditorMode = "rich"
 	}
 	switch p.Locale {
 	case "", "en", "zh-CN", "zh-TW", "ja", "ko":

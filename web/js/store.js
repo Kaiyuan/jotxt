@@ -29,7 +29,7 @@ function normalizeBlock(block, index = 0) {
 }
 
 const PREFS_KEY = "jotxt.preferences";
-const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "reduceMotion", "sidebarCollapsed", "locale", "expandedFolders", "dailyPageId", "maxPanes"];
+const PREFERENCE_KEYS = ["theme", "tone", "density", "text", "editorMode", "reduceMotion", "sidebarCollapsed", "locale", "expandedFolders", "dailyPageId", "maxPanes"];
 let preferencesSynced = false;
 let suppressPreferenceSave = false;
 let preferenceSaveQueue = Promise.resolve();
@@ -99,6 +99,7 @@ export const state = reactive({
     tone: prefs.tone === "cool" || prefs.tone === "gray" ? prefs.tone : "warm",
     density: prefs.density || "comfortable",
     text: prefs.text || "default",
+    editorMode: prefs.editorMode === "plain" ? "plain" : "rich",
     reduceMotion: prefs.reduceMotion || false,
     sidebarCollapsed: prefs.sidebarCollapsed || false,
     locale: prefs.locale || detectLocale(),
@@ -202,6 +203,7 @@ function preferencePayload() {
     tone: state.preferences.tone,
     density: state.preferences.density,
     text: state.preferences.text,
+    editorMode: state.preferences.editorMode === "plain" ? "plain" : "rich",
     reduceMotion: Boolean(state.preferences.reduceMotion),
     sidebarCollapsed: Boolean(state.preferences.sidebarCollapsed),
     locale: state.preferences.locale,
@@ -243,6 +245,7 @@ function applyRemotePreferences(prefs) {
     tone: ["warm", "cool", "gray"],
     density: ["comfortable", "wide"],
     text: ["default", "large"],
+    editorMode: ["rich", "plain"],
     locale: ["", "en", "zh-CN", "zh-TW", "ja", "ko"],
   };
   suppressPreferenceSave = true;

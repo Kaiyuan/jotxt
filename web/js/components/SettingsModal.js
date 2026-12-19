@@ -200,6 +200,16 @@ export default {
             </div>
             <div class="setting-row">
               <div class="setting-row__copy">
+                <div class="setting-row__title">{{ t('settings.editorMode') }}</div>
+                <div class="setting-row__desc">{{ t('settings.editorModeDesc') }}</div>
+              </div>
+              <div class="segmented" role="group" :aria-label="t('settings.editorMode')">
+                <button type="button" :class="{ 'is-active': prefs.editorMode !== 'plain' }" :aria-pressed="prefs.editorMode !== 'plain'" @click="set('editorMode', 'rich')">{{ t('editor.richText') }}</button>
+                <button type="button" :class="{ 'is-active': prefs.editorMode === 'plain' }" :aria-pressed="prefs.editorMode === 'plain'" @click="set('editorMode', 'plain')">{{ t('editor.plainText') }}</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-row__copy">
                 <div class="setting-row__title">{{ t('settings.reduceMotion') }}</div>
                 <div class="setting-row__desc">{{ t('settings.reduceMotionDesc') }}</div>
               </div>

@@ -28,9 +28,9 @@ and capturing web pages from an iPhone or iPad with a one-tap Shortcut.
   the administrator account.
 - If an administrator has enabled registration or sent an invitation, other
   people sign in or register from the same sign-in screen.
-- Your theme, palette, language, page width, text size, reduced motion, and
-  sidebar state are saved to your account under **Settings**, so other devices
-  pick them up automatically.
+- Your theme, palette, language, page width, text size, editing mode, reduced
+  motion, and sidebar state are saved to your account under **Settings**, so
+  other devices pick them up automatically.
 
 ### Writing notes
 
@@ -38,10 +38,18 @@ Press **New page** (or `⌘N` / `Ctrl+N`) to pick a template or start blank. Wri
 with the block editor: text, headings, to-dos, bulleted and numbered lists,
 quotes, callouts, code, dividers, images, video, web clips, and tables.
 
+- Use the formatting bar above the blocks to change the current block style
+  (text, headings, lists, to-do, quote, callout, code, table, divider) and to
+  apply bold, italic, strikethrough, inline code, or a link to the selection.
 - Type `/` for the slash menu, or use Markdown shortcuts such as `# `, `## `,
   `- `, `1. `, `[] `, `> `, and ```` ``` ```` at the start of a block.
 - Inline Markdown works while typing: `**bold**`, `*italic*`, `~~strike~~`,
   `` `code` ``, and `[links](https://example.com)`.
+- Switch between **Rich text** and **Plain text** from the format bar or
+  **Settings → Appearance**. Plain-text mode shows and edits raw Markdown
+  source without inline rendering or automatic conversion; toolbar and
+  shortcut formatting insert Markdown markers instead. The mode is saved to
+  your account.
 - Code blocks have an **editable language picker**. Choose a preset or type any
   custom language name; presets get live syntax highlighting, and unknown names
   are preserved and rendered as plain text.

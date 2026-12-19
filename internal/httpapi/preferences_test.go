@@ -13,12 +13,12 @@ func TestUserPreferencesHTTPFlow(t *testing.T) {
 		t.Fatalf("initial preferences: %d %v", status, initial)
 	}
 	prefs, _ := initial["preferences"].(map[string]any)
-	if prefs["theme"] != "system" || prefs["tone"] != "warm" || prefs["maxPanes"] != float64(2) {
+	if prefs["theme"] != "system" || prefs["tone"] != "warm" || prefs["editorMode"] != "rich" || prefs["maxPanes"] != float64(2) {
 		t.Fatalf("unexpected defaults: %v", prefs)
 	}
 
 	wanted := map[string]any{
-		"theme": "dark", "tone": "cool", "density": "wide", "text": "large",
+		"theme": "dark", "tone": "cool", "density": "wide", "text": "large", "editorMode": "plain",
 		"reduceMotion": true, "sidebarCollapsed": true, "locale": "ja",
 		"maxPanes": float64(3),
 	}
@@ -89,7 +89,7 @@ func TestUserPreferencesHTTPFlow(t *testing.T) {
 
 	// Unsupported values are normalised rather than stored verbatim.
 	status, normalized := bob.json(http.MethodPut, "/api/me/preferences", map[string]any{
-		"theme": "neon", "tone": "rainbow", "density": "tiny", "text": "huge",
+		"theme": "neon", "tone": "rainbow", "density": "tiny", "text": "huge", "editorMode": "rendered",
 		"reduceMotion": true, "sidebarCollapsed": true, "locale": "xx",
 		"maxPanes": 9,
 	})
@@ -98,7 +98,7 @@ func TestUserPreferencesHTTPFlow(t *testing.T) {
 	}
 	clean, _ := normalized["preferences"].(map[string]any)
 	if clean["theme"] != "system" || clean["tone"] != "warm" || clean["density"] != "comfortable" ||
-		clean["text"] != "default" || clean["locale"] != "" || clean["maxPanes"] != float64(2) {
+		clean["text"] != "default" || clean["editorMode"] != "rich" || clean["locale"] != "" || clean["maxPanes"] != float64(2) {
 		t.Fatalf("invalid preferences were not normalised: %v", clean)
 	}
 	if clean["reduceMotion"] != true || clean["sidebarCollapsed"] != true {

@@ -4,6 +4,15 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
+## Unreleased
+
+### Editor and formatting
+
+- Added a sticky **formatting bar** above the note blocks. It changes the active block style (text, headings, lists, to-do, quote, callout, code, table, divider) and applies bold, italic, strikethrough, inline code, and links to the current selection. Collapsed selections insert a localized placeholder and select it for typing; on narrow screens the bar scrolls horizontally without widening the page.
+- Added a **Plain text** editing mode alongside the default **Rich text** mode. Plain-text blocks show and edit raw Markdown source without inline rendering or automatic Markdown conversion, paste stays plain, and toolbar or shortcut formatting inserts Markdown markers. Switch modes from the format bar or **Settings → Appearance**; the choice is saved to account preferences and synced across devices.
+- Added the `editorMode` preference (`rich` default or `plain`) to the preferences API and normalization, and localized all toolbar, formatting, and editing-mode labels in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean.
+- Updated the README, Markdown usage guides, and five-language project site documentation.
+
 ## Companion extension 0.0.4 — 2026-12-19
 
 ### Appearance
