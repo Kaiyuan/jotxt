@@ -14,7 +14,7 @@ Invoke-WebRequest -UseBasicParsing -Uri https://github.com/Kaiyuan/jotxt/release
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 .EXAMPLE
-.\install.ps1 -Version v0.0.5 -NoStart
+.\install.ps1 -Version v0.0.6 -NoStart
 #>
 [CmdletBinding()]
 param(

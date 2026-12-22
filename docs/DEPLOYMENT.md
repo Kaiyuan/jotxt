@@ -104,7 +104,7 @@ Tagged releases publish a multi-arch image to Docker Hub:
 
 ```bash
 docker pull kaiyuan/jotxt:latest
-docker pull kaiyuan/jotxt:0.0.5
+docker pull kaiyuan/jotxt:0.0.6
 ```
 
 The GitHub Actions workflow `.github/workflows/release.yml` runs on `v*` tags and
@@ -329,7 +329,7 @@ specific version or fork with environment variables:
 
 ```bash
 curl -fsSL https://github.com/Kaiyuan/jotxt/releases/latest/download/install.sh -o install.sh
-JOTXT_VERSION=v0.0.5 sh install.sh          # specific tag
+JOTXT_VERSION=v0.0.6 sh install.sh          # specific tag
 JOTXT_REPO=owner/jotxt sh install.sh        # fork
 ```
 
@@ -354,7 +354,7 @@ The script downloads the matching Windows release (`jotxt-windows-amd64.exe` or
 `jotxt-windows-arm64.exe`, trying the GitHub mirror if direct download fails),
 installs `%LOCALAPPDATA%\Programs\JOTXT\jotxt.exe`, adds that folder to the user
 PATH, runs `init` when `%USERPROFILE%\jotxt.conf` is missing, and runs `start`.
-Options: `-Version v0.0.5` (specific tag), `-InstallDir DIR`, `-NoStart` (install
+Options: `-Version v0.0.6` (specific tag), `-InstallDir DIR`, `-NoStart` (install
 only), `-NoPath` (do not touch the user PATH). `JOTXT_VERSION`, `JOTXT_REPO`,
 `JOTXT_RELEASE_BASE_URL`, `JOTXT_BIN_DIR`, and `JOTXT_MIRROR` are also recognized.
 

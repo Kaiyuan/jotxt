@@ -4,14 +4,28 @@ All notable changes to JOTXT are documented here. The application and the
 companion browser extension are versioned separately; both are listed below
 when a release spans the two repositories.
 
-## Unreleased
+## 0.0.6 — 2026-12-22
+
+### Release summary
+
+JOTXT 0.0.6 adds a complete **formatting toolbar** that stays collapsed until opened, a **Plain text** editing mode saved to account preferences, and a configurable **1–4 note limit** for side-by-side panes. It also documents Docker Compose deployment and direct release installer downloads, updates the usage guides and five-language project site, and bumps the default application version to `0.0.6`.
 
 ### Editor and formatting
 
 - Added a sticky **formatting bar** above the note blocks, collapsed to a compact **Formatting** button by default and expanded on click. It provides a complete set of buttons for block styles (text, headings, lists, to-do, quote, callout, code, table, divider) and inline formatting (bold, italic, strikethrough, inline code, links), highlights the active block style, and inserts a localized placeholder for collapsed selections. Mobile widths use a compact multi-row grid with larger touch targets and no horizontal scrolling.
 - Added a **Plain text** editing mode alongside the default **Rich text** mode. Plain-text blocks show and edit raw Markdown source without inline rendering or automatic Markdown conversion, paste stays plain, and toolbar or shortcut formatting inserts Markdown markers. Switch modes from the format bar or **Settings → Appearance**; the choice is saved to account preferences and synced across devices.
 - Added the `editorMode` preference (`rich` default or `plain`) to the preferences API and normalization, and localized all toolbar, formatting, and editing-mode labels in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean.
-- Updated the README, Markdown usage guides, and five-language project site documentation.
+
+### Workspace and panes
+
+- The multi-column view has a **Maximum notes side by side** setting (1–4 panes, default 2) in **Settings → Appearance**. The active note is always included, the visible pane window shifts to keep it in view when it changes, and choosing 1 keeps a single-pane layout even on wide screens.
+
+### Documentation and packaging
+
+- Added a Docker Compose service configuration to the README covering the published image, port and data-volume defaults, environment, host-user mapping, and healthcheck.
+- Deployment guides and the project site now show direct release download links for `install.sh` and `install.ps1` instead of instructing users to clone the repository.
+- Added an illustrated hero image to the README, and updated the README, Markdown usage guides, and five-language project site documentation for the formatting toolbar and plain-text mode.
+- Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.6`. The companion browser extension remains at version `0.0.4`.
 
 ## Companion extension 0.0.4 — 2026-12-19
 
@@ -48,7 +62,6 @@ JOTXT 0.0.5 adds persistent note tabs with responsive side-by-side split panes, 
 
 - Notes now open in persistent **note tabs** so several notes can stay open at once. Opening another note adds a tab; clicking a tab or pane switches the URL, top bar, and active editor. Tabs can be closed from the tab strip or pane header, closed tabs select their neighbor, and the open tab list is restored after a reload per account.
 - On wide browsers (≥1180px), open notes are shown side by side in a responsive multi-column pane grid with independent scrolling, headers, save indicators, and close buttons. Narrower browsers keep the tab strip and show the active note in a single pane.
-- The multi-column view has a **Maximum notes side by side** setting (1–4 panes, default 2). The active note is always included, the visible pane window shifts to keep it in view when it changes, and choosing 1 keeps a single-pane layout even on wide screens.
 - Each tab has its own editor session: blocks, title autosave, undo/redo history, dirty state, and realtime refresh are independent, and switching tabs or leaving the workspace flushes pending edits without overwriting other open notes.
 
 ### First-run setup and launcher
@@ -69,7 +82,6 @@ JOTXT 0.0.5 adds persistent note tabs with responsive side-by-side split panes, 
 ### Documentation and packaging
 
 - Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.5`. The companion browser extension remains at version `0.0.3`.
-- Deployment guides and the project site now show direct release download links for `install.sh` and `install.ps1` instead of instructing users to clone the repository.
 
 ## 0.0.4 — 2026-12-15
 
