@@ -100,6 +100,40 @@ On Windows the tray menu contains **Open**, **Check for updates**, and **Exit** 
 ### Docker Compose
 
 ```bash
+services:
+  jotxt:
+    # build:
+      # context: .
+      # args:
+        # GOPROXY: "${GOPROXY:-https://goproxy.cn,direct}"
+        # VERSION: "${VERSION:-0.0.5}"
+    image: kaiyuan/jotxt:latest
+    # Defaults are 58680:58680 and ./data:/data; the installer can override them.
+    ports:
+      - "${JOTXT_PORT:-58680}:58680"
+    volumes:
+      - "${JOTXT_DATA_DIR:-./data}:/data"
+    # Plugins live in ${JOTXT_DATA_DIR:-./data}/plugins/<id>/ and are picked up
+    # without rebuilding the image or restarting the container.
+    environment:
+      JOTXT_ADDR: ":58680"
+      JOTXT_DATA_DIR: /data
+      JOTXT_DB: /data/jotxt.db
+    # Run as the host user so the bind-mounted ./data directory stays writable
+    # on Linux. Override JOTXT_UID/JOTXT_GID if needed; the installer sets them.
+    user: "${JOTXT_UID:-1000}:${JOTXT_GID:-1000}"
+    restart: unless-stopped
+    network_mode: bridge
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:58680/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+```
+
+```bash
 mkdir -p data
 JOTXT_UID="$(id -u)" JOTXT_GID="$(id -g)" docker compose up -d --build
 ```
