@@ -15,8 +15,8 @@ const (
 )
 
 type languageOption struct {
-	ID    string
-	Label string
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 var languageOptions = []languageOption{

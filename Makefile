@@ -14,7 +14,7 @@ CROSS_BINS := \
 
 WINDOWS_LDFLAGS ?= $(LDFLAGS) -H=windowsgui
 
-.PHONY: all build test vet run docker-build docker-up docker-down cross clean
+.PHONY: all build test vet run docker-build docker-up docker-down cross winres clean
 
 all: build
 
@@ -26,6 +26,9 @@ test:
 
 vet:
 	$(GO) vet . ./internal/...
+
+winres:
+	python3 scripts/gen-winres.py
 
 run:
 	CGO_ENABLED=0 GOTOOLCHAIN=local $(GO) run .

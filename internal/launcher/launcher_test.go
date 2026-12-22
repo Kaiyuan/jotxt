@@ -458,10 +458,13 @@ func TestWebWizardFlow(t *testing.T) {
 		t.Fatalf("setup page status = %d", resp.StatusCode)
 	}
 	page := string(body)
-	for _, want := range []string{"JOTXT setup", "Choose your language", "简体中文", "JOTXT is ready"} {
+	for _, want := range []string{"JOTXT setup", "Choose your language", "简体中文", "JOTXT is ready", `"id":"en"`, `"label":"English"`, `"id":"zh-CN"`, `"label":"简体中文"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("setup page missing %q", want)
 		}
+	}
+	if strings.Contains(page, `"ID":`) || strings.Contains(page, `"Label":`) {
+		t.Error("language options JSON must use lowercase id/label fields")
 	}
 	if strings.Contains(page, "__I18N__") || strings.Contains(page, "__STATE__") || strings.Contains(page, "__LANGS__") {
 		t.Error("setup page still contains template placeholders")

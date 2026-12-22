@@ -27,6 +27,12 @@ JOTXT 0.0.6 adds a complete **formatting toolbar** that stays collapsed until op
 - Added an illustrated hero image to the README, and updated the README, Markdown usage guides, and five-language project site documentation for the formatting toolbar and plain-text mode.
 - Updated the default application version, Docker build arguments, Compose defaults, install examples, documentation preview, and template sample to `0.0.6`. The companion browser extension remains at version `0.0.4`.
 
+### Fixes
+
+- Embedded the JOTXT application icon group (16, 32, 64, 120, 192, and 256 px) and an `asInvoker` manifest into the Windows amd64/arm64 executables so Explorer, shortcuts, and the taskbar show the project icon without requiring administrator privileges. Added `scripts/gen-winres.py` and committed the generated `rsrc_windows_*.syso` objects.
+- Fixed the browser setup wizard's language chooser so the five language cards receive `id`/`label` fields in the embedded JSON and render and select correctly.
+- Hardened the Windows tray integration: the tray icon is loaded from the embedded icon resource with an in-memory PNG fallback, notification-area registration retries when Explorer is not ready, `TaskbarCreated` re-registers the icon after a shell restart, and the tray message loop stays on one OS thread.
+
 ## Companion extension 0.0.4 — 2026-12-19
 
 ### Appearance

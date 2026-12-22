@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -25,42 +26,45 @@ var (
 	ole32    = syscall.NewLazyDLL("ole32.dll")
 	gdi32    = syscall.NewLazyDLL("gdi32.dll")
 
-	procSHGetFolderPathW       = shell32.NewProc("SHGetFolderPathW")
-	procGetConsoleWindow       = kernel32.NewProc("GetConsoleWindow")
-	procAttachConsole          = kernel32.NewProc("AttachConsole")
-	procSetConsoleCP           = kernel32.NewProc("SetConsoleCP")
-	procSetConsoleOutputCP     = kernel32.NewProc("SetConsoleOutputCP")
-	procGetConsoleMode         = kernel32.NewProc("GetConsoleMode")
-	procGetStdHandle           = kernel32.NewProc("GetStdHandle")
-	procOpenProcess            = kernel32.NewProc("OpenProcess")
-	procCloseHandle            = kernel32.NewProc("CloseHandle")
-	procGetExitCodeProcess     = kernel32.NewProc("GetExitCodeProcess")
-	procTerminateProcess       = kernel32.NewProc("TerminateProcess")
-	procGetModuleHandleW       = kernel32.NewProc("GetModuleHandleW")
-	procLoadImageW             = user32.NewProc("LoadImageW")
-	procLoadIconW              = user32.NewProc("LoadIconW")
-	procLoadCursorW            = user32.NewProc("LoadCursorW")
-	procRegisterClassExW       = user32.NewProc("RegisterClassExW")
-	procCreateWindowExW        = user32.NewProc("CreateWindowExW")
-	procDefWindowProcW         = user32.NewProc("DefWindowProcW")
-	procDestroyWindow          = user32.NewProc("DestroyWindow")
-	procPostQuitMessage        = user32.NewProc("PostQuitMessage")
-	procGetMessageW            = user32.NewProc("GetMessageW")
-	procTranslateMessage       = user32.NewProc("TranslateMessage")
-	procDispatchMessageW       = user32.NewProc("DispatchMessageW")
-	procPostMessageW           = user32.NewProc("PostMessageW")
-	procShellNotifyIconW       = shell32.NewProc("Shell_NotifyIconW")
-	procCreatePopupMenu        = user32.NewProc("CreatePopupMenu")
-	procAppendMenuW            = user32.NewProc("AppendMenuW")
-	procDestroyMenu            = user32.NewProc("DestroyMenu")
-	procTrackPopupMenu         = user32.NewProc("TrackPopupMenu")
-	procSetForegroundWindow    = user32.NewProc("SetForegroundWindow")
-	procGetCursorPos           = user32.NewProc("GetCursorPos")
-	procShowWindow             = user32.NewProc("ShowWindow")
-	procRegisterWindowMessageW = user32.NewProc("RegisterWindowMessageW")
-	procMessageBoxW            = user32.NewProc("MessageBoxW")
-	procGetActiveWindow        = user32.NewProc("GetActiveWindow")
-	procCoInitializeEx         = ole32.NewProc("CoInitializeEx")
+	procSHGetFolderPathW            = shell32.NewProc("SHGetFolderPathW")
+	procGetConsoleWindow            = kernel32.NewProc("GetConsoleWindow")
+	procAttachConsole               = kernel32.NewProc("AttachConsole")
+	procSetConsoleCP                = kernel32.NewProc("SetConsoleCP")
+	procSetConsoleOutputCP          = kernel32.NewProc("SetConsoleOutputCP")
+	procGetConsoleMode              = kernel32.NewProc("GetConsoleMode")
+	procGetStdHandle                = kernel32.NewProc("GetStdHandle")
+	procOpenProcess                 = kernel32.NewProc("OpenProcess")
+	procCloseHandle                 = kernel32.NewProc("CloseHandle")
+	procGetExitCodeProcess          = kernel32.NewProc("GetExitCodeProcess")
+	procTerminateProcess            = kernel32.NewProc("TerminateProcess")
+	procGetModuleHandleW            = kernel32.NewProc("GetModuleHandleW")
+	procLoadImageW                  = user32.NewProc("LoadImageW")
+	procLoadIconW                   = user32.NewProc("LoadIconW")
+	procCreateIconFromResourceEx    = user32.NewProc("CreateIconFromResourceEx")
+	procGetSystemMetrics            = user32.NewProc("GetSystemMetrics")
+	procLoadCursorW                 = user32.NewProc("LoadCursorW")
+	procRegisterClassExW            = user32.NewProc("RegisterClassExW")
+	procCreateWindowExW             = user32.NewProc("CreateWindowExW")
+	procDefWindowProcW              = user32.NewProc("DefWindowProcW")
+	procDestroyWindow               = user32.NewProc("DestroyWindow")
+	procPostQuitMessage             = user32.NewProc("PostQuitMessage")
+	procGetMessageW                 = user32.NewProc("GetMessageW")
+	procTranslateMessage            = user32.NewProc("TranslateMessage")
+	procDispatchMessageW            = user32.NewProc("DispatchMessageW")
+	procPostMessageW                = user32.NewProc("PostMessageW")
+	procShellNotifyIconW            = shell32.NewProc("Shell_NotifyIconW")
+	procCreatePopupMenu             = user32.NewProc("CreatePopupMenu")
+	procAppendMenuW                 = user32.NewProc("AppendMenuW")
+	procDestroyMenu                 = user32.NewProc("DestroyMenu")
+	procTrackPopupMenu              = user32.NewProc("TrackPopupMenu")
+	procSetForegroundWindow         = user32.NewProc("SetForegroundWindow")
+	procGetCursorPos                = user32.NewProc("GetCursorPos")
+	procShowWindow                  = user32.NewProc("ShowWindow")
+	procRegisterWindowMessageW      = user32.NewProc("RegisterWindowMessageW")
+	procChangeWindowMessageFilterEx = user32.NewProc("ChangeWindowMessageFilterEx")
+	procMessageBoxW                 = user32.NewProc("MessageBoxW")
+	procGetActiveWindow             = user32.NewProc("GetActiveWindow")
+	procCoInitializeEx              = ole32.NewProc("CoInitializeEx")
 )
 
 const (
@@ -313,6 +317,7 @@ const (
 	wmApp           = 0x8000
 	wmTrayCallback  = wmApp + 1
 	wmTrayResult    = wmApp + 2
+	wmTrayRetry     = wmApp + 3
 	wmLButtonDblClk = 0x0203
 	wmRButtonUp     = 0x0205
 	wmContextMenu   = 0x007B
@@ -335,6 +340,11 @@ const (
 	tpmReturn  = 0x00000100
 	imageIcon  = 1
 	lrLoadFile = 0x00000010
+
+	smCxSmIcon  = 49
+	smCySmIcon  = 50
+	msgFltAllow = 1
+	iconVersion = 0x00030000
 
 	idOpen   = 1001
 	idUpdate = 1002
@@ -397,13 +407,15 @@ type point struct {
 }
 
 type trayInstance struct {
-	opts       TrayOptions
-	hwnd       uintptr
-	icon       uintptr
-	class      *uint16
-	taskbarMsg uint32
-	mu         sync.Mutex
-	result     struct {
+	opts           TrayOptions
+	hwnd           uintptr
+	icon           uintptr
+	class          *uint16
+	taskbarMsg     uint32
+	mu             sync.Mutex
+	retryScheduled bool
+	retryGen       uint64
+	result         struct {
 		title   string
 		body    string
 		flags   uint32
@@ -425,12 +437,25 @@ func copyUTF16(dst []uint16, s string) {
 	copy(dst, u)
 }
 
-func loadTrayIcon(pngData []byte) uintptr {
-	h, err := iconFromPNG(pngData)
-	if err == nil && h != 0 {
+func loadTrayIcon(hInstance uintptr, pngData []byte) uintptr {
+	// Prefer the embedded multi-resolution icon group (resource id 1) so the
+	// tray matches the application icon and never depends on temp files or
+	// user-specific paths.
+	cx, _, _ := procGetSystemMetrics.Call(smCxSmIcon)
+	cy, _, _ := procGetSystemMetrics.Call(smCySmIcon)
+	if cx == 0 {
+		cx = 16
+	}
+	if cy == 0 {
+		cy = 16
+	}
+	if h, _, _ := procLoadImageW.Call(hInstance, 1, imageIcon, cx, cy, 0); h != 0 {
 		return h
 	}
-	h, _, _ = procLoadIconW.Call(0, 32512) // IDI_APPLICATION
+	if h, err := iconFromPNG(pngData); err == nil && h != 0 {
+		return h
+	}
+	h, _, _ := procLoadIconW.Call(0, 32512) // IDI_APPLICATION
 	return h
 }
 
@@ -449,6 +474,23 @@ func iconFromPNG(pngData []byte) (uintptr, error) {
 	}
 	if h > 256 {
 		h = 256
+	}
+	// Create the icon directly from the PNG payload (supported since Windows
+	// Vista) instead of writing an ICO file to the user's temp directory.
+	if procCreateIconFromResourceEx.Find() == nil {
+		icon, _, _ := procCreateIconFromResourceEx.Call(
+			uintptr(unsafe.Pointer(&pngData[0])),
+			uintptr(len(pngData)),
+			1, // fIcon
+			iconVersion,
+			uintptr(w),
+			uintptr(h),
+			0,
+		)
+		runtime.KeepAlive(pngData)
+		if icon != 0 {
+			return icon, nil
+		}
 	}
 	dir := make([]byte, 22)
 	dir[0], dir[1] = 0, 0
@@ -492,6 +534,33 @@ func addTrayIcon(t *trayInstance) bool {
 	copyUTF16(nid.SzTip[:], t.opts.Labels.Tooltip)
 	r, _, _ := procShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&nid)))
 	return r != 0
+}
+
+func scheduleTrayRetry(t *trayInstance) {
+	t.mu.Lock()
+	if t.retryScheduled {
+		t.mu.Unlock()
+		return
+	}
+	t.retryScheduled = true
+	t.retryGen++
+	gen := t.retryGen
+	t.mu.Unlock()
+	time.AfterFunc(500*time.Millisecond, func() {
+		procPostMessageW.Call(t.hwnd, wmTrayRetry, uintptr(gen), 0)
+	})
+}
+
+func tryAddTrayIcon(t *trayInstance) bool {
+	if addTrayIcon(t) {
+		t.mu.Lock()
+		t.retryScheduled = false
+		t.retryGen++
+		t.mu.Unlock()
+		return true
+	}
+	scheduleTrayRetry(t)
+	return false
 }
 
 func showTrayBalloon(t *trayInstance, title, body string, flags uint32) {
@@ -577,6 +646,17 @@ func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 			})
 		}
 		return 0
+	case wmTrayRetry:
+		t.mu.Lock()
+		valid := t.retryScheduled && uint64(wParam) == t.retryGen
+		if valid {
+			t.retryScheduled = false
+		}
+		t.mu.Unlock()
+		if valid {
+			tryAddTrayIcon(t)
+		}
+		return 0
 	case wmClose:
 		procDestroyWindow.Call(hwnd)
 		return 0
@@ -590,7 +670,7 @@ func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		return 0
 	default:
 		if t.taskbarMsg != 0 && msg == t.taskbarMsg {
-			addTrayIcon(t)
+			tryAddTrayIcon(t)
 			return 0
 		}
 	}
@@ -599,6 +679,11 @@ func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 }
 
 func RunTray(opts TrayOptions) error {
+	// Window creation, Shell_NotifyIcon and GetMessage must stay on one OS
+	// thread: Windows message queues are per-thread.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
 	if opts.Labels.Tooltip == "" {
 		opts.Labels.Tooltip = "JOTXT"
 	}
@@ -606,12 +691,14 @@ func RunTray(opts TrayOptions) error {
 	className, _ := syscall.UTF16PtrFromString("JOTXTrayWindowClass")
 	title, _ := syscall.UTF16PtrFromString("JOTXT")
 	cursor, _, _ := procLoadCursorW.Call(0, 32512) // IDC_ARROW
-	icon := loadTrayIcon(opts.IconPNG)
+	icon := loadTrayIcon(hInstance, opts.IconPNG)
 
 	var wc wndClassExW
 	wc.CbSize = uint32(unsafe.Sizeof(wc))
 	wc.LpfnWndProc = wndProcCallback
 	wc.HInstance = hInstance
+	wc.HIcon = icon
+	wc.HIconSm = icon
 	wc.HCursor = cursor
 	wc.LpszClassName = className
 	procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
@@ -631,7 +718,8 @@ func RunTray(opts TrayOptions) error {
 		return errors.New("create tray window failed")
 	}
 
-	msgID, _, _ := procRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(mustUTF16("TaskbarCreated"))))
+	taskbarName, _ := syscall.UTF16PtrFromString("TaskbarCreated")
+	msgID, _, _ := procRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(taskbarName)))
 	t := &trayInstance{
 		opts:       opts,
 		hwnd:       hwnd,
@@ -640,7 +728,17 @@ func RunTray(opts TrayOptions) error {
 		taskbarMsg: uint32(msgID),
 	}
 	currentTray = t
-	addTrayIcon(t)
+	if procChangeWindowMessageFilterEx.Find() == nil {
+		if msgID != 0 {
+			// Elevated processes need this filter to receive Explorer's
+			// TaskbarCreated broadcast after a shell restart.
+			procChangeWindowMessageFilterEx.Call(hwnd, msgID, msgFltAllow, 0)
+		}
+		// Also allow notification-area callback messages so the tray menu
+		// and double-click still work when launched elevated.
+		procChangeWindowMessageFilterEx.Call(hwnd, wmTrayCallback, msgFltAllow, 0)
+	}
+	tryAddTrayIcon(t)
 
 	var msg winMsg
 	for {
@@ -653,11 +751,6 @@ func RunTray(opts TrayOptions) error {
 	}
 	currentTray = nil
 	return nil
-}
-
-func mustUTF16(s string) *uint16 {
-	p, _ := syscall.UTF16PtrFromString(s)
-	return p
 }
 
 // MessageBox shows a small native dialog; used only for fatal Windows GUI

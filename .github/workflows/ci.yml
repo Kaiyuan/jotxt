@@ -22,6 +22,9 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Check Windows resource objects
+        run: python3 scripts/gen-winres.py --check
+
       - name: Test
         run: go test . ./internal/...
 
@@ -30,3 +33,8 @@ jobs:
 
       - name: Build
         run: CGO_ENABLED=0 go build -trimpath -o jotxt .
+
+      - name: Build Windows binaries
+        run: |
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o /tmp/jotxt-windows-amd64.exe .
+          CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o /tmp/jotxt-windows-arm64.exe .

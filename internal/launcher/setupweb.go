@@ -259,6 +259,7 @@ const setupHTML = `<!doctype html>
   }
   .lang-card small { display: block; margin-top: 3px; color: var(--muted); font-weight: 450; font-size: 12px; letter-spacing: .03em; }
   .lang-card:hover, .lang-card:focus-visible { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); outline: none; }
+  .lang-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
   .field { margin-bottom: 20px; }
   label.field-label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 6px; }
   .help { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
