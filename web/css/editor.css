@@ -257,6 +257,44 @@
   background: color-mix(in srgb, var(--surface-sunken) 94%, transparent);
 }
 
+.format-bar.is-collapsed {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  padding: 0.24rem;
+}
+
+.format-bar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 1.8rem;
+  padding: 0 0.55rem 0 0.45rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  border-radius: 0.46rem;
+  transition:
+    color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.format-bar__toggle:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.format-bar__toggle:active {
+  background: var(--surface-sunken);
+}
+
+.format-bar__toggle .icon:last-child {
+  color: var(--faint);
+}
+
 .format-bar__group {
   display: flex;
   align-items: center;
@@ -273,12 +311,42 @@
   border-left: 1px solid var(--line);
 }
 
+.format-bar__tail {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
 .format-bar__sep {
   flex: 0 0 auto;
   width: 1px;
   height: 1.2rem;
   margin: 0 0.14rem;
   background: var(--line);
+}
+
+.format-bar__collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  color: var(--muted);
+  border-radius: 0.42rem;
+  transition:
+    color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.format-bar__collapse:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.format-bar__collapse:active {
+  background: var(--surface-sunken);
 }
 
 .format-btn {
@@ -1486,6 +1554,17 @@ html[data-theme="dark"] .callout {
     padding: 0.38rem;
   }
 
+  .format-bar.is-collapsed {
+    display: inline-flex;
+    padding: 0.24rem;
+  }
+
+  .format-bar__toggle {
+    height: 2.25rem;
+    padding: 0 0.65rem 0 0.55rem;
+    font-size: 0.75rem;
+  }
+
   .format-bar__sep--actions {
     display: none;
   }
@@ -1515,8 +1594,8 @@ html[data-theme="dark"] .callout {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.18rem;
-    flex: 1 1 9.5rem;
-    min-width: 9.5rem;
+    flex: 1 1 12rem;
+    min-width: 12rem;
   }
 
   .format-bar__group--inline .format-btn {
@@ -1525,15 +1604,25 @@ html[data-theme="dark"] .callout {
     border-radius: 0.45rem;
   }
 
-  .format-modes {
+  .format-bar__tail {
     flex: 0 1 auto;
     margin-left: auto;
+  }
+
+  .format-modes {
+    flex: 0 1 auto;
   }
 
   .format-mode {
     height: 2.25rem;
     padding: 0 0.5rem;
     font-size: 0.68rem;
+  }
+
+  .format-bar__collapse {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.45rem;
   }
 
   .format-mode .icon {
@@ -1584,6 +1673,17 @@ html[data-theme="dark"] .callout {
 
   .format-mode {
     height: 2rem;
+  }
+
+  .format-bar__toggle {
+    height: 2.15rem;
+    padding: 0 0.65rem 0 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .format-bar__collapse {
+    width: 2.15rem;
+    height: 2.15rem;
   }
 }
 

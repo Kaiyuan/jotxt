@@ -136,6 +136,7 @@ export default {
       const index = activeBlockIndex.value;
       return index >= 0 && index < blocks.value.length ? index : 0;
     });
+    const formatBarOpen = ref(false);
     const activeBlock = computed(() => blocks.value[targetIndex.value] || null);
     const activeBlockType = computed(() => activeBlock.value?.type || "text");
     const blockFormatable = computed(() => (
@@ -232,6 +233,7 @@ export default {
         addingTag.value = false;
         filePickerOpen.value = false;
         activeBlockIndex.value = -1;
+        formatBarOpen.value = false;
         previewItem.value = null;
         crossSelection?.clear();
       }
@@ -279,6 +281,10 @@ export default {
       const block = blocks.value[targetIndex.value];
       if (!block) return null;
       return editorRoot.value?.querySelector(`[data-block-id="${block.id}"] .block-input`) || null;
+    }
+
+    function setFormatBarOpen(open) {
+      formatBarOpen.value = Boolean(open);
     }
 
     function setEditorMode(mode) {
@@ -974,6 +980,7 @@ export default {
       coverPicker,
       filteredCommands,
       turnIntoCommands,
+      formatBarOpen,
       activeBlock,
       activeBlockType,
       blockFormatable,
@@ -995,6 +1002,7 @@ export default {
       onTitleInput,
       onTitleKeydown,
       onTitlePaste,
+      setFormatBarOpen,
       setEditorMode,
       applyBlockStyle,
       formatInline,
@@ -1126,66 +1134,95 @@ export default {
         </button>
       </div>
 
-      <div class="format-bar" :class="{ 'is-plain': plainText }" role="toolbar" :aria-label="t('editor.formatting')">
-        <div class="format-bar__group format-bar__group--blocks" role="group" :aria-label="t('editor.blockStyle')">
-          <button
-            v-for="cmd in turnIntoCommands"
-            :key="cmd.type"
-            class="format-btn format-btn--block"
-            :class="{ 'is-active': activeBlockType === cmd.type }"
-            type="button"
-            :disabled="!blockFormatable"
-            :aria-label="cmd.name"
-            :aria-pressed="activeBlockType === cmd.type"
-            :title="cmd.name"
-            @mousedown.prevent
-            @click="applyBlockStyle(cmd.type)"
-          >
-            <AppIcon :name="cmd.icon" :size="15" />
-          </button>
-        </div>
-        <div class="format-bar__actions">
-          <div class="format-bar__group format-bar__group--inline" role="group" :aria-label="t('editor.formatting')">
-            <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.bold')" :title="t('editor.bold') + ' (⌘B)'" @mousedown.prevent @click="formatInline('bold')">
-              <AppIcon name="bold" :size="14" />
-            </button>
-            <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.italic')" :title="t('editor.italic') + ' (⌘I)'" @mousedown.prevent @click="formatInline('italic')">
-              <AppIcon name="italic" :size="14" />
-            </button>
-            <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.strike')" :title="t('editor.strike') + ' (⇧⌘X)'" @mousedown.prevent @click="formatInline('strike')">
-              <AppIcon name="strikethrough" :size="14" />
-            </button>
-            <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.inlineCode')" :title="t('editor.inlineCode') + ' (⌘E)'" @mousedown.prevent @click="formatInline('code')">
-              <AppIcon name="code" :size="14" />
-            </button>
-            <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.link')" :title="t('editor.link') + ' (⌘K)'" @mousedown.prevent @click="formatInline('link')">
-              <AppIcon name="link" :size="14" />
+      <div class="format-bar" :class="{ 'is-plain': plainText, 'is-collapsed': !formatBarOpen }" role="toolbar" :aria-label="t('editor.formatting')">
+        <button
+          v-if="!formatBarOpen"
+          class="format-bar__toggle"
+          type="button"
+          :aria-label="t('editor.expandFormatting')"
+          :title="t('editor.expandFormatting')"
+          aria-expanded="false"
+          @mousedown.prevent
+          @click="setFormatBarOpen(true)"
+        >
+          <AppIcon name="edit-3" :size="14" />
+          <span>{{ t('editor.formatting') }}</span>
+          <AppIcon name="chevron-down" :size="13" />
+        </button>
+        <template v-else>
+          <div class="format-bar__group format-bar__group--blocks" role="group" :aria-label="t('editor.blockStyle')">
+            <button
+              v-for="cmd in turnIntoCommands"
+              :key="cmd.type"
+              class="format-btn format-btn--block"
+              :class="{ 'is-active': activeBlockType === cmd.type }"
+              type="button"
+              :disabled="!blockFormatable"
+              :aria-label="cmd.name"
+              :aria-pressed="activeBlockType === cmd.type"
+              :title="cmd.name"
+              @mousedown.prevent
+              @click="applyBlockStyle(cmd.type)"
+            >
+              <AppIcon :name="cmd.icon" :size="15" />
             </button>
           </div>
-          <span class="format-bar__sep format-bar__sep--actions" aria-hidden="true"></span>
-          <div class="format-modes" role="group" :aria-label="t('editor.editMode')">
-            <button
-              class="format-mode"
-              :class="{ 'is-active': !plainText }"
-              type="button"
-              :aria-pressed="!plainText"
-              :title="t('editor.richText')"
-              @click="setEditorMode('rich')"
-            >
-              <AppIcon name="edit-3" :size="12" /> {{ t('editor.richText') }}
-            </button>
-            <button
-              class="format-mode"
-              :class="{ 'is-active': plainText }"
-              type="button"
-              :aria-pressed="plainText"
-              :title="t('editor.plainModeHint')"
-              @click="setEditorMode('plain')"
-            >
-              <AppIcon name="text" :size="12" /> {{ t('editor.plainText') }}
-            </button>
+          <div class="format-bar__actions">
+            <div class="format-bar__group format-bar__group--inline" role="group" :aria-label="t('editor.formatting')">
+              <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.bold')" :title="t('editor.bold') + ' (⌘B)'" @mousedown.prevent @click="formatInline('bold')">
+                <AppIcon name="bold" :size="14" />
+              </button>
+              <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.italic')" :title="t('editor.italic') + ' (⌘I)'" @mousedown.prevent @click="formatInline('italic')">
+                <AppIcon name="italic" :size="14" />
+              </button>
+              <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.strike')" :title="t('editor.strike') + ' (⇧⌘X)'" @mousedown.prevent @click="formatInline('strike')">
+                <AppIcon name="strikethrough" :size="14" />
+              </button>
+              <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.inlineCode')" :title="t('editor.inlineCode') + ' (⌘E)'" @mousedown.prevent @click="formatInline('code')">
+                <AppIcon name="code" :size="14" />
+              </button>
+              <button class="format-btn" type="button" :disabled="inlineDisabled" :aria-label="t('editor.link')" :title="t('editor.link') + ' (⌘K)'" @mousedown.prevent @click="formatInline('link')">
+                <AppIcon name="link" :size="14" />
+              </button>
+            </div>
+            <span class="format-bar__sep format-bar__sep--actions" aria-hidden="true"></span>
+            <div class="format-bar__tail">
+              <div class="format-modes" role="group" :aria-label="t('editor.editMode')">
+                <button
+                  class="format-mode"
+                  :class="{ 'is-active': !plainText }"
+                  type="button"
+                  :aria-pressed="!plainText"
+                  :title="t('editor.richText')"
+                  @click="setEditorMode('rich')"
+                >
+                  <AppIcon name="edit-3" :size="12" /> {{ t('editor.richText') }}
+                </button>
+                <button
+                  class="format-mode"
+                  :class="{ 'is-active': plainText }"
+                  type="button"
+                  :aria-pressed="plainText"
+                  :title="t('editor.plainModeHint')"
+                  @click="setEditorMode('plain')"
+                >
+                  <AppIcon name="text" :size="12" /> {{ t('editor.plainText') }}
+                </button>
+              </div>
+              <button
+                class="format-bar__collapse"
+                type="button"
+                :aria-label="t('editor.collapseFormatting')"
+                :title="t('editor.collapseFormatting')"
+                aria-expanded="true"
+                @mousedown.prevent
+                @click="setFormatBarOpen(false)"
+              >
+                <AppIcon name="chevron-up" :size="14" />
+              </button>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
 
       <div ref="blockListEl" class="block-list" :data-block-count="blocks.length" @focusin="rememberBlockFocus">

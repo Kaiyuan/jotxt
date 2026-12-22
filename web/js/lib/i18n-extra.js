@@ -1,6 +1,8 @@
 export const EXTRA = {
   en: {
     "editor.formatting": "Formatting",
+    "editor.expandFormatting": "Show formatting bar",
+    "editor.collapseFormatting": "Hide formatting bar",
     "editor.blockStyle": "Block style",
     "editor.bold": "Bold",
     "editor.italic": "Italic",
@@ -495,6 +497,8 @@ export const EXTRA = {
   },
   "zh-CN": {
     "editor.formatting": "格式",
+    "editor.expandFormatting": "展开格式工具栏",
+    "editor.collapseFormatting": "收起格式工具栏",
     "editor.blockStyle": "段落样式",
     "editor.bold": "粗体",
     "editor.italic": "斜体",
@@ -989,6 +993,8 @@ export const EXTRA = {
   },
   "zh-TW": {
     "editor.formatting": "格式",
+    "editor.expandFormatting": "展開格式工具列",
+    "editor.collapseFormatting": "收起格式工具列",
     "editor.blockStyle": "段落樣式",
     "editor.bold": "粗體",
     "editor.italic": "斜體",
@@ -1483,6 +1489,8 @@ export const EXTRA = {
   },
   ja: {
     "editor.formatting": "書式",
+    "editor.expandFormatting": "書式バーを表示",
+    "editor.collapseFormatting": "書式バーを閉じる",
     "editor.blockStyle": "ブロックスタイル",
     "editor.bold": "太字",
     "editor.italic": "斜体",
@@ -1977,6 +1985,8 @@ export const EXTRA = {
   },
   ko: {
     "editor.formatting": "서식",
+    "editor.expandFormatting": "서식 도구 모음 펼치기",
+    "editor.collapseFormatting": "서식 도구 모음 접기",
     "editor.blockStyle": "블록 스타일",
     "editor.bold": "굵게",
     "editor.italic": "기울임꼴",
