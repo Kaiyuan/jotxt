@@ -15,6 +15,7 @@ JOTXT 0.0.6 adds a complete **formatting toolbar** that stays collapsed until op
 - Added a sticky **formatting bar** above the note blocks, collapsed to a compact **Formatting** button by default and expanded on click. It provides a complete set of buttons for block styles (text, headings, lists, to-do, quote, callout, code, table, divider) and inline formatting (bold, italic, strikethrough, inline code, links), highlights the active block style, and inserts a localized placeholder for collapsed selections. Mobile widths use a compact multi-row grid with larger touch targets and no horizontal scrolling.
 - Added a **Plain text** editing mode alongside the default **Rich text** mode. Plain-text blocks show and edit raw Markdown source without inline rendering or automatic Markdown conversion, paste stays plain, and toolbar or shortcut formatting inserts Markdown markers. Switch modes from the format bar or **Settings → Appearance**; the choice is saved to account preferences and synced across devices.
 - Added the `editorMode` preference (`rich` default or `plain`) to the preferences API and normalization, and localized all toolbar, formatting, and editing-mode labels in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean.
+- Public note code blocks now include a language header and a one-click **Copy** button with localized copied/failure feedback, matching the editor's code copy control.
 
 ### Workspace and panes
 

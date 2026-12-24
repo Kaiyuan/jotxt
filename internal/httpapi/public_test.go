@@ -21,7 +21,7 @@ func TestRenderPublicBlocksEscapesHTML(t *testing.T) {
 		{Type: "code", Text: `<b>not html</b>`, Props: map[string]any{"language": "html"}},
 		{Type: "callout", Text: `<svg onload=alert(1)>`, Props: map[string]any{"icon": `<x>`, "title": `<y>`}},
 	}
-	out := string(renderPublicBlocks(blocks))
+	out := string(renderPublicBlocks(blocks, publicLabelsFor("en")))
 	for _, bad := range []string{"<script>", "<img", "<svg", "<b>", "<x>", "<y>"} {
 		if strings.Contains(out, bad) {
 			t.Fatalf("public renderer leaked %q in %s", bad, out)
@@ -31,6 +31,45 @@ func TestRenderPublicBlocksEscapesHTML(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected escaped %q in %s", want, out)
 		}
+	}
+}
+
+func TestRenderPublicCodeCopyButton(t *testing.T) {
+	blocks := []store.Block{
+		{Type: "code", Text: "fmt.Println(\"hi\")", Props: map[string]any{"language": "go"}},
+		{Type: "code", Text: "plain text", Props: map[string]any{"language": "  "}},
+	}
+	cases := []struct {
+		lang        string
+		copyLabel   string
+		copiedText  string
+		failedLabel string
+	}{
+		{"en", "Copy", "Copied", "Copy failed"},
+		{"zh-CN", "复制", "已复制", "复制失败"},
+		{"zh-TW", "複製", "已複製", "複製失敗"},
+		{"ja", "コピー", "コピーしました", "コピーに失敗しました"},
+		{"ko", "복사", "복사됨", "복사 실패"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.lang, func(t *testing.T) {
+			out := string(renderPublicBlocks(blocks, publicLabelsFor(tc.lang)))
+			for _, want := range []string{
+				`<div class="pub-code-block"><div class="pub-code-block__bar">`,
+				`<span class="pub-code-block__lang">go</span>`,
+				`data-copy-code`,
+				`data-copied-label="` + tc.copiedText + `"`,
+				`data-copy-failed-label="` + tc.failedLabel + `"`,
+				`aria-label="` + tc.copyLabel + `"`,
+				`<span data-copy-label aria-live="polite">` + tc.copyLabel + `</span>`,
+				`<pre class="pub-code"><code data-lang="go">fmt.Println(&#34;hi&#34;)</code></pre>`,
+				`<pre class="pub-code"><code data-lang="">plain text</code></pre>`,
+			} {
+				if !strings.Contains(out, want) {
+					t.Fatalf("public code copy markup missing %q:\n%s", want, out)
+				}
+			}
+		})
 	}
 }
 
@@ -50,7 +89,7 @@ func TestRenderPublicBlocksSanitizesWebClip(t *testing.T) {
 			</div>`,
 		},
 	}}
-	out := string(renderPublicBlocks(blocks))
+	out := string(renderPublicBlocks(blocks, publicLabelsFor("en")))
 	for _, bad := range []string{"script", "onclick", "onerror", "javascript:", "position", `<b>Title</b>`} {
 		if strings.Contains(strings.ToLower(out), bad) {
 			t.Fatalf("public web clip leaked %q: %s", bad, out)
@@ -76,7 +115,7 @@ func TestPublicTemplateEscapesTitle(t *testing.T) {
 	err = tpl.ExecuteTemplate(&buf, "public.html", publicView{
 		SiteName: "JOTXT", Lang: "en", Kind: "note", Username: "alice",
 		Title: `<script>alert("title")</script>`, Description: `<bad>`,
-		Content: template.HTML(renderPublicBlocks([]store.Block{{Type: "text", Text: "hello"}})),
+		Content: template.HTML(renderPublicBlocks([]store.Block{{Type: "text", Text: "hello"}}, publicLabelsFor("en"))),
 		Labels:  publicLabelsFor("en"), Year: 2026,
 	})
 	if err != nil {
@@ -101,7 +140,7 @@ func TestRenderPublicMediaBlocks(t *testing.T) {
 		}},
 		{Type: "image", Text: "Unsafe", Props: map[string]any{"src": "javascript:alert(1)"}},
 	}
-	out := string(renderPublicBlocks(blocks))
+	out := string(renderPublicBlocks(blocks, publicLabelsFor("en")))
 	if !strings.Contains(out, `<img src="/media/u/photo.png" alt="quoted &#34; alt" loading="lazy"`) {
 		t.Fatalf("image markup missing or not escaped: %s", out)
 	}
@@ -124,7 +163,7 @@ func TestRenderPublicInlineAndTable(t *testing.T) {
 		{Type: "text", Text: "Hello **bold**, *italic*, `code`, and [JOTXT](https://example.com)."},
 		{Type: "table", Text: "| Name | **Value** |\n| :--- | ---: |\n| one | `code` |"},
 	}
-	out := string(renderPublicBlocks(blocks))
+	out := string(renderPublicBlocks(blocks, publicLabelsFor("en")))
 	for _, want := range []string{
 		"<strong>bold</strong>",
 		"<em>italic</em>",
@@ -434,7 +473,7 @@ func TestRenderPublicDividerStylesAndWebClipCaption(t *testing.T) {
 			"caption": `<b>Caption</b>`,
 		}},
 	}
-	out := string(renderPublicBlocks(blocks))
+	out := string(renderPublicBlocks(blocks, publicLabelsFor("en")))
 	for _, want := range []string{
 		`class="pub-divider pub-divider--dots"`,
 		`class="pub-divider pub-divider--dashed"`,

@@ -65,6 +65,9 @@ type publicLabels struct {
 	Folder        string
 	Tag           string
 	ClearFilter   string
+	CopyCode      string
+	CopiedCode    string
+	CopyFailed    string
 }
 
 type publicLanguageOption struct {
@@ -156,6 +159,7 @@ func publicLabelsFor(lang string) publicLabels {
 			Language: "語言", ThemeLight: "切換到亮色模式", ThemeDark: "切換到暗色模式",
 			Untitled: "無標題", Folders: "資料夾", Tags: "標籤", AllNotes: "全部筆記",
 			Folder: "資料夾", Tag: "標籤", ClearFilter: "清除篩選",
+			CopyCode: "複製", CopiedCode: "已複製", CopyFailed: "複製失敗",
 		}
 	case "zh-CN":
 		return publicLabels{
@@ -166,6 +170,7 @@ func publicLabelsFor(lang string) publicLabels {
 			Language: "语言", ThemeLight: "切换到亮色模式", ThemeDark: "切换到暗色模式",
 			Untitled: "无标题", Folders: "文件夹", Tags: "标签", AllNotes: "全部笔记",
 			Folder: "文件夹", Tag: "标签", ClearFilter: "清除筛选",
+			CopyCode: "复制", CopiedCode: "已复制", CopyFailed: "复制失败",
 		}
 	case "ja":
 		return publicLabels{
@@ -176,6 +181,7 @@ func publicLabelsFor(lang string) publicLabels {
 			Language: "言語", ThemeLight: "ライトモードに切り替え", ThemeDark: "ダークモードに切り替え",
 			Untitled: "無題", Folders: "フォルダー", Tags: "タグ", AllNotes: "すべてのノート",
 			Folder: "フォルダー", Tag: "タグ", ClearFilter: "絞り込みを解除",
+			CopyCode: "コピー", CopiedCode: "コピーしました", CopyFailed: "コピーに失敗しました",
 		}
 	case "ko":
 		return publicLabels{
@@ -186,6 +192,7 @@ func publicLabelsFor(lang string) publicLabels {
 			Language: "언어", ThemeLight: "라이트 모드로 전환", ThemeDark: "다크 모드로 전환",
 			Untitled: "제목 없음", Folders: "폴더", Tags: "태그", AllNotes: "모든 노트",
 			Folder: "폴더", Tag: "태그", ClearFilter: "필터 지우기",
+			CopyCode: "복사", CopiedCode: "복사됨", CopyFailed: "복사 실패",
 		}
 	default:
 		return publicLabels{
@@ -196,6 +203,7 @@ func publicLabelsFor(lang string) publicLabels {
 			Language: "Language", ThemeLight: "Switch to light mode", ThemeDark: "Switch to dark mode",
 			Untitled: "Untitled", Folders: "Folders", Tags: "Tags", AllNotes: "All notes",
 			Folder: "Folder", Tag: "Tag", ClearFilter: "Clear filter",
+			CopyCode: "Copy", CopiedCode: "Copied", CopyFailed: "Copy failed",
 		}
 	}
 }
@@ -538,7 +546,7 @@ func (a *API) publicNote(w http.ResponseWriter, r *http.Request) {
 	lang := detectPublicLang(r)
 	setPublicLangCookie(w, r)
 	labels := publicLabelsFor(lang)
-	content := renderPublicBlocks(page.Blocks)
+	content := renderPublicBlocks(page.Blocks, labels)
 	if strings.TrimSpace(string(content)) == "" {
 		content = template.HTML(`<p class="pub-empty">` + html.EscapeString(labels.EmptyNote) + `</p>`)
 	}
@@ -631,7 +639,19 @@ func safePublicMedia(value string) string {
 	return value
 }
 
-func renderPublicBlocks(blocks []store.Block) template.HTML {
+func renderPublicBlocks(blocks []store.Block, labels publicLabels) template.HTML {
+	copyLabel := labels.CopyCode
+	if copyLabel == "" {
+		copyLabel = "Copy"
+	}
+	copiedLabel := labels.CopiedCode
+	if copiedLabel == "" {
+		copiedLabel = "Copied"
+	}
+	failedLabel := labels.CopyFailed
+	if failedLabel == "" {
+		failedLabel = "Copy failed"
+	}
 	var b strings.Builder
 	number := 0
 	for _, block := range blocks {
@@ -669,7 +689,17 @@ func renderPublicBlocks(blocks []store.Block) template.HTML {
 		case "code":
 			number = 0
 			lang, _ := block.Props["language"].(string)
-			b.WriteString(`<pre class="pub-code"><code data-lang="` + html.EscapeString(lang) + `">` + html.EscapeString(block.Text) + `</code></pre>`)
+			lang = strings.TrimSpace(lang)
+			b.WriteString(`<div class="pub-code-block"><div class="pub-code-block__bar">`)
+			if lang != "" {
+				b.WriteString(`<span class="pub-code-block__lang">` + html.EscapeString(lang) + `</span>`)
+			}
+			b.WriteString(`<button class="pub-code-block__copy" type="button" data-copy-code data-copied-label="` +
+				html.EscapeString(copiedLabel) + `" data-copy-failed-label="` + html.EscapeString(failedLabel) +
+				`" aria-label="` + html.EscapeString(copyLabel) + `" hidden>` +
+				`<span data-copy-label aria-live="polite">` + html.EscapeString(copyLabel) + `</span></button>` +
+				`</div><pre class="pub-code"><code data-lang="` + html.EscapeString(lang) + `">` +
+				html.EscapeString(block.Text) + `</code></pre></div>`)
 		case "webclip":
 			number = 0
 			raw, _ := block.Props["html"].(string)
