@@ -1,6 +1,6 @@
 # JOTXT
 
-![2026-12-15-jotxt](./docs/screenshots/2026-12-15-jotxt.png)
+![2026-12-15-jotxt](https://kaiyuan.github.io/jotxt/screenshots/2026-12-15-jotxt.png)
 
 **Just jot it down.**
 
@@ -16,7 +16,7 @@ JOTXT is a quiet, self-hosted, multi-user notes workspace with a block editor, p
 
 **Browser extension:** [Chrome Web Store](https://chromewebstore.google.com/detail/jotxt-web-clipper/fjhfodkpakmldpbccfeilnophklciifa) · [Firefox Add-ons](https://addons.mozilla.org/zh-CN/firefox/addon/jotxt-web-clipper/) · [Source on GitHub](https://github.com/Kaiyuan/jotxt-extension)
 
-![JOTXT home](docs/screenshots/home-light.png)
+![JOTXT home](https://kaiyuan.github.io/jotxt/screenshots/home-light.png)
 
 ## Highlights
 
@@ -57,15 +57,15 @@ Notes store Markdown source in each block. The editor renders inline Markdown wh
 
 | Editor | Template gallery |
 | --- | --- |
-| ![Editor in light mode](docs/screenshots/editor-light.png) | ![Template gallery](docs/screenshots/templates-light.png) |
+| ![Editor in light mode](https://kaiyuan.github.io/jotxt/screenshots/editor-light.png) | ![Template gallery](https://kaiyuan.github.io/jotxt/screenshots/templates-light.png) |
 
 | Dark mode | Command palette |
 | --- | --- |
-| ![Home in dark mode](docs/screenshots/home-dark.png) | ![Search palette](docs/screenshots/palette-light.png) |
+| ![Home in dark mode](https://kaiyuan.github.io/jotxt/screenshots/home-dark.png) | ![Search palette](https://kaiyuan.github.io/jotxt/screenshots/palette-light.png) |
 
 | Mobile home | Mobile editor |
 | --- | --- |
-| ![Mobile home](docs/screenshots/mobile-home.png) | ![Mobile editor](docs/screenshots/mobile-editor.png) |
+| ![Mobile home](https://kaiyuan.github.io/jotxt/screenshots/mobile-home.png) | ![Mobile editor](https://kaiyuan.github.io/jotxt/screenshots/mobile-editor.png) |
 
 ## Quick start
 
@@ -255,7 +255,7 @@ The complete walkthrough with screenshots — workspace basics, the browser exte
 
 ### Workspace basics
 
-![JOTXT workspace home](docs/screenshots/usage-workspace.png)
+![JOTXT workspace home](https://kaiyuan.github.io/jotxt/screenshots/usage-workspace.png)
 
 - The first visitor creates the administrator account. Registration is controlled from **Admin**: open registration, invitation links, or both disabled.
 - **New page** (or `⌘N` / `Ctrl+N`) opens the template picker or a blank note. Opening another note keeps the current one in a tab; on wide screens, open notes are shown in columns side by side. The block editor covers text, headings, lists, to-dos, quotes, callouts, code, dividers, images, video, web clips, and tables, with slash commands, Markdown input, drag handles, and cross-block selection.
@@ -263,7 +263,7 @@ The complete walkthrough with screenshots — workspace basics, the browser exte
 - Organize with folders and tags, search with `⌘K` / `Ctrl+K`, restore from Trash, save reusable templates, publish notes at `/u/{username}/{slug}`, and export or import every note as Markdown plus a lossless `jotxt.notes` manifest.
 - Preferences (theme, palette, language, width, text size, reduced motion, sidebar state) are stored on the account and synced across devices.
 
-![JOTXT editor](docs/screenshots/usage-editor.png)
+![JOTXT editor](https://kaiyuan.github.io/jotxt/screenshots/usage-editor.png)
 
 ### Files and statistics
 
@@ -273,7 +273,7 @@ The complete walkthrough with screenshots — workspace basics, the browser exte
 
 | Files grid | Statistics |
 | --- | --- |
-| ![Files view](docs/screenshots/usage-files.png) | ![Statistics view](docs/screenshots/usage-stats.png) |
+| ![Files view](https://kaiyuan.github.io/jotxt/screenshots/usage-files.png) | ![Statistics view](https://kaiyuan.github.io/jotxt/screenshots/usage-stats.png) |
 
 ### Private and public notes
 
@@ -301,11 +301,11 @@ The Manifest V3 extension for Chrome, Edge, and Firefox clips the current page o
 3. In the extension settings, enter your JOTXT **Service URL** (e.g. `https://notes.example.com`) and paste the API key. Choose **Save settings**, then **Test connection**.
 4. Click the toolbar icon on any page, or right-click a page or selection and choose **Save main content to JOTXT** / **Save selection to JOTXT**. The popup supports **Main content** and **Selection** modes, editable title/text, comma-separated tags, an optional folder, and `Ctrl`/`Cmd` + `Enter` to save. **Convert to note blocks** is on by default; editing the text switches the clip to plain text.
 
-![JOTXT Web Clipper settings](docs/screenshots/usage-extension-options.png)
+![JOTXT Web Clipper settings](https://kaiyuan.github.io/jotxt/screenshots/usage-extension-options.png)
 
 | Main content | Selection |
 | --- | --- |
-| <img src="docs/screenshots/usage-extension-popup.png" width="300" alt="JOTXT Web Clipper popup in main content mode"> | <img src="docs/screenshots/usage-extension-selection.png" width="300" alt="JOTXT Web Clipper popup in selection mode"> |
+| <img src="https://kaiyuan.github.io/jotxt/screenshots/usage-extension-popup.png" width="300" alt="JOTXT Web Clipper popup in main content mode"> | <img src="https://kaiyuan.github.io/jotxt/screenshots/usage-extension-selection.png" width="300" alt="JOTXT Web Clipper popup in selection mode"> |
 
 The extension only contacts the Service URL you configure. It has no analytics, remote code, CDN assets, or cookies, and stores its settings locally in `chrome.storage.local`. See the [User Guide](docs/USAGE.md#2-browser-extension-jotxt-web-clipper) for permissions, media limits, and troubleshooting.
 
@@ -313,7 +313,7 @@ The extension only contacts the Service URL you configure. It has no analytics, 
 
 Personal API keys are shown once, stored hashed, revocable at any time, and scoped strictly to `/api/extension/v1/*` — they cannot call the rest of the account API. Send a key as `Authorization: Bearer <key>` or `X-API-Key: <key>`. The extension endpoints support CORS preflight so browser and mobile clients can call them directly.
 
-![Settings API tab](docs/screenshots/usage-settings-api.png)
+![Settings API tab](https://kaiyuan.github.io/jotxt/screenshots/usage-settings-api.png)
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ Create a separate key per integration and never embed keys in public pages. The 
 
 Safari on iOS has no desktop extension, so the fastest way to clip a page is the built-in **Shortcuts** app. A Shortcut appears in Safari's Share Sheet, the Shortcuts widget, Control Center, the Action Button, Back Tap, or Siri.
 
-![iOS Shortcuts quick capture flow](docs/screenshots/usage-ios-shortcut.svg)
+![iOS Shortcuts quick capture flow](https://kaiyuan.github.io/jotxt/screenshots/usage-ios-shortcut.svg)
 
 1. Create an API key named `iOS Shortcut` in **Settings → API**.
 2. In Shortcuts, create **Save to JOTXT**, open its details, enable **Show in Share Sheet**, and allow **Safari web pages**, **URLs**, and **Text**.
@@ -361,7 +361,7 @@ Safari on iOS has no desktop extension, so the fastest way to clip a page is the
 4. Add **Get Contents of URL** with `POST` to `https://notes.example.com/api/extension/v1/capture`, header `X-API-Key` set to your key, and **Request Body: JSON** with fields `url`, `title`, and `text`. Optional fields are `folderId` and `selection` (for selected text); leave `tags` out unless your iOS version supports JSON arrays — JOTXT adds `web-clip` automatically.
 5. In Safari, tap **Share → Save to JOTXT**. Open JOTXT to see the note with its tags and `Source:` link.
 
-<img src="docs/screenshots/usage-mobile-clip.png" width="300" alt="Web-clipped note on a phone">
+<img src="https://kaiyuan.github.io/jotxt/screenshots/usage-mobile-clip.png" width="300" alt="Web-clipped note on a phone">
 
 The [User Guide](docs/USAGE.md#4-ios-quick-capture-with-shortcuts) covers selection-only and clipboard variants, folder IDs, Siri/Action Button/Back Tap triggers, and troubleshooting.
 
